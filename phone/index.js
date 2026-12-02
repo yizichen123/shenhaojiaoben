@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.2 | 都市神豪·完整版小手机/平板（补齐12非现代浅色全部80个内页组件类＋高不透明度清透实底＋一界一色 · modern保持象牙白/暗色原样 · 保留 v7.2.1~v7.7.1 全部功能与手改）
+// shenhaojiaoben v7.7.3 | 都市神豪·完整版小手机/平板（修复「族裔共居」世界书匹配失败导致非现代/选族裔开局「确认降临」报错拦截 ＋ 支持开局页单次原子世界书同步 · modern保持象牙白/暗色原样 · 保留 v7.2.1~v7.7.2 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -1336,7 +1336,7 @@ var ThomasModuleSwitches = (function () {
         }
       }
     }
-    var rcVal = lastVal(['共居族裔', '启用族裔']);
+    var rcVal = lastVal(['族裔共居', '共居族裔', '启用族裔']);
     if (rcVal && rcVal !== '无' && rcVal !== '关闭') {
       rcVal.split(/[、,，\s]+/).forEach(function (tok) {
         var rid = RACE_NAME_TO_ID[tok.trim()];
@@ -1868,7 +1868,15 @@ async function ensureGameplayWorldbook() {
     var skins = entries.filter(function (entry) { return entry.name.indexOf('系统 · 性格 · ') === 0 && entry.enabled; });
     var opening = entries.find(function (entry) { return entry.name === '【开局设定】'; });
     if (!gameplayWorldbookMatches(entries,content)) throw Error('人物规则条目启停与开局选择不一致，请重试');
-    if (!ThomasModuleSwitches.matchesEntries(entries, content)) throw Error('同人/古武世界书启停与开局选择不一致，请重试');
+    var _savedAg = (saved && saved.kdn_char_agent) || {};
+    var _savedOv = {
+      stage: (_savedAg.worldview && _savedAg.worldview.stage) || undefined,
+      races: Array.isArray(_savedAg.races) ? _savedAg.races : undefined,
+      cashbackMode: (_savedAg.cashback && _savedAg.cashback.mode) || undefined,
+      difficulty: _savedAg.difficulty || undefined,
+      rules: (_savedAg.worldview && Array.isArray(_savedAg.worldview.rules)) ? _savedAg.worldview.rules : (Array.isArray(_savedAg.worldRules) ? _savedAg.worldRules : undefined)
+    };
+    if (!ThomasModuleSwitches.matchesEntries(entries, content, _savedOv)) throw Error('同人/古武世界书启停与开局选择不一致，请重试');
     if (!kernel || kernel.enabled !== (persona !== 'off') || !opening || !opening.enabled || opening.content !== content) throw Error('世界书与开局选择不一致，请重试后再开始');
     return true;
   }
@@ -4929,7 +4937,7 @@ function autoCharacterFinance(record,context){
     maxWorldRules: 5,
     getWorldview: function () { return resolveWorldviewFromAgentData(readChatAgentVariables()); },
     getWorldviewMeta: function () { return getWorldviewMetaFromAgent(readChatAgentVariables()); },
-    setWorldview: function (stageId, ruleIds) {
+    setWorldview: function (stageId, ruleIds, opts) {
       var data = readChatAgentVariables();
       data.worldview = normalizeWorldviewState(stageId, ruleIds);
       data.worldRules = data.worldview.rules.slice();
@@ -4941,6 +4949,7 @@ function autoCharacterFinance(record,context){
           hostWindow.dispatchEvent(new hostWindow.CustomEvent('kdn-worldview-changed'));
         }
       } catch (e3) {}
+      if (opts && opts.skipSync) return Promise.resolve(true);
       return Promise.resolve(syncChatCharactersToWorldbook()).then(function () {
         try { if (typeof requestRefresh === 'function') requestRefresh(0); } catch (e4) {}
         return true;
@@ -4950,12 +4959,13 @@ function autoCharacterFinance(record,context){
       var data = readChatAgentVariables();
       return Array.isArray(data.races) ? data.races.slice() : [];
     },
-    setRaces: function (ids) {
+    setRaces: function (ids, opts) {
       var data = readChatAgentVariables();
       var list = [];
       if (Array.isArray(ids)) ids.forEach(function (id) { if (typeof id === 'string' && RACE_NAMES[id] && list.indexOf(id) < 0) list.push(id); });
       data.races = list;
       if (!writeChatAgentVariables(data)) return Promise.reject(new Error('会话变量写入失败'));
+      if (opts && opts.skipSync) return Promise.resolve(true);
       return Promise.resolve(syncChatCharactersToWorldbook());
     },
     getThemeTone: function () { return readStoredThemeTone(); },
@@ -4986,10 +4996,11 @@ function autoCharacterFinance(record,context){
       var id = resolveDifficultyIdFromAgentData(readChatAgentVariables());
       return DIFF_MAP[id] || DIFF_MAP.normal;
     },
-    setDifficulty: function (diffId) {
+    setDifficulty: function (diffId, opts) {
       var data = readChatAgentVariables();
       data.difficulty = DIFF_MAP[diffId] ? diffId : 'normal';
       if (!writeChatAgentVariables(data)) return Promise.reject(new Error('会话变量写入失败'));
+      if (opts && opts.skipSync) return Promise.resolve(true);
       return Promise.resolve(syncChatCharactersToWorldbook()).then(function () {
         try { if (typeof requestRefresh === 'function') requestRefresh(0); } catch (e) {}
         return true;
@@ -5011,7 +5022,7 @@ function autoCharacterFinance(record,context){
         shieldActive: !!cb.shieldActive, lastResult: cb.lastResult || null
       };
     },
-    setCashbackConfig: function (modeId, refreshId) {
+    setCashbackConfig: function (modeId, refreshId, opts) {
       var data = readChatAgentVariables();
       var stat = readLatestStat() || getStat() || {};
       var cb = (data.cashback && typeof data.cashback === 'object') ? Object.assign({}, data.cashback) : {};
@@ -5023,6 +5034,7 @@ function autoCharacterFinance(record,context){
       cb.preRoll = cbRandInt(1, 100);
       data.cashback = cb;
       if (!writeChatAgentVariables(data)) return Promise.reject(new Error('会话变量写入失败'));
+      if (opts && opts.skipSync) return Promise.resolve(true);
       return Promise.resolve(syncChatCharactersToWorldbook()).then(function () {
         try { if (typeof requestRefresh === 'function') requestRefresh(0); } catch (e) {}
         return true;

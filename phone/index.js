@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.17 | 都市神豪·完整版小手机/平板（根治名器偶发无描述：部位别名与模糊查词/跨部位回退/体质缺词条自动补全/延迟就绪广播 shn-mingqi-ready · 保留 v7.2.1~v7.7.16 全部功能与手改）
+// shenhaojiaoben v7.7.18 | 都市神豪·完整版小手机/平板（根治 getCurrentChatModuleSwitches 因 GUWU_REMOVED_STAGES/TONGREN_ALLOWED_STAGES 跨作用域 ReferenceError 导致全超凡境界/魔法体系被静默关闭、同人误开与星探错回 modern 的缺陷，补齐切界恢复与 shn-agent-ready 广播 · 保留 v7.2.1~v7.7.17 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -1422,7 +1422,8 @@ var ThomasModuleSwitches = (function () {
     var stageMeta = STAGE_LIST.filter(function (s) { return s.id === stageId; })[0] || STAGE_LIST[0];
     var trOn = !!TONGREN_ALLOWED_STAGES[stageId] && mods.同人模式 === '开启';
     var gwRemoved = !!GUWU_REMOVED_STAGES[stageId];
-    var gwOn = !gwRemoved && mods.古武体系 === '开启';
+    var rawGw = (opt.guwuMode === '开启' || opt.guwuMode === '关闭') ? opt.guwuMode : mods.古武体系;
+    var gwOn = !gwRemoved && rawGw === '开启';
     var isHuaguo = stageId === 'huaguo';
     var specWbName = REALM_SPEC_WB_MAP[stageId] || '';
     var raceIds = Array.isArray(opt.races) ? opt.races : (mods.启用族裔 || []);
@@ -1476,7 +1477,13 @@ var ThomasModuleSwitches = (function () {
     }
     return true;
   }
-  return { read: read, applyToEntries: applyToEntries, matchesEntries: matchesEntries };
+  return {
+    read: read,
+    applyToEntries: applyToEntries,
+    matchesEntries: matchesEntries,
+    GUWU_REMOVED_STAGES: GUWU_REMOVED_STAGES,
+    TONGREN_ALLOWED_STAGES: TONGREN_ALLOWED_STAGES
+  };
 })();
 function getCurrentChatModuleSwitches() {
   try {
@@ -1484,6 +1491,7 @@ function getCurrentChatModuleSwitches() {
     var cv = reader && reader({ type: 'chat' });
     var opening = cv && cv.kdn_char_agent && cv.kdn_char_agent.opening;
     var base = ThomasModuleSwitches.read(opening && opening.content);
+    var openingStage = base.世界舞台;
     if (cv && cv.kdn_char_agent) {
       var ag = cv.kdn_char_agent;
       if (ag.worldview && ag.worldview.stage) base.世界舞台 = ag.worldview.stage;
@@ -1494,9 +1502,15 @@ function getCurrentChatModuleSwitches() {
       if (ag.cashback && ag.cashback.refresh) base.返现刷新 = ag.cashback.refresh;
       if (ag.difficulty) base.世界难度 = ag.difficulty;
       if (Array.isArray(ag.worldRules)) base.叠加法则 = ag.worldRules.slice();
+      // 若开局原本在无古武世界（如 modern）导致开局文本固化为「古武体系: 关闭」，后续经设置切入支持专属境界的超凡世界观时自动恢复开启
+      if (!ThomasModuleSwitches.GUWU_REMOVED_STAGES[base.世界舞台] && ThomasModuleSwitches.GUWU_REMOVED_STAGES[openingStage] && base.古武体系 === '关闭') {
+        base.古武体系 = (ag.guwuMode === '关闭') ? '关闭' : '开启';
+      } else if (ag.guwuMode === '开启' || ag.guwuMode === '关闭') {
+        base.古武体系 = ag.guwuMode;
+      }
     }
-    if (GUWU_REMOVED_STAGES[base.世界舞台]) base.古武体系 = '关闭';
-    if (!TONGREN_ALLOWED_STAGES[base.世界舞台]) base.同人模式 = '关闭';
+    if (ThomasModuleSwitches.GUWU_REMOVED_STAGES[base.世界舞台]) base.古武体系 = '关闭';
+    if (!ThomasModuleSwitches.TONGREN_ALLOWED_STAGES[base.世界舞台]) base.同人模式 = '关闭';
     return base;
   } catch (e) {
     return { 同人模式: '开启', 古武体系: '关闭', 世界舞台: 'modern', 启用族裔: [], 返现模式: 'classic', 返现刷新: 'daily', 世界难度: 'normal', 叠加法则: [], 合理性审查: '关闭' };
@@ -2246,8 +2260,10 @@ async function ensureGameplayWorldbook() {
       })();
       // V4.1 + V7.6.0: 同人模式 / 古武体系 / 难度 / 法则 / 概率返现 / 合理性审查 会话级世界书物理启停对齐
       var raceMasterOn = agentData.raceEnabled !== false;
+      var _curMods = getCurrentChatModuleSwitches();
       var _v76Overrides = {
         stage: (agentData.worldview && agentData.worldview.stage) || undefined,
+        guwuMode: _curMods.古武体系,
         races: raceMasterOn ? (Array.isArray(agentData.races) ? agentData.races : undefined) : [],
         cashbackMode: (agentData.cashback && agentData.cashback.mode) || undefined,
         difficulty: agentData.difficulty || undefined,
@@ -8681,6 +8697,14 @@ var REPUTATION_BRIDGE={version:ThomasReputation.version,context:shopContext,read
   bindFloorChat();
   try { hostWindow.__openShenhaoPhone = function() { var el = hostDocument.getElementById("kdn-statusbar-root"); if (el) { var tag = el.querySelector("[data-kdn='charmtag']") || el.querySelector(".kdn-charm-tag"); if (tag) tag.click(); else console.log("charmtag not found"); } }; } catch(e){}
   if (hostWindow !== helperWindow) exposeBridge(hostWindow);
+  try {
+    if (hostWindow && typeof hostWindow.CustomEvent === 'function' && typeof hostWindow.dispatchEvent === 'function') {
+      hostWindow.dispatchEvent(new hostWindow.CustomEvent('shn-agent-ready'));
+    }
+    if (helperWindow !== hostWindow && typeof helperWindow.CustomEvent === 'function' && typeof helperWindow.dispatchEvent === 'function') {
+      helperWindow.dispatchEvent(new helperWindow.CustomEvent('shn-agent-ready'));
+    }
+  } catch (e) {}
   hostDocument.addEventListener('click', onHostClick, true);
   hostDocument.addEventListener('change', onHostChange, true);
   helperWindow.addEventListener('pagehide', function () { shnClearUnknownFieldsGuard(); shnClearMingqiGuard(); destroy(); });

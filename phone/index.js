@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.4 | 都市神豪·完整版小手机/平板（4界移除古武＋1界原版古武＋8大超凡世界观0–26力量体系精准切换 ＋ 修复WB1178误伤非都市世界观 · modern保持象牙白/暗色原样 · 保留 v7.2.1~v7.7.3 全部功能与手改）
+// shenhaojiaoben v7.7.5 | 都市神豪·完整版小手机/平板（同人开关仅在现代都市与架空华国开启，其余11界强制关闭停用54条同人世界书 · 保留 v7.2.1~v7.7.4 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -1300,6 +1300,7 @@ var ThomasModuleSwitches = (function () {
     '难度 · 极限模式': 'extreme'
   };
   var GUWU_REMOVED_STAGES = { modern: 1, retro: 1, ancient: 1, steampunk: 1 };
+  var TONGREN_ALLOWED_STAGES = { modern: 1, huaguo: 1 };
   var REALISTIC_URBAN_STAGES = { modern: 1, retro: 1, huaguo: 1 };
   var REALM_SPEC_WB_MAP = {
     xiuxian: '境界体系 · 诸天修仙',
@@ -1351,6 +1352,7 @@ var ThomasModuleSwitches = (function () {
       }
     }
     if (GUWU_REMOVED_STAGES[result.世界舞台]) result.古武体系 = '关闭';
+    if (!TONGREN_ALLOWED_STAGES[result.世界舞台]) result.同人模式 = '关闭';
     var rcVal = lastVal(['族裔共居', '共居族裔', '启用族裔']);
     if (rcVal && rcVal !== '无' && rcVal !== '关闭') {
       rcVal.split(/[、,，\s]+/).forEach(function (tok) {
@@ -1388,9 +1390,9 @@ var ThomasModuleSwitches = (function () {
   }
   function desiredStateFor(nm, mods, overrideOpts) {
     var opt = overrideOpts || {};
-    var trOn = mods.同人模式 === '开启';
     var stageId = (opt.stage && STAGE_LIST.some(function (s) { return s.id === opt.stage; })) ? opt.stage : mods.世界舞台;
     var stageMeta = STAGE_LIST.filter(function (s) { return s.id === stageId; })[0] || STAGE_LIST[0];
+    var trOn = !!TONGREN_ALLOWED_STAGES[stageId] && mods.同人模式 === '开启';
     var gwRemoved = !!GUWU_REMOVED_STAGES[stageId];
     var gwOn = !gwRemoved && mods.古武体系 === '开启';
     var isHuaguo = stageId === 'huaguo';
@@ -1463,6 +1465,7 @@ function getCurrentChatModuleSwitches() {
       if (Array.isArray(ag.worldRules)) base.叠加法则 = ag.worldRules.slice();
     }
     if (GUWU_REMOVED_STAGES[base.世界舞台]) base.古武体系 = '关闭';
+    if (!TONGREN_ALLOWED_STAGES[base.世界舞台]) base.同人模式 = '关闭';
     return base;
   } catch (e) {
     return { 同人模式: '开启', 古武体系: '关闭', 世界舞台: 'modern', 启用族裔: [], 返现模式: 'classic', 返现刷新: 'daily', 世界难度: 'normal', 叠加法则: [], 合理性审查: '关闭' };

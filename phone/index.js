@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.16 | 都市神豪·完整版小手机/平板（盛唐古朝深度增细：ThomasModuleSwitches 联动 5 条「古朝 · *」专属绿灯子条目 ＋ 对齐盛唐三京十五道星探与小手机古朝地域池 · 保留 v7.2.1~v7.7.15 全部功能与手改）
+// shenhaojiaoben v7.7.17 | 都市神豪·完整版小手机/平板（根治名器偶发无描述：部位别名与模糊查词/跨部位回退/体质缺词条自动补全/延迟就绪广播 shn-mingqi-ready · 保留 v7.2.1~v7.7.16 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -5476,10 +5476,51 @@ function autoCharacterFinance(record,context){
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  function shnNormalizeMingqiPart(part) {
+    var p = String(part || '').trim().replace(/部$/, '');
+    if (!p) return '';
+    if (MINGQI_DICT[p]) return p;
+    if (/屄|小穴|花穴|嫩穴|蜜穴|阴户|阴道|下面|私处|深处/.test(p)) return '屄';
+    if (/胸|乳|峰|波|奶/.test(p)) return '胸';
+    if (/臀|股|尻/.test(p)) return '臀';
+    if (/足|脚|趾|踝/.test(p)) return '足';
+    if (/口|嘴|唇|舌|喉/.test(p)) return '口';
+    if (/后庭|后穴|菊穴|肛|菊/.test(p)) return '后庭';
+    return p;
+  }
+  function shnCleanMingqiItemName(rawName) {
+    var s = String(rawName == null ? '' : rawName).trim();
+    if (!s) return '';
+    s = s.replace(/^[【\[\(（]+|[】\]\)）]+$/g, '').trim();
+    s = s.replace(/^(?:屄|胸|臀|足|口|后庭|小穴|乳房|后穴|菊穴)部?[·:：\-\s]+/, '').trim();
+    s = s.replace(/[（(][^）)]{1,16}[）)]$/, '').trim();
+    return s;
+  }
   function shnMingqiFindEntry(part, itemName) {
-    var list = MINGQI_DICT[part] || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i][0] === itemName) return { part: part, name: list[i][0], family: list[i][1], cue: list[i][2] };
+    var normPart = shnNormalizeMingqiPart(part);
+    var cleaned = shnCleanMingqiItemName(itemName);
+    if (!cleaned) return null;
+    var list = MINGQI_DICT[normPart] || [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i][0] === cleaned || list[i][0] === itemName) {
+        return { part: normPart, name: list[i][0], family: list[i][1], cue: list[i][2] };
+      }
+    }
+    for (i = 0; i < list.length; i++) {
+      if (cleaned.indexOf(list[i][0]) >= 0 || list[i][0].indexOf(cleaned) >= 0) {
+        return { part: normPart, name: list[i][0], family: list[i][1], cue: list[i][2] };
+      }
+    }
+    var allParts = Object.keys(MINGQI_DICT);
+    for (var pi = 0; pi < allParts.length; pi++) {
+      var pk = allParts[pi];
+      var plist = MINGQI_DICT[pk] || [];
+      for (i = 0; i < plist.length; i++) {
+        if (plist[i][0] === cleaned || cleaned.indexOf(plist[i][0]) >= 0) {
+          return { part: pk, name: plist[i][0], family: plist[i][1], cue: plist[i][2] };
+        }
+      }
     }
     return null;
   }
@@ -5937,15 +5978,59 @@ function autoCharacterFinance(record,context){
     } catch (e) { return ''; }
   }
   try {
+    function shnResolveConstKeyByName(cname) {
+      var s = String(cname || '').trim().replace(/^✦?\s*特殊体质[:：]?\s*/, '').replace(/[（(][^）)]*[）)]$/, '').trim();
+      if (!s) return '';
+      if (MINGQI_CONSTITUTIONS[s]) return s;
+      var keys = Object.keys(MINGQI_CONSTITUTIONS);
+      for (var i = 0; i < keys.length; i++) {
+        var nm = MINGQI_CONSTITUTIONS[keys[i]][0];
+        if (nm === s || s.indexOf(nm) >= 0 || nm.indexOf(s) >= 0) return keys[i];
+      }
+      return '';
+    }
+    function shnHydrateMingqiRecord(rec, name, roleObj) {
+      if (!rec || typeof rec !== 'object') return rec;
+      var out = Object.assign({}, rec);
+      var hasParts = out.词条 && typeof out.词条 === 'object' && Object.keys(out.词条).length > 0;
+      if (out.体质 && !hasParts) {
+        var ck = out.体质键 && MINGQI_CONSTITUTIONS[out.体质键] ? out.体质键 : shnResolveConstKeyByName(out.体质);
+        if (ck) {
+          out.体质键 = ck;
+          out.体质 = MINGQI_CONSTITUTIONS[ck][0];
+          out.词条 = shnMingqiConstitutionPartsMap(ck, shnMingqiPrng(shnMingqiChatKey() + '::' + String(name || 'seed')));
+          out.品质 = out.品质 || '特殊体质';
+        }
+      }
+      return out;
+    }
     hostWindow.__shnMingqiApi = {
       getRecord: function (name, roleObj) {
         var cache = shnMingqiLoadCache();
-        if (cache[name] && cache[name].品质) return cache[name];
         var p = roleObj && roleObj.私密档案;
-        if (p && p.名器 && typeof p.名器 === 'object' && p.名器.品质) {
-          cache[name] = p.名器;
+        var statMq = (p && p.名器 && typeof p.名器 === 'object' && p.名器.品质) ? p.名器 : null;
+        if (cache[name] && cache[name].品质) {
+          var hydrated = shnHydrateMingqiRecord(cache[name], name, roleObj);
+          var dirty = hydrated !== cache[name] && JSON.stringify(hydrated) !== JSON.stringify(cache[name]);
+          if (statMq && statMq.已揭示 && !hydrated.已揭示) {
+            hydrated = Object.assign({}, hydrated, { 已揭示: true });
+            dirty = true;
+          }
+          if (statMq && statMq.词条 && typeof statMq.词条 === 'object' && Object.keys(statMq.词条).length && (!hydrated.词条 || !Object.keys(hydrated.词条).length)) {
+            hydrated = Object.assign({}, hydrated, { 词条: statMq.词条, 体质: statMq.体质 || hydrated.体质 || '' });
+            dirty = true;
+          }
+          if (dirty) {
+            cache[name] = hydrated;
+            shnMingqiSaveCache(cache);
+          }
+          return hydrated;
+        }
+        if (statMq) {
+          var statHydrated = shnHydrateMingqiRecord(statMq, name, roleObj);
+          cache[name] = statHydrated;
           shnMingqiSaveCache(cache);
-          return p.名器;
+          return statHydrated;
         }
         var age = (roleObj && roleObj.年龄) || '';
         var rolled = shnMingqiRoll(shnMingqiChatKey() + '::' + name, Number((roleObj && roleObj.颜值评分) || 80), age, name);
@@ -5959,6 +6044,14 @@ function autoCharacterFinance(record,context){
       },
       toggleReveal: function (name, reveal) {
         var cache = shnMingqiLoadCache();
+        if (!cache[name]) {
+          try {
+            var st = readLatestStat && readLatestStat();
+            var roleObj = (st && ((st.当前在场互动女性 && st.当前在场互动女性[name]) || (st.女性角色档案 && st.女性角色档案[name]))) || {};
+            var seeded = (roleObj.私密档案 && roleObj.私密档案.名器) || shnMingqiRoll(shnMingqiChatKey() + '::' + name, Number(roleObj.颜值评分 || 80), roleObj.年龄 || '', name);
+            if (seeded) cache[name] = shnHydrateMingqiRecord(seeded, name, roleObj);
+          } catch (eSeed) {}
+        }
         if (!cache[name]) return null;
         cache[name] = Object.assign({}, cache[name], { 已揭示: !!reveal });
         shnMingqiSaveCache(cache);
@@ -5975,11 +6068,15 @@ function autoCharacterFinance(record,context){
       isWbActive: function () { return !!mingqiWbActive; },
       getEntry: shnMingqiFindEntry,
       getConstitutionDesc: function (cname) {
-        var out = '';
-        Object.keys(MINGQI_CONSTITUTIONS).forEach(function (k) { if (MINGQI_CONSTITUTIONS[k][0] === cname) out = MINGQI_CONSTITUTIONS[k][1]; });
-        return out;
+        var ck = shnResolveConstKeyByName(cname);
+        return ck && MINGQI_CONSTITUTIONS[ck] ? MINGQI_CONSTITUTIONS[ck][1] : '';
       }
     };
+    try {
+      if (hostWindow && typeof hostWindow.CustomEvent === 'function' && typeof hostWindow.dispatchEvent === 'function') {
+        hostWindow.dispatchEvent(new hostWindow.CustomEvent('shn-mingqi-ready'));
+      }
+    } catch (eEvt) {}
   } catch (e) {}
 
   // V6.23: 轻量跨轮漏填自检催补（仅扫当前在场角色无法靠逻辑推导的实质字段；零常驻字数消耗，补齐或切聊天即卸载）

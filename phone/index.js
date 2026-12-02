@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.9 | 都市神豪·完整版小手机/平板（V1.4.2 集成：商店难度溢价＋防二次加价、寻觅机缘单轮引导、主动弃单同步、并发同步重入锁、syncOpeningConfig＋raceEnabled 总开关、GAMEPLAY 指纹平滑升级 · 保留 v7.2.1~v7.7.8 全部功能与手改）
+// shenhaojiaoben v7.7.10 | 都市神豪·完整版小手机/平板（三条动态投影锚点改用 at_depth @D2 适配小猫之神预设每轮实时重读、彻底避免静态账本冻结 · 保留 v7.2.1~v7.7.9 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -2395,7 +2395,7 @@ async function ensureGameplayWorldbook() {
             constant: true,
             strategy: { type: 'constant', keys: [], keys_secondary: { logic: 'and_any', keys: [] }, scan_depth: 2 },
             key: '',
-            position: { type: 'after_character_definition', role: 'system', depth: 2, order: 2 },
+            position: { type: 'at_depth', role: 'system', depth: 2, order: 2 },
             content: wvLines.join('\n'),
             probability: 100,
             recursion: { prevent_incoming: true, prevent_outgoing: true, delay_until: null },
@@ -2423,7 +2423,7 @@ async function ensureGameplayWorldbook() {
             constant: true,
             strategy: { type: 'constant', keys: [], keys_secondary: { logic: 'and_any', keys: [] }, scan_depth: 'same_as_global' },
             key: '',
-            position: { type: 'after_character_definition', role: 'system', depth: 2, order: 4 },
+            position: { type: 'at_depth', role: 'system', depth: 2, order: 4 },
             content: dLines.join('\n'),
             probability: 100,
             recursion: { prevent_incoming: true, prevent_outgoing: true, delay_until: null },
@@ -2458,7 +2458,7 @@ async function ensureGameplayWorldbook() {
             constant: true,
             strategy: { type: 'constant', keys: [], keys_secondary: { logic: 'and_any', keys: [] }, scan_depth: 'same_as_global' },
             key: '',
-            position: { type: 'after_character_definition', role: 'system', depth: 2, order: 3 },
+            position: { type: 'at_depth', role: 'system', depth: 2, order: 3 },
             content: cbLines.join('\n'),
             probability: 100,
             recursion: { prevent_incoming: true, prevent_outgoing: true, delay_until: null },

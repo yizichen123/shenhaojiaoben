@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.25 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 · 保留 v7.2.1~v7.7.21 全部功能与手改）
+// shenhaojiaoben v7.7.26 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 · 保留 v7.2.1~v7.7.21 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -1010,6 +1010,18 @@ var DEFAULT_CHAR_DISCUSS_PROMPT = "你是一位资深人设编辑，正在和作
     return false;
   }
 
+  function getStoryContextForCharacter(name) {
+    var target = String(name || '').trim();
+    if (!target) return getLatestStoryContext();
+    var entries = readChatEntries();
+    for (var i = entries.length - 1; i >= 0; i--) {
+      var e = entries[i];
+      if (!e || e.isUser || e.isSystem) continue;
+      var clean = cleanStoryText(e.text);
+      if (clean && clean.indexOf(target) >= 0) return clean.slice(-2500);
+    }
+    return '';
+  }
   function sanitizeFailedCharacters(agentData) {
     if (!agentData || typeof agentData !== 'object') return false;
     var changed = false;
@@ -1125,6 +1137,137 @@ var DEFAULT_CHAR_DISCUSS_PROMPT = "你是一位资深人设编辑，正在和作
     return out;
   }
 
+  var TRAIT_POOL_F = {"cores":["精致利己｜只算投入产出比，无利可图时极其敷衍冷漠，从不被空头情感或道德话术绑架","野心慕强｜把情感、美貌与人脉全当向上爬的梯子，敬畏真正捏住她命脉的强权，轻视软弱老好人","灰暗务实｜看透生存残酷，不信温情神话，任何交情与原则在心里都挂着精确价码，谈妥即办","享乐本位｜贪图奢靡刺激与感官愉悦，毫无世俗道德负罪感，谁能提供高烈度快感与排场就向谁靠拢","偏执疯批｜情绪阈极窄、占有欲与报复心极强，平时压抑正常，触及执念时毫无底线顾忌","外善内冷｜表面笑脸迎人、体贴周到，心底对所有人保持冰冷算计，极擅长顺水推舟借刀杀人","傲慢掠夺｜习惯上位支配一切，把讨好视作下位者的本分，对逆耳忠言与抗拒本能生出征服欲","江湖邪性｜重个人好恶胜过世俗规矩，记仇护短、看热闹不嫌事大，做事全凭当场心情与痛快","虚荣势利｜极度势利双标、看人下菜碟，对落魄者刻薄冷嘲，面对碾压级排场又能屈能伸立刻换副面孔","猜忌刺猬｜把所有示好先往阴谋与标价上揣测，习惯留后手、暗中抓人把柄，绝不轻易交出信任","伪善操控｜深谙示弱、委屈与占领道德高地拿捏旁人替自己买单，算盘被掀翻后瞬间撕破温情面具","冷感嗜狂｜对常规名利客套兴致缺缺，唯有触及特定极致癖好、禁忌秘密或高压博弈时才露出真兴致","守序硬骨｜认死理、脾气臭且护食，吃软不吃硬，不接受任何形式居高临下的施舍与糊弄","稀缺纯良｜在世俗算计中仍保留罕见的同理心与真性情，但在现实磋磨下同样懂得看清局势护住自己","口嫌体直｜典型高岭傲娇，嘴上总爱挑剔嫌弃端着架子，实则极吃真诚细节与偏爱，被戳中心事容易羞恼嘴硬","温室娇憨｜从小被保护得极好或天性单纯，对人心险恶缺乏防备，容易轻信表象、受惊委屈，带着未经世事的娇气与直白","颜控直球｜极看重眼缘、皮相气度与当场心动感，对合眼缘的人热情大胆不掩饰，对无感者哪怕再有钱也兴致索然","端庄闺秀｜受严格门风礼数熏陶，重体面、讲规矩、知进退，举止温雅得体，私底下却偶有被礼教压抑的小小叛逆与好奇","痴迷专精｜一心扑在自身钻研的技艺、学术、修行或本职绝活上，对人情世故与俗务排场颇为迟钝，唯有真才实学或珍稀材料能引她侧目","佛系咸鱼｜胸无大志、怕麻烦图安逸，最爱清闲度日与摸鱼享受，哪怕给再高重赏只要太累太卷也本能想推脱溜号","乐子看客｜天生爱凑热闹、看人斗法，唯恐天下不乱，常在一旁笑吟吟煽风点火或出馊主意，谁让她觉得有趣就偏向谁","温婉通透｜待人真诚和煦、善解人意，让人如沐春风，但并非软弱可欺的糊涂人，心里对是非分寸有一杆明镜似的秤","飒爽侠气｜行事光明磊落、讲义气重然诺，最烦弯弯绕绕的阴私算计，见不得仗势欺人，认准的朋友两肋插刀也肯帮","慢热社恐｜生性内敛怕生、不擅应付热闹交际，面对生人容易紧绷局促或躲闪，一旦在细节里确认安全后却极度念旧重情"],"tempers":["嘴毒心硬、说话专挑软肋戳","笑里藏刀、语气愈温柔下手愈狠","暴躁直球、不合心意当场翻脸甩冷脸","阴阳怪气、最爱用反话挤兑试探对方底气","懒散倦怠、没看见实打实筹码前懒得多废半句话","虚荣爱现、极在乎旁人眼光与场面高下","冷静控场、习惯先拆解对方漏洞再漫天要价","记仇执拗、吃过的亏哪怕隔很久也要加倍讨回","嚣张挑衅、自带压迫感审视周遭一切","敏锐多疑、随时观察微表情抓言辞破绽","妖娆撩拨、拿暧昧当试探武器却未必真动心","克制疏离、公私账算得一清二楚绝不白送人情","心直口快、藏不住情绪全写在脸上","温声细语、说话慢条斯理却柔中带刚","傲娇别扭、明明在意却偏要反着说硬话","呆萌专注、聊起本行两眼放光聊起俗事慢半拍","促狭爱笑、总喜欢不动声色逗弄旁人看反应","怯生拘谨、生人靠近就下意识缩肩避让","爽利大气、拍板干脆绝不婆婆妈妈翻旧账"],"lines":["核心死线为自身实权、核心利益与保命底牌，任何阶段都不交出；相处防线只看筹码够不够格","极度厌恶居高临下的施舍与说教，碰上直接拉黑冷处理；但对能用对等手腕压住她的人另眼相看","不怕越界与刺激，最烦拖泥带水、装纯情立牌坊或事后反悔算小账","死守个人私密秘密与不可代替的圈层地位，对外人防备极深，只有抓实把柄或给出不可拒绝的交换才松口","绝对不允许被当成免费附庸或替罪羊，凡事讲究先小人后君子、当场落袋为安","至亲安危或立身根基为终身逆鳞，哪怕关系再深厚也绝不让步；日常排场与小利可以拿来做交易","对自身身体与情绪自主权有极强洁癖或掌控欲，只愿自己挑人，拒绝被强迫推着走","厌恶虚伪画饼，看重真金白银、稀缺资源或能彻底镇住局面的硬实力","绝不容忍当众落她面子或触及旧日伤疤，犯忌当场撕破脸；私下里规矩却可按交情深浅重新划定","表面无底线随和，实则心里有一道从不外露的最终撤退线，局势失控即刻抽身止损","极重体面礼数与名声清白，大庭广众下的轻佻无礼会让她瞬间冷脸疏远；唯有循礼尊重、循序渐进才能叩开心扉","手中钻研的志业、作品或本门绝学是命根子，谁敢拿外行话轻慢或损毁其心血必结死仇；若能助她精进则好感倍增","最怕麻烦缠身与高强度内耗，核心诉求是人身自在与清净生活，绝不接受被强行绑上窒息的规矩或争斗战车","重真情实意与平等相待，不贪浮财也不吃强权压人那套，唯有实打实的真诚偏爱与患难担当能换她倾心相待","身边护着的弱小同伴、师门长辈或旧日恩情是绝对底线，平日好说话，但谁动她在乎的人便会不顾一切反咬到底"]};
+  var TRAIT_POOL_M = {"cores":["笑面老狐｜满口场面客套话，见人说人话、见鬼说鬼话，眼看苗头不对第一时间卖友求生","枭雄野心｜输得起也记暗账，落败时能低头装孙子，转头立刻联合外部势力反手做局","守规硬骨｜死认行规手艺与人情辈分，极度反感外行只拿钱砸脸，只敬有真本事与懂规矩的人","市井滑头｜贪财惜命、嗅觉极灵，有奶便是娘，给足好处什么消息门路都肯卖","伪君子型｜满嘴大义体面与帮扶情分，背地里专干摘桃子、抢资源、踢人出局的勾当","虚张声势｜习惯靠背景名号吓唬外人、欺软怕硬，一旦撞见真铁板立刻秒怂并甩锅给身边人","偏执狂徒｜死磕手中权柄、技艺或特定执念，油盐不进，普通金钱收买只会被当成侮辱","纯粹契约｜只认白纸黑字与等价交换，拿钱办漂亮事，钱尽交情断，绝不多管闲事","眼红算计｜表面称兄道弟或客气恭维，内心嫉妒暗生、时刻琢磨如何揩油拆台","冷酷清道｜只服从更高层秩序或更厚筹码，办事干脆狠辣，对普通人毫无同情心","老油条派｜看透世态炎凉只求稳健自保，多一事不如少一事，不见兔子绝不撒鹰","稀缺重义｜少见的重诺硬汉，吃过恩情会记一辈子，但同样有自己的傲骨不肯当奴才","纨绔子弟｜仗着家底门第眼高于顶、爱摆阔充大头，耳根子软好面子，经不起激将捧杀，吃亏后常嚷嚷搬救兵","风流雅痞｜外表散漫不羁、嘴甜会来事，游戏人间惯会怜香惜玉，看似对谁都留三分情，实则极少真正走心","斯文败类｜人前衣冠楚楚、温文尔雅讲体面，骨子里冷漠自负、掌控欲强，惯用体面合规的手段把人逼入死角","铁血死忠｜认死理重主仆或知遇恩情，平日沉默寡言如铁石，一旦认准效忠对象或救命恩人便万死不辞","清高孤傲｜醉心学问、技艺或大道，骨子里瞧不上浑身铜臭的暴发户，宁可清贫也不肯折腰奉承，只服真行家","古板严苛｜死守门规礼法、祖制程序与上下尊卑，眼里揉不得半粒沙子，谁坏规矩哪怕权势滔天也要硬顶回去","精明铁公鸡｜算盘珠子拨得震天响，一文钱恨不得掰成两半花，无利不起早，但收了足额银钱办事也绝不偷工减料","温润君子｜谦和守礼、待人宽厚诚恳，顺境不骄逆境不馁，虽懂世故却坚持有所为有所不为的清正底线","热血愣头青｜年轻气盛、满腔侠肝义胆，极易路见不平拔刀相助，也容易被人拿大义名分当枪使","木讷老实人｜嘴笨心实、本分肯干，平时受点闲气习惯闷头忍让，可一旦被逼到绝路掀了桌子比谁都狠"],"tempers":["客气圆滑却字字留退路","眼高于顶、看人先打量身价来路","急功近利、见了甜头就想立刻上桌分一杯羹","阴沉寡言、习惯冷眼旁观等两边斗完收渔利","暴躁护短、手下人被欺负必找回场子","油嘴滑舌、最会顺着强权的话捧臭脚探底细","公事公办、不谈交情只核条款与赔率","刻薄多疑、总怀疑对方资金与背景的来路清不清白","虚荣好面、最怕在圈内同辈面前丢了排场","冷静精明、亏损即止损绝不意气用事","温文谦和、说话留三分余地让人挑不出刺","豪爽大气、喜欢拍胸脯交朋友讲排面","酸腐清高、动辄拿规矩格调敲打俗人","风流散漫、天塌下来也先顾着喝酒看戏","耿直冲动、一点就着藏不住半句心里话","沉默木讷、问三句才闷声答一句实话","吹毛求疵、对细节账目与成色较真到极致"],"lines":["绝不背黑锅或替人顶下致命因果，凡事要留自保凭证","死守核心地盘、家族名望或招牌信誉，触及底牌拼命反扑","只认对等实力与长远收益，最忌被当成一次性用完即弃的马前卒","厌恶外行指手画脚或当众折辱自身专业尊严","看重实际落袋利益与安全退路，空头支票一律当场打回","自身人脉与秘而不宣的暗桩线绝对保密，绝不轻易交底","不愿卷入稳赔不赚的死局，危急时刻本能优先保全自己","对家人软肋或旧年死敌格外敏感，一提即炸","把个人风骨、名声气节看得比性命与钱财更重，士可杀不可辱，威逼砸钱只会适得其反，唯有礼贤下士可折服","死认心中公道与弱者生路，绝不助纣为虐干伤天害理的脏活；若志同道合则可不计报酬并肩作战","极重场面威风与圈内脸面，顺毛哄捧着他什么都好商量，当众打脸下不来台便会恼羞成怒记死仇","认准的主家、恩人或毕生心血不容任何人染指背叛，给再多筹码也不改门庭","只求安稳过日子护住一亩三分地，不贪横财不惹是非，但谁敢断他生计活路便会拼死反扑"]};
+  var LIGHT_DEFAULT_STAGES = { xiuxian: 1, kaidan: 1, fantasy: 1, steampunk: 1, ancient: 1, academy: 1 };
+  var THEME_TONE_KEY = 'kdn_wv_tone_pref';
+  function shuffleIndexBag(len) {
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    for (var j = arr.length - 1; j > 0; j--) {
+      var r = Math.floor(Math.random() * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+    }
+    return arr;
+  }
+  function popIndexFromBag(container, bagKey, maxLen) {
+    if (!Array.isArray(container[bagKey]) || !container[bagKey].length) {
+      container[bagKey] = shuffleIndexBag(maxLen);
+    }
+    return container[bagKey].pop();
+  }
+  function drawTraitTicket(poolObj, tp, prefix) {
+    var ci = popIndexFromBag(tp, 'bag' + prefix, poolObj.cores.length);
+    var ti = popIndexFromBag(tp, 'tBag' + prefix, poolObj.tempers.length);
+    var li = popIndexFromBag(tp, 'lBag' + prefix, poolObj.lines.length);
+    return {
+      core: poolObj.cores[ci],
+      temper: poolObj.tempers[ti],
+      line: poolObj.lines[li]
+    };
+  }
+  function formatTraitTicketText(tk) {
+    if (!tk) return '';
+    return '底色[' + tk.core + ']｜脾气[' + tk.temper + ']｜底线逻辑[' + tk.line + ']';
+  }
+  function collectStatKnownNames(stat) {
+    var out = { F: [], M: [], all: Object.create(null) };
+    if (!stat || typeof stat !== 'object') return out;
+    var IGNORE_NM = { '神豪娘': 1, 'user': 1, '宿主': 1, '系统': 1, '我': 1, '你': 1, '自己': 1 };
+    function scan(obj, bucket) {
+      if (!obj || typeof obj !== 'object') return;
+      Object.keys(obj).forEach(function (k) {
+        var nm = String(k || '').trim();
+        if (!nm || IGNORE_NM[nm]) return;
+        if (bucket && bucket.indexOf(nm) < 0) bucket.push(nm);
+        out.all[nm] = true;
+      });
+    }
+    scan(stat.女性角色档案, out.F);
+    scan(stat.当前在场互动女性, out.F);
+    scan(stat.后宫状态, out.F);
+    scan(stat.男性角色档案, out.M);
+    scan(stat.当前在场互动男性, out.M);
+    return out;
+  }
+  function ensureTraitPoolState(agentData, stat) {
+    var dirty = false;
+    if (!agentData || typeof agentData !== 'object') return false;
+    if (!agentData.assignedTraits || typeof agentData.assignedTraits !== 'object') {
+      agentData.assignedTraits = {};
+    }
+    var tp = agentData.traitPool;
+    if (!tp || typeof tp !== 'object') {
+      tp = { seenNames: {} };
+      if (stat) {
+        var initKnown = collectStatKnownNames(stat);
+        Object.keys(initKnown.all).forEach(function (nm) { tp.seenNames[nm] = true; });
+      }
+      if (agentData.characters && typeof agentData.characters === 'object') {
+        Object.keys(agentData.characters).forEach(function (nm) { tp.seenNames[nm] = true; });
+      }
+      agentData.traitPool = tp;
+      dirty = true;
+    }
+    if (!tp.seenNames || typeof tp.seenNames !== 'object') { tp.seenNames = {}; dirty = true; }
+    if (!tp.curF || !tp.curF.core) { tp.curF = drawTraitTicket(TRAIT_POOL_F, tp, 'F'); dirty = true; }
+    if (!tp.curM || !tp.curM.core) { tp.curM = drawTraitTicket(TRAIT_POOL_M, tp, 'M'); dirty = true; }
+    return dirty;
+  }
+  function isPreGeneratedCharacterInAgent(targetName, charsMap) {
+    if (!targetName || !charsMap || typeof charsMap !== 'object') return false;
+    var target = String(targetName).trim();
+    if (!target) return false;
+    function hasFullBody(item) {
+      return !!(item && item.status !== 'skeleton' && String(item.content || '').trim().length > 10);
+    }
+    if (charsMap[target] && hasFullBody(charsMap[target])) return true;
+    var keys = Object.keys(charsMap);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var item = charsMap[k];
+      if (!hasFullBody(item)) continue;
+      if (k.indexOf('（' + target + '）') !== -1 || k.indexOf('(' + target + ')') !== -1) return true;
+      if (item.originalName && String(item.originalName).trim() === target) return true;
+      if (Array.isArray(item.keywords) && item.keywords.indexOf(target) !== -1) return true;
+    }
+    return false;
+  }
+  function consumeTraitPoolFromStat(stat) {
+    if (!stat || typeof stat !== 'object') return false;
+    var agentData = readChatAgentVariables();
+    var dirty = ensureTraitPoolState(agentData, stat);
+    var tp = agentData.traitPool;
+    var existingChars = agentData.characters || {};
+    var known = collectStatKnownNames(stat);
+    var usedF = false, usedM = false;
+    known.F.forEach(function (nm) {
+      if (tp.seenNames[nm]) return;
+      tp.seenNames[nm] = true;
+      dirty = true;
+      if (!isPreGeneratedCharacterInAgent(nm, existingChars) && !isTongrenBuiltInCharacter(nm)) {
+        agentData.assignedTraits[nm] = formatTraitTicketText(tp.curF);
+        usedF = true;
+      }
+    });
+    known.M.forEach(function (nm) {
+      if (tp.seenNames[nm]) return;
+      tp.seenNames[nm] = true;
+      dirty = true;
+      if (!isPreGeneratedCharacterInAgent(nm, existingChars) && !isTongrenBuiltInCharacter(nm)) {
+        agentData.assignedTraits[nm] = formatTraitTicketText(tp.curM);
+        usedM = true;
+      }
+    });
+    if (usedF) tp.curF = drawTraitTicket(TRAIT_POOL_F, tp, 'F');
+    if (usedM) tp.curM = drawTraitTicket(TRAIT_POOL_M, tp, 'M');
+    var aKeys = Object.keys(agentData.assignedTraits);
+    if (aKeys.length > 80) {
+      aKeys.slice(0, aKeys.length - 80).forEach(function (k) { delete agentData.assignedTraits[k]; });
+    }
+    if (dirty) writeChatAgentVariables(agentData);
+    return usedF || usedM;
+  }
   function collectRecentScoutAppearanceAvoid(excludeName) {
     try {
       var data = readChatAgentVariables();
@@ -2497,10 +2640,15 @@ async function ensureGameplayWorldbook() {
             extra: { source: 'kdn_char_agent' }
           });
         }
-        // 5b. V7.7.0 <worldview_anchor> 动态投影（非 modern / 叠加法则 / 寻觅机缘 / 近期拒接任一存在时启用；modern 默认无事时 0 负担）
+        // 5b. V7.7.0 <worldview_anchor> 动态投影（非 modern / 叠加法则 / 寻觅机缘 / 近期拒接 / 已确认开局挂载性格签时启用；空白新局 0 负担）
         var _hasOppCue = !!(agentData.opportunityCue && agentData.opportunityCue.dir);
         var _hasDismissed = Array.isArray(agentData.dismissedTasks) && agentData.dismissedTasks.length > 0;
-        if (wvMetaNow.stage !== 'modern' || wvMetaNow.rules.length > 0 || _hasOppCue || _hasDismissed) {
+        var _hasOpeningAnchor = !!(agentData.opening && agentData.opening.content);
+        try { ensureTraitPoolState(agentData, typeof readLatestStat === 'function' ? readLatestStat() : null); } catch (eTpEnsure) {}
+        var _tpAnchor = agentData.traitPool || {};
+        var _fTicketAnchor = formatTraitTicketText(_tpAnchor.curF || drawTraitTicket(TRAIT_POOL_F, _tpAnchor, 'F'));
+        var _mTicketAnchor = formatTraitTicketText(_tpAnchor.curM || drawTraitTicket(TRAIT_POOL_M, _tpAnchor, 'M'));
+        if (wvMetaNow.stage !== 'modern' || wvMetaNow.rules.length > 0 || _hasOppCue || _hasDismissed || _hasOpeningAnchor) {
           var WV_ANCHOR_NAME_POOLS = {"modern":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"现代都市清雅本名（严禁老旧年代名）"},"huaguo":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"世家门第雅致姓名"},"xiuxian":{"f":"[RANDOM_GUGU_F]","m":"[RANDOM_GUGU_M]","extraNote":"东方仙侠古韵姓名（严禁现代名或译名）"},"cyberpunk":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"赛博混血或冷峻街区姓名"},"kaidan":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"阴冷诡谲或日常反差华语姓名"},"wasteland":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"废土简练代号或混血幸存者姓名"},"fantasy":{"f":"[RANDOM_WEST_F]","m":"[RANDOM_WEST_M]","extraNote":"西幻大陆贵族与冒险者译名"},"retro":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"90年代港风与特区雅致中文名"},"steampunk":{"f":"[RANDOM_WEST_F]","m":"[RANDOM_WEST_M]","extraNote":"维多利亚古典贵族与雾都英伦译名"},"interstellar":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"星际帝国贵族或联邦舰队姓名"},"infinite":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","altF":"[RANDOM_EU_F]","altM":"[RANDOM_EU_M]","extraNote":"东方轮回者或跨国轮回者姓名"},"ancient":{"f":"[RANDOM_GUGU_F]","m":"[RANDOM_GUGU_M]","extraNote":"东方古朝世家与江湖古典姓名（严禁现代名或译名）"},"academy":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","altF":"[RANDOM_JP_F]","altM":"[RANDOM_JP_M]","extraNote":"青春学园清朗姓名或日系学园名"}};
           var _np = WV_ANCHOR_NAME_POOLS[wvMetaNow.stage] || WV_ANCHOR_NAME_POOLS.modern;
           var wvLines = ['<worldview_anchor>'];
@@ -2529,6 +2677,7 @@ async function ensureGameplayWorldbook() {
             wvLines.push('执行要求: 本轮允许临时无视遭遇冷却，顺当前场景自然演活这段机缘并留下可接可不接的互动引子；在 {{user}} 明确表态接招前，依然严禁强写进 /user/当前任务。');
             wvLines.push('</opportunity_cue>');
           }
+          wvLines.push('本轮新面孔性格签抽样（仅限全新野生新面孔，严禁洗白功利/势利/冷感底色）：女【' + _fTicketAnchor + '】｜男【' + _mTicketAnchor + '】');
           wvLines.push('</worldview_anchor>');
           projected.push({
             name: '[世界观] 当前世界法则锚点',
@@ -2771,7 +2920,7 @@ function autoCharacterFinance(record,context){
     var archiveGroup = (lookupCharacterGenderFromStat(name) || explicitHintGender) === '男' ? '男性角色档案' : '女性角色档案';
     var archived = (stat && stat[archiveGroup] && stat[archiveGroup][name]) || {};
     var cleanContext = sanitizeCharacterContext(Object.assign({},contextInfo,{身高:archived.身高,体重:archived.体重}), hostNm);
-    var rawLatestStory = getLatestStoryContext();
+    var rawLatestStory = getStoryContextForCharacter(name) || getLatestStoryContext();
     var isLiveOrPhoneOnly = !!(cleanContext.直播画面与外貌线索 || cleanContext.直播网名);
     var storyMentionsChar = rawLatestStory && (rawLatestStory.indexOf(name) !== -1 || (cleanContext.直播网名 && rawLatestStory.indexOf(cleanContext.直播网名) !== -1));
     var latestStory = (isLiveOrPhoneOnly && !storyMentionsChar) ? '' : rawLatestStory;
@@ -3382,6 +3531,11 @@ function autoCharacterFinance(record,context){
 
       var stat = readLatestStat() || getStat();
       if (!stat) return;
+      try {
+        if (consumeTraitPoolFromStat(stat)) {
+          try { syncChatCharactersToWorldbook({ passive: true }); } catch (eWbTp) {}
+        }
+      } catch (eTpScan) {}
 
       var agentData = readChatAgentVariables();
       var existingChars = agentData.characters || {};
@@ -5242,7 +5396,7 @@ function autoCharacterFinance(record,context){
         return { added: added, replaced: replaced, skipped: skipped, invalid: invalid, ignoredAdded: ignoredAdded, total: added + replaced };
       });
     },
-    getLatestStory: getLatestStoryContext,
+    getLatestStory: function (nm) { return nm ? (getStoryContextForCharacter(nm) || getLatestStoryContext()) : getLatestStoryContext(); },
     completeChar: completeCharacterInAgent,
     lookupCharacterProfiles: lookupCharacterProfiles,
     getCachedCharacterProfile: getCachedCharacterProfile,

@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.27 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 + V1.4.3定向上下文与洗牌袋特质池 · 保留 v7.2.1~v7.7.25 全部功能与手改）
+// shenhaojiaoben v7.7.28 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 + V1.4.3定向上下文与洗牌袋特质池 · 保留 v7.2.1~v7.7.25 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -2644,10 +2644,15 @@ async function ensureGameplayWorldbook() {
         var _hasOppCue = !!(agentData.opportunityCue && agentData.opportunityCue.dir);
         var _hasDismissed = Array.isArray(agentData.dismissedTasks) && agentData.dismissedTasks.length > 0;
         var _hasOpeningAnchor = !!(agentData.opening && agentData.opening.content);
-        try { ensureTraitPoolState(agentData, typeof readLatestStat === 'function' ? readLatestStat() : null); } catch (eTpEnsure) {}
-        var _tpAnchor = agentData.traitPool || {};
-        var _fTicketAnchor = formatTraitTicketText(_tpAnchor.curF || drawTraitTicket(TRAIT_POOL_F, _tpAnchor, 'F'));
-        var _mTicketAnchor = formatTraitTicketText(_tpAnchor.curM || drawTraitTicket(TRAIT_POOL_M, _tpAnchor, 'M'));
+        var _fTicketAnchor = '', _mTicketAnchor = '';
+        try {
+          if (typeof ensureTraitPoolState === 'function') ensureTraitPoolState(agentData, typeof readLatestStat === 'function' ? readLatestStat() : null);
+          var _tpAnchor = agentData.traitPool || {};
+          if (typeof formatTraitTicketText === 'function' && typeof drawTraitTicket === 'function') {
+            _fTicketAnchor = formatTraitTicketText(_tpAnchor.curF || drawTraitTicket(TRAIT_POOL_F, _tpAnchor, 'F'));
+            _mTicketAnchor = formatTraitTicketText(_tpAnchor.curM || drawTraitTicket(TRAIT_POOL_M, _tpAnchor, 'M'));
+          }
+        } catch (eTpEnsure) {}
         if (wvMetaNow.stage !== 'modern' || wvMetaNow.rules.length > 0 || _hasOppCue || _hasDismissed || _hasOpeningAnchor) {
           var WV_ANCHOR_NAME_POOLS = {"modern":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"现代都市清雅本名（严禁老旧年代名）"},"huaguo":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"世家门第雅致姓名"},"xiuxian":{"f":"[RANDOM_GUGU_F]","m":"[RANDOM_GUGU_M]","extraNote":"东方仙侠古韵姓名（严禁现代名或译名）"},"cyberpunk":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"赛博混血或冷峻街区姓名"},"kaidan":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"阴冷诡谲或日常反差华语姓名"},"wasteland":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"废土简练代号或混血幸存者姓名"},"fantasy":{"f":"[RANDOM_WEST_F]","m":"[RANDOM_WEST_M]","extraNote":"西幻大陆贵族与冒险者译名"},"retro":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","extraNote":"90年代港风与特区雅致中文名"},"steampunk":{"f":"[RANDOM_WEST_F]","m":"[RANDOM_WEST_M]","extraNote":"维多利亚古典贵族与雾都英伦译名"},"interstellar":{"f":"[RANDOM_SCIFI_F]","m":"[RANDOM_SCIFI_M]","extraNote":"星际帝国贵族或联邦舰队姓名"},"infinite":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","altF":"[RANDOM_EU_F]","altM":"[RANDOM_EU_M]","extraNote":"东方轮回者或跨国轮回者姓名"},"ancient":{"f":"[RANDOM_GUGU_F]","m":"[RANDOM_GUGU_M]","extraNote":"东方古朝世家与江湖古典姓名（严禁现代名或译名）"},"academy":{"f":"[RANDOM_CN_F]","m":"[RANDOM_CN_M]","altF":"[RANDOM_JP_F]","altM":"[RANDOM_JP_M]","extraNote":"青春学园清朗姓名或日系学园名"}};
           var _np = WV_ANCHOR_NAME_POOLS[wvMetaNow.stage] || WV_ANCHOR_NAME_POOLS.modern;
@@ -2677,7 +2682,7 @@ async function ensureGameplayWorldbook() {
             wvLines.push('执行要求: 本轮允许临时无视遭遇冷却，顺当前场景自然演活这段机缘并留下可接可不接的互动引子；在 {{user}} 明确表态接招前，依然严禁强写进 /user/当前任务。');
             wvLines.push('</opportunity_cue>');
           }
-          wvLines.push('本轮新面孔性格签抽样（仅限全新野生新面孔，严禁洗白功利/势利/冷感底色）：女【' + _fTicketAnchor + '】｜男【' + _mTicketAnchor + '】');
+          if (_fTicketAnchor || _mTicketAnchor) wvLines.push('本轮新面孔性格签抽样（仅限全新野生新面孔，严禁洗白功利/势利/冷感底色）：女【' + _fTicketAnchor + '】｜男【' + _mTicketAnchor + '】');
           wvLines.push('</worldview_anchor>');
           projected.push({
             name: '[世界观] 当前世界法则锚点',

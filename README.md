@@ -11,14 +11,14 @@
 在 SillyTavern 酒馆助手（Tavern Helper）的 `小手机/平板` 脚本中写入：
 
 ```js
-import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v7.7.33/phone/index.js';
+import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v7.7.34/phone/index.js';
 ```
 
-发公告出新版本时，只需修改 `@` 后面的版本号（例如将 `@v7.7.33` 改为新公告里的版本号）并点击确认即可。
+发公告出新版本时，只需修改 `@` 后面的版本号（例如将 `@v7.7.34` 改为新公告里的版本号）并点击确认即可。
 
 ## 版本历史
 
-- `v7.7.33`（对应角色卡《都市神豪之我爱装逼·完整版 V7.7.30》）：为 `WV_SCOUT_NPC_PROFILES.ancient` 补全架空古朝年龄与婚育礼制特化规则（仅古朝生效，0 影响其余 12 界）——明确女子 15 岁及笄成年、男子 20 岁弱冠、刚入宫女子多在 13~16 岁，覆写现代晚婚表与 18-20 岁大学生处女表并保留名门待嫁/江湖侠女/女东家/守孝招赘/未承宠宫人合理大龄未嫁理据（完整保留 `v7.2.1~v7.7.32` 全部功能与柏宝绘全链路）。
+- `v7.7.34` / `v7.7.33`（对应新标《万界神豪v1.0》）：① `resolveHostUserName`（外层 + `HUD_SOURCE` 双端）补充 `'万界神豪'`、`'万界神豪v1.0'` 与前缀正则拦截，防止新卡名在未设名时泄漏为用户昵称；② 为 `WV_SCOUT_NPC_PROFILES.ancient` 补全架空古朝年龄与婚育礼制特化规则（女子 15 岁及笄成年、男子 20 岁弱冠、刚入宫女子多在 13~16 岁，覆写现代晚婚表与 18-20 岁大学生处女表并保留合理大龄未嫁例外，0 影响其余 12 界；完整保留 `v7.2.1~v7.7.32` 全部功能与柏宝绘全链路）。
 
 - `v7.7.32` / `v7.7.31`（对应角色卡《都市神豪之我爱装逼·完整版 V7.7.28》）：全链路适配柏宝绘（`ST-BaiBai-Image` API v1）生图（保留 `v7.2.1~v7.7.30` 全部功能与手改）——① `phoneBaiBaiApi()` 跨 iframe/宿主查找 `STBaiBaiImage`（`apiVersion === 1`）；② `phoneImageBridgeGenerate()` 优先/独走柏宝绘并映射 `portrait`/`landscape`、`save: true`、`character`、`AbortSignal` 取消、`onProgress` 实时进度与按 `error.code` 分流回落（覆盖状态栏 `⟳`/放大图重绘、小手机头像立绘、微信、朋友圈、论坛、直播间）；③ 生图设置弹窗新增「生图通道（自动优先柏宝绘/仅柏宝绘/仅智绘姬）」与实时柏宝绘探测状态，并与状态栏共享顶层 `shn_ai_channel`；④ `phoneNaiV5()` 自动区分柏宝绘 ComfyUI 与 NAI v5 避免中文提示词污染；⑤ `giModalHtml` 加固独立模块沙盒引用守卫。
 

@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.26 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 · 保留 v7.2.1~v7.7.21 全部功能与手改）
+// shenhaojiaoben v7.7.27 | 都市神豪·完整版小手机/平板（融合AVS母审美单焦点/六维命名/Canon-Snapshot分离/微表情/去评审腔/确定性清洗校验器 + V1.4.3定向上下文与洗牌袋特质池 · 保留 v7.2.1~v7.7.25 全部功能与手改）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -1173,7 +1173,7 @@ var DEFAULT_CHAR_DISCUSS_PROMPT = "你是一位资深人设编辑，正在和作
   function collectStatKnownNames(stat) {
     var out = { F: [], M: [], all: Object.create(null) };
     if (!stat || typeof stat !== 'object') return out;
-    var IGNORE_NM = { '神豪娘': 1, 'user': 1, '宿主': 1, '系统': 1, '我': 1, '你': 1, '自己': 1 };
+    var IGNORE_NM = { 'user': 1, '宿主': 1, '系统': 1, '我': 1, '你': 1, '自己': 1 };
     function scan(obj, bucket) {
       if (!obj || typeof obj !== 'object') return;
       Object.keys(obj).forEach(function (k) {

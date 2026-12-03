@@ -11,12 +11,14 @@
 在 SillyTavern 酒馆助手（Tavern Helper）的 `小手机/平板` 脚本中写入：
 
 ```js
-import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v7.7.0/phone/index.js';
+import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v7.7.32/phone/index.js';
 ```
 
-发公告出新版本时，只需修改 `@` 后面的版本号（例如将 `@v7.7.0` 改为新公告里的版本号）并点击确认即可。
+发公告出新版本时，只需修改 `@` 后面的版本号（例如将 `@v7.7.32` 改为新公告里的版本号）并点击确认即可。
 
 ## 版本历史
+
+- `v7.7.32` / `v7.7.31`（对应角色卡《都市神豪之我爱装逼·完整版 V7.7.28》）：全链路适配柏宝绘（`ST-BaiBai-Image` API v1）生图（保留 `v7.2.1~v7.7.30` 全部功能与手改）——① `phoneBaiBaiApi()` 跨 iframe/宿主查找 `STBaiBaiImage`（`apiVersion === 1`）；② `phoneImageBridgeGenerate()` 优先/独走柏宝绘并映射 `portrait`/`landscape`、`save: true`、`character`、`AbortSignal` 取消、`onProgress` 实时进度与按 `error.code` 分流回落（覆盖状态栏 `⟳`/放大图重绘、小手机头像立绘、微信、朋友圈、论坛、直播间）；③ 生图设置弹窗新增「生图通道（自动优先柏宝绘/仅柏宝绘/仅智绘姬）」与实时柏宝绘探测状态，并与状态栏共享顶层 `shn_ai_channel`；④ `phoneNaiV5()` 自动区分柏宝绘 ComfyUI 与 NAI v5 避免中文提示词污染；⑤ `giModalHtml` 加固独立模块沙盒引用守卫。
 
 - `v7.7.0`（对应角色卡《都市神豪之我爱装逼完整版7.7.0》）：全量复刻 13 大世界观舞台（`WORLD_STAGES`）＋ 14 种共居族裔（`RACE_NAMES`）＋ 全 8 条叠加法则（`WORLD_RULES_V76`）＋ 12 套非现代世界观小手机皮肤与亮/暗双色温联动 ＋ 24 枚缺失 Tabler SVG 图标 ＋ 楼层私信/订单卡片 12 皮肤跟随；现代都市（`modern`）100% 保持原版象牙白/暗色外壳；完整保留 `v7.2.1~v7.6.0` 全部改动与 0 神豪娘红线。
 - `v7.6.0`（对应角色卡《都市神豪之我爱装逼完整版7.6.0》）：① `ThomasModuleSwitches` 扩展支持 4 档世界难度 / 概率返现赌池 / 5 条现代都市叠加法则 / 可开关合理性审查，并与老存档 100% 向后兼容；② 新增确定性「概率返现赌池 ＋ 系统负债 ＋ 红颜气运赐福（21 天冷却锁）＋ 实业盘口重随/0x止损盾」引擎，仅在开启概率模式时动态投影 `<cashback_anchor>` 并联动商城下单 / 微信转账 / 商业管理；③ 「神豪星探」出卡提示词补充「反苦衷洗白」铁律；完整保留 `v7.2.1~v7.5.7` 全部改动与 LF/转义规范。

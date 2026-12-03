@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.35 | 万界神豪v1.1 小手机/平板（新增「甄心甄意·衣柜」深度联动引擎 __shnWardrobeApi：女性NPC新出场/离场≥N天再登场自动三级智能选衣、避开赤裸亲密、MVU衣着/生图tag同步+@D2轻量提示词、13界指定衣柜配置与双端手动换装 · 完整保留 v7.2.1~v7.7.34 全部功能与柏宝绘全链路）
+// shenhaojiaoben v7.7.36 | 万界神豪v1.1 小手机/平板（调整衣柜联动模块至 UNKNOWN_GUARD 之后以保持明器引擎切片独立边界 · 完整保留 v7.2.1~v7.7.35 全部功能与甄心甄意衣柜/柏宝绘全链路）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -6471,6 +6471,77 @@ function autoCharacterFinance(record,context){
     } catch (eEvt) {}
   } catch (e) {}
 
+  // V6.23: 轻量跨轮漏填自检催补（仅扫当前在场角色无法靠逻辑推导的实质字段；零常驻字数消耗，补齐或切聊天即卸载）
+  var UNKNOWN_GUARD_PROMPT_ID = 'shn_unknown_fields_guard';
+  function shnScanMissingUnknownFields(stat) {
+    if (!stat || typeof stat !== 'object') return [];
+    var isUnk = function (v) { return v === null || v === undefined || String(v).trim() === '' || String(v).trim() === '未知'; };
+    var out = [];
+    var actF = stat['当前在场互动女性'] && typeof stat['当前在场互动女性'] === 'object' ? stat['当前在场互动女性'] : {};
+    var arcF = stat['女性角色档案'] && typeof stat['女性角色档案'] === 'object' ? stat['女性角色档案'] : {};
+    Object.keys(actF).forEach(function (name) {
+      var cur = actF[name] || {}, arc = arcF[name] || {};
+      var miss = [];
+      var pick = function (k) { return !isUnk(cur[k]) ? cur[k] : arc[k]; };
+      if (isUnk(pick('年龄'))) miss.push('年龄');
+      if (isUnk(pick('职业'))) miss.push('职业');
+      if (isUnk(pick('三围'))) miss.push('三围');
+      var appC = cur['外貌基础档案'] || {}, appA = arc['外貌基础档案'] || {};
+      var pickApp = function (k) { return !isUnk(appC[k]) ? appC[k] : appA[k]; };
+      if (isUnk(pickApp('发型'))) miss.push('发型');
+      if (isUnk(pickApp('发色'))) miss.push('发色');
+      if (isUnk(pickApp('瞳色'))) miss.push('瞳色');
+      var pC = cur['私密档案'] || {}, pA = arc['私密档案'] || {};
+      var pickP = function (k) { return !isUnk(pC[k]) ? pC[k] : pA[k]; };
+      if (isUnk(pickP('婚恋状态'))) miss.push('婚恋状态');
+      if (isUnk(pickP('是否为处女'))) miss.push('是否为处女');
+      if (isUnk(pickP('避孕手段'))) miss.push('避孕手段');
+      if (isUnk(pickP('内射态度'))) miss.push('内射态度');
+      if (isUnk(pickP('生育意愿'))) miss.push('生育意愿');
+      if (miss.length) out.push({ name: name, fields: miss });
+    });
+    var actM = stat['当前在场互动男性'] && typeof stat['当前在场互动男性'] === 'object' ? stat['当前在场互动男性'] : {};
+    var arcM = stat['男性角色档案'] && typeof stat['男性角色档案'] === 'object' ? stat['男性角色档案'] : {};
+    Object.keys(actM).forEach(function (name) {
+      var cur = actM[name] || {}, arc = arcM[name] || {};
+      var miss = [];
+      var pick = function (k) { return !isUnk(cur[k]) ? cur[k] : arc[k]; };
+      if (isUnk(pick('年龄'))) miss.push('年龄');
+      if (isUnk(pick('职业'))) miss.push('职业');
+      if (miss.length) out.push({ name: name, fields: miss });
+    });
+    return out;
+  }
+  function shnClearUnknownFieldsGuard() {
+    try {
+      var fn = (typeof uninjectPrompts === 'function' && uninjectPrompts)
+        || (helperWindow && typeof helperWindow.uninjectPrompts === 'function' && helperWindow.uninjectPrompts)
+        || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.uninjectPrompts === 'function' && hostWindow.TavernHelper.uninjectPrompts);
+      if (fn) fn([UNKNOWN_GUARD_PROMPT_ID]);
+    } catch (e) {}
+  }
+  function shnSyncUnknownFieldsGuard(stat) {
+    try {
+      var list = shnScanMissingUnknownFields(stat);
+      if (!list.length) {
+        shnClearUnknownFieldsGuard();
+        return '';
+      }
+      var summary = list.slice(0, 3).map(function (item) {
+        return item.name + '（' + item.fields.slice(0, 6).join('、') + '）';
+      }).join('；');
+      var content = '【变量补全提醒】当前在场角色仍有字段为「未知」：' + summary + '。请在本轮 <UpdateVariable> 中结合人设、剧情与常识一次性推演补全，禁止继续留「未知」。';
+      var inj = (typeof injectPrompts === 'function' && injectPrompts)
+        || (helperWindow && typeof helperWindow.injectPrompts === 'function' && helperWindow.injectPrompts)
+        || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.injectPrompts === 'function' && hostWindow.TavernHelper.injectPrompts);
+      if (inj) {
+        shnClearUnknownFieldsGuard();
+        inj([{ id: UNKNOWN_GUARD_PROMPT_ID, position: 'in_chat', depth: 1, role: 'system', should_scan: false, content: content }]);
+      }
+      return content;
+    } catch (e) { return ''; }
+  }
+
   // ==========================================================================
   // V1.1: 甄心甄意·衣柜（zhenxin.wardrobe）深度联动与自动/手动换装引擎
   // 触发时机：女性 NPC 首次出场 或 离场后游戏日期跨 >= N 天再登场（跳过赤裸/亲密态）
@@ -7010,77 +7081,6 @@ function autoCharacterFinance(record,context){
       hostWindow.dispatchEvent(new hostWindow.CustomEvent('shn-wardrobe-ready'));
     }
   } catch (eWbApi) {}
-
-  // V6.23: 轻量跨轮漏填自检催补（仅扫当前在场角色无法靠逻辑推导的实质字段；零常驻字数消耗，补齐或切聊天即卸载）
-  var UNKNOWN_GUARD_PROMPT_ID = 'shn_unknown_fields_guard';
-  function shnScanMissingUnknownFields(stat) {
-    if (!stat || typeof stat !== 'object') return [];
-    var isUnk = function (v) { return v === null || v === undefined || String(v).trim() === '' || String(v).trim() === '未知'; };
-    var out = [];
-    var actF = stat['当前在场互动女性'] && typeof stat['当前在场互动女性'] === 'object' ? stat['当前在场互动女性'] : {};
-    var arcF = stat['女性角色档案'] && typeof stat['女性角色档案'] === 'object' ? stat['女性角色档案'] : {};
-    Object.keys(actF).forEach(function (name) {
-      var cur = actF[name] || {}, arc = arcF[name] || {};
-      var miss = [];
-      var pick = function (k) { return !isUnk(cur[k]) ? cur[k] : arc[k]; };
-      if (isUnk(pick('年龄'))) miss.push('年龄');
-      if (isUnk(pick('职业'))) miss.push('职业');
-      if (isUnk(pick('三围'))) miss.push('三围');
-      var appC = cur['外貌基础档案'] || {}, appA = arc['外貌基础档案'] || {};
-      var pickApp = function (k) { return !isUnk(appC[k]) ? appC[k] : appA[k]; };
-      if (isUnk(pickApp('发型'))) miss.push('发型');
-      if (isUnk(pickApp('发色'))) miss.push('发色');
-      if (isUnk(pickApp('瞳色'))) miss.push('瞳色');
-      var pC = cur['私密档案'] || {}, pA = arc['私密档案'] || {};
-      var pickP = function (k) { return !isUnk(pC[k]) ? pC[k] : pA[k]; };
-      if (isUnk(pickP('婚恋状态'))) miss.push('婚恋状态');
-      if (isUnk(pickP('是否为处女'))) miss.push('是否为处女');
-      if (isUnk(pickP('避孕手段'))) miss.push('避孕手段');
-      if (isUnk(pickP('内射态度'))) miss.push('内射态度');
-      if (isUnk(pickP('生育意愿'))) miss.push('生育意愿');
-      if (miss.length) out.push({ name: name, fields: miss });
-    });
-    var actM = stat['当前在场互动男性'] && typeof stat['当前在场互动男性'] === 'object' ? stat['当前在场互动男性'] : {};
-    var arcM = stat['男性角色档案'] && typeof stat['男性角色档案'] === 'object' ? stat['男性角色档案'] : {};
-    Object.keys(actM).forEach(function (name) {
-      var cur = actM[name] || {}, arc = arcM[name] || {};
-      var miss = [];
-      var pick = function (k) { return !isUnk(cur[k]) ? cur[k] : arc[k]; };
-      if (isUnk(pick('年龄'))) miss.push('年龄');
-      if (isUnk(pick('职业'))) miss.push('职业');
-      if (miss.length) out.push({ name: name, fields: miss });
-    });
-    return out;
-  }
-  function shnClearUnknownFieldsGuard() {
-    try {
-      var fn = (typeof uninjectPrompts === 'function' && uninjectPrompts)
-        || (helperWindow && typeof helperWindow.uninjectPrompts === 'function' && helperWindow.uninjectPrompts)
-        || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.uninjectPrompts === 'function' && hostWindow.TavernHelper.uninjectPrompts);
-      if (fn) fn([UNKNOWN_GUARD_PROMPT_ID]);
-    } catch (e) {}
-  }
-  function shnSyncUnknownFieldsGuard(stat) {
-    try {
-      var list = shnScanMissingUnknownFields(stat);
-      if (!list.length) {
-        shnClearUnknownFieldsGuard();
-        return '';
-      }
-      var summary = list.slice(0, 3).map(function (item) {
-        return item.name + '（' + item.fields.slice(0, 6).join('、') + '）';
-      }).join('；');
-      var content = '【变量补全提醒】当前在场角色仍有字段为「未知」：' + summary + '。请在本轮 <UpdateVariable> 中结合人设、剧情与常识一次性推演补全，禁止继续留「未知」。';
-      var inj = (typeof injectPrompts === 'function' && injectPrompts)
-        || (helperWindow && typeof helperWindow.injectPrompts === 'function' && helperWindow.injectPrompts)
-        || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.injectPrompts === 'function' && hostWindow.TavernHelper.injectPrompts);
-      if (inj) {
-        shnClearUnknownFieldsGuard();
-        inj([{ id: UNKNOWN_GUARD_PROMPT_ID, position: 'in_chat', depth: 1, role: 'system', should_scan: false, content: content }]);
-      }
-      return content;
-    } catch (e) { return ''; }
-  }
 
   function syncLatestStat(expectedChatEpoch, force) {
     if (runtime.destroyed || expectedChatEpoch !== runtime.chatEpoch) return false;

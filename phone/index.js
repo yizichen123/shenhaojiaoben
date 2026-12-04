@@ -1,4 +1,4 @@
-// shenhaojiaoben v1.7.1 | 万界神豪v1.7.1 小手机/平板（纯核心端：星探破限已抽离至 scout-jailbreak/index.js、盛唐舆图后宫桥已抽离至 ancient-atlas/index.js，统一版本号 v1.7.1 与卡对应）
+// shenhaojiaoben v1.7.2 | 万界神豪v1.7.2 小手机/平板（纯核心端：星探破限已抽离至 scout-jailbreak/index.js、盛唐舆图后宫桥已抽离至 ancient-atlas/index.js，统一版本号 v1.7.2 与卡对应）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -231,13 +231,24 @@
   function aiPickToolText(value) {
     try {
       if (value && typeof value === 'object') {
-        var calls = Array.isArray(value.tool_calls) ? value.tool_calls : null;
-        if (calls && calls.length && calls[0] && calls[0].function) {
-          var args = calls[0].function.arguments;
-          if (typeof args === 'string') {
-            try { var o = JSON.parse(args); if (o && o.text) return String(o.text); } catch (e) {}
-          } else if (args && args.text) return String(args.text);
+        var msg = (Array.isArray(value.choices) && value.choices[0] && value.choices[0].message) ? value.choices[0].message : value;
+        var calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : (Array.isArray(value.tool_calls) ? value.tool_calls : null);
+        if (calls && calls.length) {
+          for (var i = 0; i < calls.length; i++) {
+            var fn = calls[i] && (calls[i].function || calls[i]);
+            if (!fn) continue;
+            var args = fn.arguments;
+            if (typeof args === 'string') {
+              try {
+                var o = JSON.parse(args);
+                if (o && (o.text || o.card_content || o.game_content)) return String(o.text || o.card_content || o.game_content);
+              } catch (e) {}
+            } else if (args && typeof args === 'object' && (args.text || args.card_content || args.game_content)) {
+              return String(args.text || args.card_content || args.game_content);
+            }
+          }
         }
+        if (typeof msg.content === 'string' && msg.content.trim()) return msg.content;
       }
     } catch (e) {}
     return '';
@@ -638,6 +649,80 @@ var GROWTH_BODY_APPEND = [
     return (sg && Array.isArray(sg.SCOUT_CATGOD_CONSENSUS)) ? sg.SCOUT_CATGOD_CONSENSUS : [];
   }
 
+  function normalizeScoutBaseUrl(url) {
+    var u = String(url || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    if (/\/chat\/completions$/i.test(u)) return u.replace(/\/chat\/completions$/i, '');
+    if (/^https?:\/\/[^/?#]+$/i.test(u)) return u + '/v1';
+    return u;
+  }
+
+  function runCatgodToolLoopDirect(config, toolLoopReq, token) {
+    var ctx = null;
+    try {
+      ctx = hostWindow.SillyTavern && typeof hostWindow.SillyTavern.getContext === 'function'
+        ? hostWindow.SillyTavern.getContext() : null;
+    } catch (e) { ctx = null; }
+    if (!ctx) return Promise.resolve('');
+
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ctrl && token) token.abortCtrl = ctrl;
+    var sig = ctrl ? ctrl.signal : undefined;
+
+    if (!config.followMainApi) {
+      var baseUrl = normalizeScoutBaseUrl(config.apiurl);
+      if (!baseUrl || !config.model || typeof hostWindow.fetch !== 'function' || typeof ctx.getRequestHeaders !== 'function') {
+        return Promise.resolve('');
+      }
+      return hostWindow.fetch('/api/backends/chat-completions/generate', {
+        method: 'POST',
+        headers: ctx.getRequestHeaders(),
+        body: JSON.stringify({
+          chat_completion_source: 'openai',
+          reverse_proxy: baseUrl,
+          proxy_password: config.key || '',
+          model: config.model,
+          messages: toolLoopReq.messages,
+          tools: toolLoopReq.tools,
+          tool_choice: toolLoopReq.tool_choice,
+          toolConfig: toolLoopReq.toolConfig,
+          max_tokens: toolLoopReq.max_tokens,
+          stream: false
+        }),
+        signal: sig
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (json) {
+          if (!resp.ok || json.error) return '';
+          return aiPickToolText(json) || (json && typeof json.content === 'string' ? json.content : '');
+        });
+      }).catch(function () { return ''; });
+    }
+
+    if (ctx.ChatCompletionService && typeof ctx.ChatCompletionService.processRequest === 'function') {
+      var presetName = '';
+      try {
+        var pm = ctx.getPresetManager && ctx.getPresetManager('openai');
+        presetName = (pm && pm.getSelectedPresetName && pm.getSelectedPresetName()) || '';
+      } catch (e2) {}
+      return Promise.resolve(ctx.ChatCompletionService.processRequest(
+        {
+          messages: toolLoopReq.messages,
+          tools: toolLoopReq.tools,
+          tool_choice: toolLoopReq.tool_choice,
+          toolConfig: toolLoopReq.toolConfig,
+          max_tokens: toolLoopReq.max_tokens,
+          stream: false
+        },
+        { presetName: presetName || undefined },
+        true,
+        sig
+      )).then(function (res) {
+        return aiPickToolText(res) || (res && typeof res.content === 'string' ? res.content : '');
+      }).catch(function () { return ''; });
+    }
+    return Promise.resolve('');
+  }
+
   function generateAiText(input) {
     if (runtime.destroyed) return Promise.reject(aiError('AI 桥已销毁'));
     input = input && typeof input === 'object' ? input : {};
@@ -717,25 +802,30 @@ var GROWTH_BODY_APPEND = [
     if (config.toolMode && finalMessages.length && finalMessages[finalMessages.length - 1].role === 'assistant') {
       finalMessages.pop();
     }
-    var request, ordered = [{ role: 'system', content: system }].concat(finalMessages);
-    try {
-      request = Promise.resolve(runner.fn.call(runner.owner, {
-        generation_id: generationId,
-        should_silence: true,
-        should_stream: false,
-        max_chat_history: 0,
-        ordered_prompts: ordered,
-        custom_api: config.followMainApi ? { max_tokens: maxTokens } : { apiurl: config.apiurl, key: config.key, model: config.model, source: 'openai', max_tokens: maxTokens }, tools: config.toolMode ? [AI_TOOL_REPLY] : undefined, tool_choice: config.toolMode ? { type: 'function', function: { name: AI_TOOL_REPLY.function.name } } : undefined, toolConfig: config.toolMode ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: [AI_TOOL_REPLY.function.name] } } : undefined, should_return_reasoning: config.toolMode ? true : undefined
-      }));
-    } catch (error) {
-      try { hostWindow.clearTimeout(token.timer); } catch (e) {}
-      delete aiGenerations[generationId];
-      return Promise.reject(aiPublicError(error, 'generate'));
-    }
-    return new Promise(function (resolve, reject) {
-      token.reject = reject;
-      request.then(function (value) {
-        if (aiGenerations[generationId] === token) { try { hostWindow.clearTimeout(token.timer); } catch (e) {} delete aiGenerations[generationId]; }
+    var sgLoop = resolveScoutGuard();
+    var canTryToolLoop = !!(
+      !isImgPromptTask &&
+      isScoutCatgodTask(input) &&
+      isCatgodGuardActive() &&
+      input.useToolLoop !== false &&
+      sgLoop &&
+      typeof sgLoop.buildCatgodToolLoopRequest === 'function'
+    );
+    var runGenerateRawFallback = function () {
+      var request, ordered = [{ role: 'system', content: system }].concat(finalMessages);
+      try {
+        request = Promise.resolve(runner.fn.call(runner.owner, {
+          generation_id: generationId,
+          should_silence: true,
+          should_stream: false,
+          max_chat_history: 0,
+          ordered_prompts: ordered,
+          custom_api: config.followMainApi ? { max_tokens: maxTokens } : { apiurl: config.apiurl, key: config.key, model: config.model, source: 'openai', max_tokens: maxTokens }, tools: config.toolMode ? [AI_TOOL_REPLY] : undefined, tool_choice: config.toolMode ? { type: 'function', function: { name: AI_TOOL_REPLY.function.name } } : undefined, toolConfig: config.toolMode ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: [AI_TOOL_REPLY.function.name] } } : undefined, should_return_reasoning: config.toolMode ? true : undefined
+        }));
+      } catch (error) {
+        return Promise.reject(aiPublicError(error, 'generate'));
+      }
+      return request.then(function (value) {
         if (token.cancelled) throw aiError('AI 请求已取消');
         var rawText = (value && typeof value === 'object' && value.text !== undefined) ? value.text : String(value == null ? '' : value);
         var toolText = aiPickToolText(value);
@@ -746,11 +836,39 @@ var GROWTH_BODY_APPEND = [
         if (text.length > AI_RESPONSE_CHAR_LIMIT) throw aiError('API 回复超过处理上限，请缩短生成内容后重试');
         return { generationId: generationId, text: text, finishReason: extractFinishReason(rawText) };
       }, function (error) {
-        if (aiGenerations[generationId] === token) { try { hostWindow.clearTimeout(token.timer); } catch (e) {} delete aiGenerations[generationId]; }
         if (token.cancelled) throw aiError('AI 请求已取消');
         throw aiPublicError(error, 'generate');
-      }).then(resolve, reject);
-    });
+      });
+    };
+
+    var finishDone = function (res) {
+      if (aiGenerations[generationId] === token) { try { hostWindow.clearTimeout(token.timer); } catch (e) {} delete aiGenerations[generationId]; }
+      return res;
+    };
+    var finishFail = function (err) {
+      if (aiGenerations[generationId] === token) { try { hostWindow.clearTimeout(token.timer); } catch (e) {} delete aiGenerations[generationId]; }
+      throw err;
+    };
+
+    if (canTryToolLoop) {
+      var loopReq = sgLoop.buildCatgodToolLoopRequest({
+        system: system,
+        messages: finalMessages,
+        maxTokens: maxTokens,
+        model: config.model,
+        stage: catStage
+      });
+      return runCatgodToolLoopDirect(config, loopReq, token).then(function (directText) {
+        if (token.cancelled) throw aiError('AI 请求已取消');
+        var cleanedDirect = cleanRawModelOutput(directText || '');
+        if (cleanedDirect && !isScoutRefusalText(cleanedDirect) && cleanedDirect.length <= AI_RESPONSE_CHAR_LIMIT) {
+          return { generationId: generationId, text: cleanedDirect, finishReason: 'stop' };
+        }
+        return runGenerateRawFallback();
+      }).then(finishDone, finishFail);
+    }
+
+    return runGenerateRawFallback().then(finishDone, finishFail);
   }
 
   function cancelAiGeneration(generationId) {

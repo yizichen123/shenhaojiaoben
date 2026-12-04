@@ -687,7 +687,7 @@ var GROWTH_BODY_APPEND = [
       } catch (e) {}
       try { if (typeof token.reject === 'function') token.reject(aiError('AI 请求超时，请检查网络或模型后重试')); } catch (e) {}
     }, 120000);
-    var useToolMode = (typeof input.forceToolMode === 'boolean') ? input.forceToolMode : !!config.toolMode;
+    if (typeof input.forceToolMode === 'boolean') config = Object.assign({}, config, { toolMode: input.forceToolMode });
     var catStage = Number(input.catgodStage) || 0;
     var activeStitchPrefix = '';
     var finalMessages = messages.slice();
@@ -696,7 +696,7 @@ var GROWTH_BODY_APPEND = [
       if (!hasConsensus) {
         finalMessages = SCOUT_CATGOD_CONSENSUS.concat(finalMessages);
       }
-      if (!useToolMode && finalMessages.length && finalMessages[finalMessages.length - 1].role !== 'assistant') {
+      if (!config.toolMode && finalMessages.length && finalMessages[finalMessages.length - 1].role !== 'assistant') {
         if (input.assistantPrefill) {
           finalMessages.push({ role: 'assistant', content: String(input.assistantPrefill) });
           activeStitchPrefix = String(input.stitchPrefix || '');
@@ -708,7 +708,7 @@ var GROWTH_BODY_APPEND = [
         }
       }
     }
-    if (useToolMode && finalMessages.length && finalMessages[finalMessages.length - 1].role === 'assistant') {
+    if (config.toolMode && finalMessages.length && finalMessages[finalMessages.length - 1].role === 'assistant') {
       finalMessages.pop();
     }
     var request, ordered = [{ role: 'system', content: system }].concat(finalMessages);
@@ -719,7 +719,7 @@ var GROWTH_BODY_APPEND = [
         should_stream: false,
         max_chat_history: 0,
         ordered_prompts: ordered,
-        custom_api: config.followMainApi ? { max_tokens: maxTokens } : { apiurl: config.apiurl, key: config.key, model: config.model, source: 'openai', max_tokens: maxTokens }, tools: useToolMode ? [AI_TOOL_REPLY] : undefined, tool_choice: useToolMode ? { type: 'function', function: { name: AI_TOOL_REPLY.function.name } } : undefined, toolConfig: useToolMode ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: [AI_TOOL_REPLY.function.name] } } : undefined, should_return_reasoning: useToolMode ? true : undefined
+        custom_api: config.followMainApi ? { max_tokens: maxTokens } : { apiurl: config.apiurl, key: config.key, model: config.model, source: 'openai', max_tokens: maxTokens }, tools: config.toolMode ? [AI_TOOL_REPLY] : undefined, tool_choice: config.toolMode ? { type: 'function', function: { name: AI_TOOL_REPLY.function.name } } : undefined, toolConfig: config.toolMode ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: [AI_TOOL_REPLY.function.name] } } : undefined, should_return_reasoning: config.toolMode ? true : undefined
       }));
     } catch (error) {
       try { hostWindow.clearTimeout(token.timer); } catch (e) {}

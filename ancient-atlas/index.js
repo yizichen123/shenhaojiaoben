@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7 | 万界神豪v1.7 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.1 | 万界神豪v1.7.1 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.1/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -59,7 +59,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7',
+    version: 'v1.7.1',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -4121,7 +4121,7 @@
   }
 
   var bundle = {
-    version: 'v1.7',
+    version: 'v1.7.1',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

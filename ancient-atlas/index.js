@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.3 | 万界神豪v1.7.3 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.3/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.4 | 万界神豪v1.7.4 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.4/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -67,7 +67,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7.3',
+    version: 'v1.7.4',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -115,7 +115,7 @@
     helperWindow.addEventListener('pagehide', shnClearAncientPalaceAll);
   } catch (eEv) {}
 
-  var ATLAS_CSS = "\n  #shn-ancient-atlas-mount {\n    --font-serif: \"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", serif;\n    --font-ui: \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n    --ease: cubic-bezier(0.22, 1, 0.36, 1);\n    --am-bg: #e7d7b6;\n    --am-panel: #f6ebd3;\n    --am-panel-2: #ebd9b4;\n    --am-raised: #fbf3e2;\n    --am-ink: #2a1c10;\n    --am-ink-sec: #56412b;\n    --am-ink-muted: #765d41;\n    --am-accent: #9c241d;\n    --am-accent-hover: #831d17;\n    --am-gold: #8c6216;\n    --am-canal: #156760;\n    --am-silk: #9a4a0c;\n    --am-sea-route: #1e4b8f;\n    --am-border: rgba(44, 28, 15, 0.14);\n    --am-border-strong: rgba(44, 28, 15, 0.24);\n    --am-chip-bg: rgba(44, 28, 15, 0.05);\n    --am-shadow: 0 8px 24px rgba(44, 28, 15, 0.10);\n    --am-shadow-sm: 0 1px 2px rgba(44, 28, 15, 0.06);\n  }\n  #shenhao-status-root[data-wv-tone=\"dark\"] #shn-ancient-atlas-mount, #shn-ancient-atlas-mount#shn-ancient-atlas-mount[data-tone=\"dark\"] {\n    --am-bg: #13100d;\n    --am-panel: #1c1712;\n    --am-panel-2: #241d16;\n    --am-raised: #2b231b;\n    --am-ink: #f0e5d1;\n    --am-ink-sec: #c3b196;\n    --am-ink-muted: #96836a;\n    --am-accent: #c94c42;\n    --am-accent-hover: #d85c52;\n    --am-gold: #d4a63a;\n    --am-canal: #38b2a6;\n    --am-silk: #d99130;\n    --am-sea-route: #689be8;\n    --am-border: rgba(240, 229, 209, 0.12);\n    --am-border-strong: rgba(240, 229, 209, 0.22);\n    --am-chip-bg: rgba(240, 229, 209, 0.06);\n    --am-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);\n  }\n  #shn-ancient-atlas-mount, #shn-ancient-atlas-mount * { box-sizing: border-box; }\n  #shn-ancient-atlas-mount {\n    margin: 0 0 12px 0;\n    padding: 0;\n    color: var(--am-ink);\n    font-family: var(--font-ui);\n    font-size: 13px;\n    line-height: 1.5;\n    -webkit-font-smoothing: antialiased;\n  }\n  .am-ico {\n    width: 15px;\n    height: 15px;\n    flex-shrink: 0;\n    fill: none;\n    stroke: currentColor;\n    stroke-width: 1.5;\n    stroke-linecap: round;\n    stroke-linejoin: round;\n    display: inline-block;\n    vertical-align: -2px;\n  }\n  #shn-ancient-atlas-mount :is(button, input, select, textarea):focus-visible {\n    outline: 2px solid var(--am-accent);\n    outline-offset: 1px;\n  }\n  .atlas-shell {\n    position: relative;\n    max-width: 1440px;\n    margin: 0 auto;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n    overflow: hidden;\n  }\n  .atlas-shell.is-expanded {\n    position: fixed;\n    inset: 0;\n    z-index: 99999;\n    max-width: none;\n    width: 100vw;\n    height: 100dvh;\n    margin: 0;\n    border-radius: 0;\n    border: none;\n    display: flex;\n    flex-direction: column;\n  }\n  .atlas-shell.is-expanded .atlas-header { display: none; }\n\n  .atlas-header {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-title {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    font-family: var(--font-serif);\n    font-weight: 600;\n    font-size: 16px;\n    letter-spacing: 0.5px;\n    color: var(--am-ink);\n  }\n  .seal-tag {\n    display: inline-flex;\n    align-items: center;\n    padding: 2px 8px;\n    background: var(--am-accent);\n    color: #fffaf2;\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 500;\n    border-radius: 4px;\n    letter-spacing: 1.5px;\n    border: 1px solid rgba(255, 245, 230, 0.28);\n  }\n  .atlas-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-shell.is-expanded .atlas-bar {\n    position: absolute;\n    top: 12px;\n    left: 12px;\n    right: 12px;\n    z-index: 25;\n    padding: 8px 12px;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .bar-grp {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-main-menu-row {\n    flex-wrap: nowrap;\n    gap: 6px;\n    overflow-x: auto;\n    scrollbar-width: none;\n    max-width: 100%;\n  }\n  .am-main-menu-row::-webkit-scrollbar { display: none; }\n  .am-main-menu-row > * { white-space: nowrap; flex-shrink: 0; }\n  .am-lbl-short { display: none; }\n\n  /* 控件统一 4px 栅格与克制配色（告别满排大红块） */\n  .am-btn, .am-chip, .am-select {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n    border-radius: 6px;\n    padding: 4px 10px;\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);\n  }\n  .am-btn:hover, .am-chip:hover {\n    color: var(--am-ink);\n    border-color: var(--am-border-strong);\n    background: var(--am-panel-2);\n  }\n  .am-btn:active, .am-chip:active { transform: scale(0.98); }\n\n  /* 图层与视图页签选中态：安静抬起底色＋细朱砂圆点，绝不整排红屏抢戏 */\n  .am-chip.is-on {\n    color: var(--am-ink);\n    background: var(--am-panel-2);\n    border-color: var(--am-border-strong);\n  }\n  .am-chip[data-layer]::before, #btnModernToggle::before {\n    content: \"\";\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    background: var(--am-border-strong);\n    transition: background-color 140ms var(--ease);\n  }\n  .am-chip[data-layer].is-on::before, #btnModernToggle.is-on::before {\n    background: var(--am-accent);\n  }\n  #viewSwitchBar .am-chip.is-on, .am-page-tabs .am-chip.is-on {\n    color: var(--am-accent);\n    border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] #viewSwitchBar .am-chip.is-on, #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-page-tabs .am-chip.is-on {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised));\n  }\n\n  /* 全屏唯一主操作强调色：朱砂印泥红（暗色为暖白/金底深墨字） */\n  .am-btn.is-primary {\n    background: var(--am-accent);\n    color: #fffaf2;\n    border-color: var(--am-accent);\n    font-weight: 500;\n  }\n  .am-btn.is-primary:hover {\n    background: var(--am-accent-hover);\n    border-color: var(--am-accent-hover);\n    color: #fffaf2;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary {\n    background: #efe5d1;\n    color: #1c150e;\n    border-color: #efe5d1;\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary:hover {\n    background: #f8f0df;\n  }\n  .am-btn.am-crown-btn {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border));\n    font-weight: 600;\n  }\n  .am-btn.is-confirm {\n    background: #b91c1c !important;\n    border-color: #b91c1c !important;\n    color: #fffaf2 !important;\n  }\n\n  .am-zoom-box {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n    padding: 0 6px;\n    min-height: 32px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n  }\n  .am-zoom-box .am-btn {\n    min-height: 24px;\n    padding: 0 6px;\n    border: none;\n    background: transparent;\n    box-shadow: none;\n  }\n  .am-zoom-slider {\n    width: 84px;\n    accent-color: var(--am-accent);\n    cursor: pointer;\n    margin: 0 4px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-zoom-slider { accent-color: var(--am-gold); }\n  .am-zoom-val {\n    min-width: 36px;\n    text-align: right;\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 地图画布主角区 */\n  .am-viewport {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 1200 / 820;\n    min-height: 400px;\n    max-height: 78vh;\n    overflow: hidden;\n    background: #d8caa8;\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n  .atlas-shell.is-expanded .am-viewport {\n    flex: 1;\n    aspect-ratio: auto;\n    min-height: 0;\n    max-height: none;\n    height: 100%;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-viewport { background: #14110e; }\n  .am-viewport.is-dragging { cursor: grabbing; }\n  .am-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }\n  .am-canvas, .am-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n  .am-canvas { transform-origin: 0 0; will-change: transform; }\n  .am-svg { pointer-events: auto; font-family: var(--font-serif); }\n\n  /* 地图本体宋体排版（保留考据舆图韵味） */\n  .am-node { cursor: pointer; }\n  .am-realm-title {\n    font-family: var(--font-serif);\n    font-weight: 700;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.85);\n    stroke-width: 3.5px;\n    stroke-linejoin: round;\n    letter-spacing: 3px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-title { fill: #f7e6c4; stroke: rgba(24, 17, 11, 0.88); }\n  .am-realm-sub {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c4024;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.88);\n    stroke-width: 2.6px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-sub { fill: #d6bc90; stroke: rgba(24, 17, 11, 0.88); }\n  .am-ocean-lbl {\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 600;\n    fill: #4f5d5e;\n    letter-spacing: 3px;\n    opacity: 0.72;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-ocean-lbl { fill: #7ca3a8; opacity: 0.68; }\n  .am-city-lbl {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.95);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-city-lbl.is-capital { font-size: 12.5px; font-weight: 700; fill: #1b0d04; stroke-width: 3.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-lbl { fill: #faf0da; stroke: rgba(20, 14, 9, 0.94); }\n  .am-city-mod {\n    font-family: var(--font-ui);\n    font-size: 9.5px;\n    font-weight: 400;\n    fill: #6e5235;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.94);\n    stroke-width: 2.2px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-mod { fill: #cdb68c; stroke: rgba(20, 14, 9, 0.92); }\n  .am-geo-mt {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #6e4522;\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.92);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-mt { fill: #d8b580; stroke: rgba(18, 13, 8, 0.90); }\n  .am-prov-lbl {\n    font-family: var(--font-serif);\n    font-size: 10.5px;\n    font-weight: 500;\n    fill: rgba(114, 50, 24, 0.64);\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.86);\n    stroke-width: 2.3px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-prov-lbl.is-z1 { font-size: 9.2px; letter-spacing: 1px; fill: rgba(108, 46, 22, 0.78); stroke-width: 2.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl { fill: rgba(232, 196, 124, 0.64); stroke: rgba(22, 16, 10, 0.84); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl.is-z1 { fill: rgba(238, 204, 134, 0.78); }\n  .am-geo-rv {\n    font-family: var(--font-serif);\n    font-size: 11px;\n    font-weight: 500;\n    fill: #1a5c6b;\n    letter-spacing: 1.8px;\n    paint-order: stroke;\n    stroke: rgba(250, 242, 222, 0.92);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-rv { fill: #78cadb; stroke: rgba(14, 18, 20, 0.90); }\n  .am-route-lbl {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c3a1a;\n    paint-order: stroke;\n    stroke: rgba(251, 244, 226, 0.94);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-route-lbl.is-canal { fill: var(--am-canal); }\n  .am-route-lbl.is-silk { fill: var(--am-silk); }\n  .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl { fill: #edd6a8; stroke: rgba(18, 13, 8, 0.94); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-canal { fill: var(--am-canal); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-silk { fill: var(--am-silk); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n\n  .am-tooltip {\n    position: absolute;\n    z-index: 30;\n    pointer-events: none;\n    display: none;\n    padding: 4px 10px;\n    border-radius: 6px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    font-size: 12px;\n    font-weight: 500;\n    box-shadow: var(--am-shadow);\n    white-space: nowrap;\n  }\n\n  /* 仅保留真实实时动态（吾身坐标与已选行进轨迹） */\n  @keyframes amPulse { 0% { r: 7; opacity: 0.85; } 100% { r: 19; opacity: 0; } }\n  @keyframes amFlow { to { stroke-dashoffset: -28; } }\n  .am-here-ring { fill: none; stroke: #b91c1c; stroke-width: 2; animation: amPulse 2s ease-out infinite; }\n  .am-active-path { fill: none; stroke: #9c241d; stroke-width: 2.8; stroke-dasharray: 8 6; stroke-linecap: round; animation: amFlow 1.2s linear infinite; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-active-path { stroke: #e06c64; }\n  .am-canal-path { fill: none; stroke: var(--am-canal); stroke-width: 1.85; stroke-dasharray: 5 4; opacity: 0.85; }\n  .am-silk-path { fill: none; stroke: var(--am-silk); stroke-width: 1.65; stroke-dasharray: 5 4; opacity: 0.82; }\n  .am-sea-path { fill: none; stroke: var(--am-sea-route); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.78; }\n  .am-road-path { fill: none; stroke: rgba(110, 72, 34, 0.34); stroke-width: 1.0; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-road-path { stroke: rgba(212, 175, 55, 0.26); }\n\n  /* 暗道连线：考据赭墨细虚线（去掉荧光紫发光） */\n  .am-tunnel-line {\n    fill: none;\n    stroke: #7c2d12;\n    stroke-width: 2.4;\n    stroke-dasharray: 6 5;\n    stroke-linecap: round;\n    opacity: 0.82;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-tunnel-line { stroke: #d4a63a; }\n\n  .am-zoom-hint {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    padding: 6px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    font-size: 12px;\n    color: var(--am-ink-sec);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    pointer-events: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .am-zoom-hint i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 4px; }\n\n  /* 城池与宫殿详情统一弹窗（默认收起，点节点/宫殿弹出，节省垂直空间） */\n  .am-drawer-modal {\n    position: absolute;\n    inset: 0;\n    z-index: 40;\n    display: none;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n  }\n  .am-drawer-modal.is-open { display: flex; }\n  .am-drawer-backdrop {\n    position: absolute;\n    inset: 0;\n    background: rgba(24, 16, 8, 0.42);\n    backdrop-filter: blur(2px);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-drawer-backdrop { background: rgba(0, 0, 0, 0.58); }\n  .am-drawer {\n    position: relative;\n    z-index: 1;\n    width: min(760px, 100%);\n    max-height: min(88%, 620px);\n    overflow-y: auto;\n    padding: 16px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n  }\n  .am-fs-reopen {\n    display: none;\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 25;\n  }\n  .am-fs-reopen.is-visible { display: inline-flex; }\n  .am-fs-close-drawer { display: inline-flex; }\n\n  .am-drawer-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n  .am-drawer-title {\n    font-family: var(--font-serif);\n    font-size: 17px;\n    font-weight: 600;\n    color: var(--am-ink);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-tag {\n    display: inline-flex;\n    align-items: center;\n    font-family: var(--font-ui);\n    font-size: 11px;\n    font-weight: 400;\n    padding: 2px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-chip-bg);\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n    gap: 12px;\n    font-size: 13px;\n    line-height: 1.6;\n  }\n  .am-box {\n    padding: 12px 16px;\n    border-radius: 10px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n  }\n  .am-box-k {\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-weight: 500;\n    margin-bottom: 8px;\n  }\n  .am-route-bar {\n    margin-top: 12px;\n    padding: 12px 16px;\n    border-radius: 10px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-panel-2);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    font-size: 13px;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 后宫顶部页签与按妃寻宫栏 */\n  .am-harem-bar {\n    display: none;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-harem-bar.is-show { display: flex; }\n  .atlas-shell.is-expanded .am-harem-bar.is-show {\n    position: absolute;\n    top: 64px;\n    left: 12px;\n    right: 12px;\n    z-index: 24;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .am-harem-roster {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 240px;\n  }\n  .am-harem-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);\n  }\n  .am-harem-pill:hover, .am-harem-pill.is-active {\n    border-color: var(--am-accent);\n    color: var(--am-ink);\n  }\n  .am-rank-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }\n  .am-page-tabs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n\n  .am-more-wrap { position: relative; display: inline-block; }\n  .am-more-menu {\n    display: none;\n    position: absolute;\n    right: 0;\n    top: calc(100% + 4px);\n    z-index: 40;\n    min-width: 164px;\n    padding: 4px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    flex-direction: column;\n    gap: 2px;\n  }\n  .am-more-menu.is-open { display: flex; }\n  .am-more-item {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    text-align: left;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: none;\n    background: transparent;\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-more-item:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-more-item.is-danger { color: #a6221c; }\n\n  .am-newpage-panel, .am-draw-panel {\n    display: none;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 13px;\n  }\n  .am-newpage-panel.is-show, .am-draw-panel.is-show { display: block; }\n\n  /* 3D 立体翻牌（纯朱砂平色＋细金线，去渐变与循环扫光） */\n  .am-flip-scene { margin-top: 12px; perspective: 920px; display: flex; justify-content: center; }\n  .am-flip-card {\n    position: relative;\n    width: min(460px, 100%);\n    min-height: 96px;\n    transform-style: preserve-3d;\n    transition: transform 480ms var(--ease);\n  }\n  @media (max-width: 640px) { .am-flip-card { min-height: 128px; } }\n  .am-flip-card.is-flipped { transform: rotateY(180deg); }\n  .am-flip-face {\n    position: absolute;\n    inset: 0;\n    backface-visibility: hidden;\n    -webkit-backface-visibility: hidden;\n    border-radius: 10px;\n    padding: 12px 16px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n  }\n  .am-flip-front {\n    background: #8c1d18;\n    border: 1px solid rgba(245, 192, 78, 0.55);\n    color: #fff8eb;\n    box-shadow: var(--am-shadow-sm);\n  }\n  .am-flip-back {\n    transform: rotateY(180deg);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    box-shadow: var(--am-shadow-sm);\n    flex-wrap: wrap;\n  }\n  .am-green-cap {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: #1f5c3a;\n    color: #f3faf5;\n    font-size: 11px;\n    font-weight: 500;\n    letter-spacing: 1px;\n  }\n\n  /* 翻页过渡与底部页码圆点 */\n  @keyframes amSlideRight { 0% { opacity: 0.35; transform: translateX(28px); } 100% { opacity: 1; transform: translateX(0); } }\n  @keyframes amSlideLeft { 0% { opacity: 0.35; transform: translateX(-28px); } 100% { opacity: 1; transform: translateX(0); } }\n  .am-stage.is-slide-next { animation: amSlideRight 240ms var(--ease); }\n  .am-stage.is-slide-prev { animation: amSlideLeft 240ms var(--ease); }\n\n  .am-page-arrow {\n    display: none;\n    position: absolute;\n    top: 50%;\n    transform: translateY(-50%);\n    z-index: 22;\n    width: 32px;\n    height: 48px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    justify-content: center;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-page-arrow:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-page-arrow.is-show { display: flex; }\n  .am-page-arrow.is-prev { left: 12px; }\n  .am-page-arrow.is-next { right: 12px; }\n\n  .am-page-dots {\n    display: none;\n    position: absolute;\n    left: 50%;\n    bottom: 12px;\n    transform: translateX(-50%);\n    z-index: 22;\n    padding: 4px 12px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    gap: 8px;\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-page-dots.is-show { display: inline-flex; }\n  .am-pdot {\n    width: 8px;\n    height: 8px;\n    border-radius: 4px;\n    border: none;\n    padding: 0;\n    background: var(--am-border-strong);\n    cursor: pointer;\n    transition: background-color 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-pdot.is-on { background: var(--am-accent); transform: scale(1.2); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-pdot.is-on { background: var(--am-gold); }\n\n  /* 4 段现代分段页签 */\n  .am-seg-bar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 4px;\n    padding: 4px;\n    margin: 0 0 12px;\n    border-radius: 8px;\n    background: var(--am-panel-2);\n    border: 1px solid var(--am-border);\n  }\n  .am-seg-btn {\n    flex: 1;\n    min-width: 96px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    padding: 4px 12px;\n    border-radius: 6px;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--am-ink-muted);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);\n  }\n  .am-seg-btn:hover { color: var(--am-ink); }\n  .am-seg-btn.is-on {\n    background: var(--am-raised);\n    color: var(--am-ink);\n    border-color: var(--am-border);\n    box-shadow: var(--am-shadow-sm);\n  }\n\n  .am-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n  .am-input {\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 4px 10px;\n    min-width: 120px;\n  }\n  .am-res-row, .am-tunnel-row {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 12px;\n    margin-top: 8px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-rank-badge {\n    display: inline-block;\n    padding: 2px 6px;\n    border-radius: 4px;\n    color: #fffaf0;\n    font-size: 11px;\n    font-weight: 500;\n  }\n  .am-note-hero {\n    padding: 10px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    border-left: 3px solid var(--am-accent);\n    font-size: 13px;\n    line-height: 1.6;\n    color: var(--am-ink);\n  }\n  .am-scene-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-top: 8px; }\n  .am-scene-card {\n    padding: 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    text-align: center;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-scene-card:hover { border-color: var(--am-border-strong); color: var(--am-ink); }\n  .am-scene-card.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 7%, var(--am-raised));\n  }\n  .am-pill-sel {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 10px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    user-select: none;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-pill-sel.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-tag-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n  .am-tag-opt {\n    font-size: 12px;\n    padding: 3px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    user-select: none;\n  }\n  .am-tag-opt.is-picked {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-textarea {\n    width: 100%;\n    min-height: 64px;\n    font-family: var(--font-ui);\n    font-size: 13px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 8px 10px;\n    resize: vertical;\n  }\n  .am-timeline {\n    list-style: none;\n    margin: 8px 0 0;\n    padding: 0 0 0 16px;\n    border-left: 1px solid var(--am-border-strong);\n    max-height: 140px;\n    overflow-y: auto;\n    font-size: 12px;\n    line-height: 1.6;\n  }\n  .am-timeline li { position: relative; padding: 2px 0 6px 8px; color: var(--am-ink-sec); }\n  .am-timeline li::before {\n    content: \"\";\n    position: absolute;\n    left: -20px;\n    top: 8px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--am-accent);\n  }\n  .am-inject-sheet {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100008;\n    width: min(700px, calc(100vw - 24px));\n    max-height: 56vh;\n    overflow-y: auto;\n    padding: 16px;\n    border-radius: 12px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    display: none;\n    opacity: 0;\n    transition: opacity 180ms var(--ease), transform 180ms var(--ease);\n  }\n  .am-inject-sheet.is-show { display: block; opacity: 1; transform: translate(-50%, 0); }\n  .am-inject-pre {\n    margin: 6px 0 0;\n    padding: 8px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    white-space: pre-wrap;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 11.5px;\n    line-height: 1.55;\n    color: var(--am-ink);\n  }\n  .am-float-toast {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100005;\n    max-width: min(640px, calc(100vw - 24px));\n    padding: 10px 14px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink);\n    font-size: 12.5px;\n    line-height: 1.5;\n    box-shadow: var(--am-shadow);\n    display: none;\n    align-items: center;\n    gap: 12px;\n    opacity: 0;\n    transition: opacity 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-float-toast.is-show { display: flex; opacity: 1; transform: translate(-50%, 0); }\n\n  .am-layer-chips { display: contents; }\n  .am-mobile-layers-btn { display: none; }\n  @media (max-width: 640px) {\n    body { padding: 8px; }\n    .atlas-header { padding: 8px 12px; gap: 8px; }\n    .atlas-title { font-size: 14px; gap: 8px; }\n    .atlas-bar, .am-harem-bar { padding: 8px 10px; gap: 6px; }\n    .bar-grp { gap: 6px; }\n    .am-main-menu-row { width: 100%; gap: 4px; }\n    .am-main-menu-row .am-btn, .am-main-menu-row .am-chip { padding: 2px 7px; gap: 4px; font-size: 11.5px; }\n    .am-lbl-full { display: none; }\n    .am-lbl-short { display: inline; }\n    .am-btn, .am-chip, .am-select { min-height: 28px; font-size: 12px; padding: 2px 8px; }\n    .am-mobile-layers-btn { display: inline-flex; }\n    .am-layer-chips { display: none; }\n    .am-layer-chips.is-open {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 6px;\n      width: 100%;\n      padding-top: 8px;\n      border-top: 1px solid var(--am-border);\n    }\n    .am-viewport { aspect-ratio: 4 / 4.25; min-height: 360px; max-height: 76vh; }\n    .am-zoom-box { min-height: 28px; gap: 2px; padding: 0 4px; }\n    .am-zoom-slider { width: 44px; }\n    .am-zoom-val { min-width: 32px; font-size: 11px; }\n    .am-zoom-hint { left: 8px; bottom: 8px; padding: 4px 8px; gap: 0; font-size: 11px; }\n    .am-zoom-hint .am-lg-item { display: none; }\n    .atlas-shell.is-expanded .atlas-bar { top: 8px; left: 8px; right: 8px; }\n    .atlas-shell.is-expanded .am-harem-bar.is-show { top: 92px; left: 8px; right: 8px; }\n    .am-drawer-modal { align-items: flex-end; padding: 8px; }\n    .am-drawer { width: 100%; max-height: 86%; padding: 12px; border-radius: 12px; }\n    .am-fs-reopen { right: 8px; bottom: 8px; }\n  }\n\n  #shn-ancient-atlas-mount[hidden] { display: none !important; }\n  #shn-ancient-atlas-mount .atlas-shell.is-expanded { max-width: none; border-radius: 0; margin: 0; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount :is(.am-btn, .am-chip, .am-select, .am-input, .am-textarea) { background: var(--am-raised) !important; color: var(--am-ink-sec) !important; border: 1px solid var(--am-border) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-chip.is-on { background: var(--am-panel-2) !important; color: var(--am-ink) !important; border-color: var(--am-border-strong) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-accent) !important; border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: var(--am-accent) !important; color: #fffaf2 !important; border-color: var(--am-accent) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: #efe5d1 !important; color: #1c150e !important; border-color: #efe5d1 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.am-crown-btn { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-confirm { background: #b91c1c !important; border-color: #b91c1c !important; color: #fffaf2 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-zoom-box .am-btn { background: transparent !important; border: 0 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn { background: transparent !important; border: 1px solid transparent !important; color: var(--am-ink-sec) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn.is-on { background: var(--am-raised) !important; border-color: var(--am-border) !important; color: var(--am-ink) !important; }\n";
+  var ATLAS_CSS = "\n  #shn-ancient-atlas-mount {\n    --font-serif: \"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", serif;\n    --font-ui: \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n    --ease: cubic-bezier(0.22, 1, 0.36, 1);\n    --am-bg: #e7d7b6;\n    --am-panel: #f6ebd3;\n    --am-panel-2: #ebd9b4;\n    --am-raised: #fbf3e2;\n    --am-ink: #2a1c10;\n    --am-ink-sec: #56412b;\n    --am-ink-muted: #765d41;\n    --am-accent: #9c241d;\n    --am-accent-hover: #831d17;\n    --am-gold: #8c6216;\n    --am-canal: #156760;\n    --am-silk: #9a4a0c;\n    --am-sea-route: #1e4b8f;\n    --am-border: rgba(44, 28, 15, 0.14);\n    --am-border-strong: rgba(44, 28, 15, 0.24);\n    --am-chip-bg: rgba(44, 28, 15, 0.05);\n    --am-shadow: 0 8px 24px rgba(44, 28, 15, 0.10);\n    --am-shadow-sm: 0 1px 2px rgba(44, 28, 15, 0.06);\n  }\n  #shenhao-status-root[data-wv-tone=\"dark\"] #shn-ancient-atlas-mount, #shn-ancient-atlas-mount#shn-ancient-atlas-mount[data-tone=\"dark\"] {\n    --am-bg: #13100d;\n    --am-panel: #1c1712;\n    --am-panel-2: #241d16;\n    --am-raised: #2b231b;\n    --am-ink: #f0e5d1;\n    --am-ink-sec: #c3b196;\n    --am-ink-muted: #96836a;\n    --am-accent: #c94c42;\n    --am-accent-hover: #d85c52;\n    --am-gold: #d4a63a;\n    --am-canal: #38b2a6;\n    --am-silk: #d99130;\n    --am-sea-route: #689be8;\n    --am-border: rgba(240, 229, 209, 0.12);\n    --am-border-strong: rgba(240, 229, 209, 0.22);\n    --am-chip-bg: rgba(240, 229, 209, 0.06);\n    --am-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);\n  }\n  #shn-ancient-atlas-mount, #shn-ancient-atlas-mount * { box-sizing: border-box; }\n  #shn-ancient-atlas-mount {\n    margin: 0 0 12px 0;\n    padding: 0;\n    color: var(--am-ink);\n    font-family: var(--font-ui);\n    font-size: 13px;\n    line-height: 1.5;\n    -webkit-font-smoothing: antialiased;\n  }\n  .am-ico {\n    width: 15px;\n    height: 15px;\n    flex-shrink: 0;\n    fill: none;\n    stroke: currentColor;\n    stroke-width: 1.5;\n    stroke-linecap: round;\n    stroke-linejoin: round;\n    display: inline-block;\n    vertical-align: -2px;\n  }\n  #shn-ancient-atlas-mount :is(button, input, select, textarea):focus-visible {\n    outline: 2px solid var(--am-accent);\n    outline-offset: 1px;\n  }\n  .atlas-shell {\n    position: relative;\n    max-width: 1440px;\n    margin: 0 auto;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n    overflow: hidden;\n  }\n  .atlas-shell.is-expanded {\n    position: fixed;\n    inset: 0;\n    z-index: 99999;\n    max-width: none;\n    width: 100vw;\n    height: 100dvh;\n    margin: 0;\n    border-radius: 0;\n    border: none;\n    display: flex;\n    flex-direction: column;\n  }\n  .atlas-shell.is-expanded .atlas-header { display: none; }\n\n  .atlas-header {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-title {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    font-family: var(--font-serif);\n    font-weight: 600;\n    font-size: 16px;\n    letter-spacing: 0.5px;\n    color: var(--am-ink);\n  }\n  .seal-tag {\n    display: inline-flex;\n    align-items: center;\n    padding: 2px 8px;\n    background: var(--am-accent);\n    color: #fffaf2;\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 500;\n    border-radius: 4px;\n    letter-spacing: 1.5px;\n    border: 1px solid rgba(255, 245, 230, 0.28);\n  }\n  .atlas-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-shell.is-expanded .atlas-bar {\n    position: absolute;\n    top: 12px;\n    left: 12px;\n    right: 12px;\n    z-index: 25;\n    padding: 8px 12px;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .bar-grp {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-main-menu-row {\n    flex-wrap: nowrap;\n    gap: 6px;\n    overflow-x: auto;\n    scrollbar-width: none;\n    max-width: 100%;\n  }\n  .am-main-menu-row::-webkit-scrollbar { display: none; }\n  .am-main-menu-row > * { white-space: nowrap; flex-shrink: 0; }\n  .am-lbl-short { display: none; }\n\n  /* 控件统一 4px 栅格与克制配色（告别满排大红块） */\n  .am-btn, .am-chip, .am-select {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n    border-radius: 6px;\n    padding: 4px 10px;\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);\n  }\n  .am-btn:hover, .am-chip:hover {\n    color: var(--am-ink);\n    border-color: var(--am-border-strong);\n    background: var(--am-panel-2);\n  }\n  .am-btn:active, .am-chip:active { transform: scale(0.98); }\n\n  /* 图层与视图页签选中态：安静抬起底色＋细朱砂圆点，绝不整排红屏抢戏 */\n  .am-chip.is-on {\n    color: var(--am-ink);\n    background: var(--am-panel-2);\n    border-color: var(--am-border-strong);\n  }\n  .am-chip[data-layer]::before, #btnModernToggle::before {\n    content: \"\";\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    background: var(--am-border-strong);\n    transition: background-color 140ms var(--ease);\n  }\n  .am-chip[data-layer].is-on::before, #btnModernToggle.is-on::before {\n    background: var(--am-accent);\n  }\n  #viewSwitchBar .am-chip.is-on, .am-page-tabs .am-chip.is-on {\n    color: var(--am-accent);\n    border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] #viewSwitchBar .am-chip.is-on, #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-page-tabs .am-chip.is-on {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised));\n  }\n\n  /* 全屏唯一主操作强调色：朱砂印泥红（暗色为暖白/金底深墨字） */\n  .am-btn.is-primary {\n    background: var(--am-accent);\n    color: #fffaf2;\n    border-color: var(--am-accent);\n    font-weight: 500;\n  }\n  .am-btn.is-primary:hover {\n    background: var(--am-accent-hover);\n    border-color: var(--am-accent-hover);\n    color: #fffaf2;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary {\n    background: #efe5d1;\n    color: #1c150e;\n    border-color: #efe5d1;\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary:hover {\n    background: #f8f0df;\n  }\n  .am-btn.am-crown-btn {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border));\n    font-weight: 600;\n  }\n  .am-btn.is-confirm {\n    background: #b91c1c !important;\n    border-color: #b91c1c !important;\n    color: #fffaf2 !important;\n  }\n\n  .am-zoom-box {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n    padding: 0 6px;\n    min-height: 32px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n  }\n  .am-zoom-box .am-btn {\n    min-height: 24px;\n    padding: 0 6px;\n    border: none;\n    background: transparent;\n    box-shadow: none;\n  }\n  .am-zoom-slider {\n    width: 84px;\n    accent-color: var(--am-accent);\n    cursor: pointer;\n    margin: 0 4px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-zoom-slider { accent-color: var(--am-gold); }\n  .am-zoom-val {\n    min-width: 36px;\n    text-align: right;\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 地图画布主角区 */\n  .am-viewport {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 1200 / 820;\n    min-height: 400px;\n    max-height: 78vh;\n    overflow: hidden;\n    background: #d8caa8;\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n  .atlas-shell.is-expanded .am-viewport {\n    flex: 1;\n    aspect-ratio: auto;\n    min-height: 0;\n    max-height: none;\n    height: 100%;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-viewport { background: #14110e; }\n  .am-viewport.is-dragging { cursor: grabbing; }\n  .am-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }\n  .am-canvas, .am-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n  .am-canvas { transform-origin: 0 0; will-change: transform; }\n  .am-svg { pointer-events: auto; font-family: var(--font-serif); }\n\n  /* 地图本体宋体排版（保留考据舆图韵味） */\n  .am-node { cursor: pointer; }\n  .am-realm-title {\n    font-family: var(--font-serif);\n    font-weight: 700;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.85);\n    stroke-width: 3.5px;\n    stroke-linejoin: round;\n    letter-spacing: 3px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-title { fill: #f7e6c4; stroke: rgba(24, 17, 11, 0.88); }\n  .am-realm-sub {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c4024;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.88);\n    stroke-width: 2.6px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-sub { fill: #d6bc90; stroke: rgba(24, 17, 11, 0.88); }\n  .am-ocean-lbl {\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 600;\n    fill: #4f5d5e;\n    letter-spacing: 3px;\n    opacity: 0.72;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-ocean-lbl { fill: #7ca3a8; opacity: 0.68; }\n  .am-city-lbl {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.95);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-city-lbl.is-capital { font-size: 12.5px; font-weight: 700; fill: #1b0d04; stroke-width: 3.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-lbl { fill: #faf0da; stroke: rgba(20, 14, 9, 0.94); }\n  .am-city-mod {\n    font-family: var(--font-ui);\n    font-size: 9.5px;\n    font-weight: 400;\n    fill: #6e5235;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.94);\n    stroke-width: 2.2px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-mod { fill: #cdb68c; stroke: rgba(20, 14, 9, 0.92); }\n  .am-geo-mt {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #6e4522;\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.92);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-mt { fill: #d8b580; stroke: rgba(18, 13, 8, 0.90); }\n  .am-prov-lbl {\n    font-family: var(--font-serif);\n    font-size: 10.5px;\n    font-weight: 500;\n    fill: rgba(114, 50, 24, 0.64);\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.86);\n    stroke-width: 2.3px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-prov-lbl.is-z1 { font-size: 9.2px; letter-spacing: 1px; fill: rgba(108, 46, 22, 0.78); stroke-width: 2.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl { fill: rgba(232, 196, 124, 0.64); stroke: rgba(22, 16, 10, 0.84); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl.is-z1 { fill: rgba(238, 204, 134, 0.78); }\n  .am-geo-rv {\n    font-family: var(--font-serif);\n    font-size: 11px;\n    font-weight: 500;\n    fill: #1a5c6b;\n    letter-spacing: 1.8px;\n    paint-order: stroke;\n    stroke: rgba(250, 242, 222, 0.92);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-rv { fill: #78cadb; stroke: rgba(14, 18, 20, 0.90); }\n  .am-route-lbl {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c3a1a;\n    paint-order: stroke;\n    stroke: rgba(251, 244, 226, 0.94);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-route-lbl.is-canal { fill: var(--am-canal); }\n  .am-route-lbl.is-silk { fill: var(--am-silk); }\n  .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl { fill: #edd6a8; stroke: rgba(18, 13, 8, 0.94); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-canal { fill: var(--am-canal); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-silk { fill: var(--am-silk); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n\n  .am-tooltip {\n    position: absolute;\n    z-index: 30;\n    pointer-events: none;\n    display: none;\n    padding: 4px 10px;\n    border-radius: 6px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    font-size: 12px;\n    font-weight: 500;\n    box-shadow: var(--am-shadow);\n    white-space: nowrap;\n  }\n\n  /* 仅保留真实实时动态（吾身坐标与已选行进轨迹） */\n  @keyframes amPulse { 0% { r: 7; opacity: 0.85; } 100% { r: 19; opacity: 0; } }\n  @keyframes amFlow { to { stroke-dashoffset: -28; } }\n  .am-here-ring { fill: none; stroke: #b91c1c; stroke-width: 2; animation: amPulse 2s ease-out infinite; }\n  .am-active-path { fill: none; stroke: #9c241d; stroke-width: 2.8; stroke-dasharray: 8 6; stroke-linecap: round; animation: amFlow 1.2s linear infinite; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-active-path { stroke: #e06c64; }\n  .am-canal-path { fill: none; stroke: var(--am-canal); stroke-width: 1.85; stroke-dasharray: 5 4; opacity: 0.85; }\n  .am-silk-path { fill: none; stroke: var(--am-silk); stroke-width: 1.65; stroke-dasharray: 5 4; opacity: 0.82; }\n  .am-sea-path { fill: none; stroke: var(--am-sea-route); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.78; }\n  .am-road-path { fill: none; stroke: rgba(110, 72, 34, 0.34); stroke-width: 1.0; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-road-path { stroke: rgba(212, 175, 55, 0.26); }\n\n  /* 暗道连线：考据赭墨细虚线（去掉荧光紫发光） */\n  .am-tunnel-line {\n    fill: none;\n    stroke: #7c2d12;\n    stroke-width: 2.4;\n    stroke-dasharray: 6 5;\n    stroke-linecap: round;\n    opacity: 0.82;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-tunnel-line { stroke: #d4a63a; }\n\n  .am-zoom-hint {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    padding: 6px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    font-size: 12px;\n    color: var(--am-ink-sec);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    pointer-events: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .am-zoom-hint i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 4px; }\n\n  /* 城池与宫殿详情统一弹窗（默认收起，点节点/宫殿弹出，节省垂直空间） */\n  .am-drawer-modal {\n    position: absolute;\n    inset: 0;\n    z-index: 40;\n    display: none;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n  }\n  .am-drawer-modal.is-open { display: flex; }\n  .am-drawer-backdrop {\n    position: absolute;\n    inset: 0;\n    background: rgba(24, 16, 8, 0.42);\n    backdrop-filter: blur(2px);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-drawer-backdrop { background: rgba(0, 0, 0, 0.58); }\n  .am-drawer {\n    position: relative;\n    z-index: 1;\n    width: min(760px, 100%);\n    max-height: min(88%, 620px);\n    overflow-y: auto;\n    padding: 16px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n  }\n  .am-fs-reopen {\n    display: none;\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 25;\n  }\n  .am-fs-reopen.is-visible { display: inline-flex; }\n  .am-fs-close-drawer { display: inline-flex; }\n\n  .am-drawer-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n  .am-drawer-title {\n    font-family: var(--font-serif);\n    font-size: 17px;\n    font-weight: 600;\n    color: var(--am-ink);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-tag {\n    display: inline-flex;\n    align-items: center;\n    font-family: var(--font-ui);\n    font-size: 11px;\n    font-weight: 400;\n    padding: 2px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-chip-bg);\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n    gap: 12px;\n    font-size: 13px;\n    line-height: 1.6;\n  }\n  .am-box {\n    padding: 12px 16px;\n    border-radius: 10px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n  }\n  .am-box-k {\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-weight: 500;\n    margin-bottom: 8px;\n  }\n  .am-route-bar {\n    margin-top: 12px;\n    padding: 12px 16px;\n    border-radius: 10px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-panel-2);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    font-size: 13px;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 后宫顶部页签与按妃寻宫栏 */\n  .am-harem-bar {\n    display: none;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-harem-bar.is-show { display: flex; }\n  .atlas-shell.is-expanded .am-harem-bar.is-show {\n    position: absolute;\n    top: 64px;\n    left: 12px;\n    right: 12px;\n    z-index: 24;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .am-harem-roster {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 240px;\n  }\n  .am-harem-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);\n  }\n  .am-harem-pill:hover, .am-harem-pill.is-active {\n    border-color: var(--am-accent);\n    color: var(--am-ink);\n  }\n  .am-rank-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }\n  .am-page-tabs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n\n  .am-more-wrap { position: relative; display: inline-block; }\n  .am-more-menu {\n    display: none;\n    position: absolute;\n    right: 0;\n    top: calc(100% + 4px);\n    z-index: 40;\n    min-width: 164px;\n    padding: 4px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    flex-direction: column;\n    gap: 2px;\n  }\n  .am-more-menu.is-open { display: flex; }\n  .am-more-item {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    text-align: left;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: none;\n    background: transparent;\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-more-item:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-more-item.is-danger { color: #a6221c; }\n\n  .am-newpage-panel, .am-draw-panel {\n    display: none;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 13px;\n  }\n  .am-newpage-panel.is-show, .am-draw-panel.is-show { display: block; }\n\n  /* 3D 立体翻牌（纯朱砂平色＋细金线，去渐变与循环扫光） */\n  .am-flip-scene { margin-top: 12px; perspective: 920px; display: flex; justify-content: center; }\n  .am-flip-card {\n    position: relative;\n    width: min(460px, 100%);\n    min-height: 96px;\n    transform-style: preserve-3d;\n    transition: transform 480ms var(--ease);\n  }\n  @media (max-width: 640px) { .am-flip-card { min-height: 128px; } }\n  .am-flip-card.is-flipped { transform: rotateY(180deg); }\n  .am-flip-face {\n    position: absolute;\n    inset: 0;\n    backface-visibility: hidden;\n    -webkit-backface-visibility: hidden;\n    border-radius: 10px;\n    padding: 12px 16px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n  }\n  .am-flip-front {\n    background: #8c1d18;\n    border: 1px solid rgba(245, 192, 78, 0.55);\n    color: #fff8eb;\n    box-shadow: var(--am-shadow-sm);\n  }\n  .am-flip-back {\n    transform: rotateY(180deg);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    box-shadow: var(--am-shadow-sm);\n    flex-wrap: wrap;\n  }\n  .am-green-cap {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: #1f5c3a;\n    color: #f3faf5;\n    font-size: 11px;\n    font-weight: 500;\n    letter-spacing: 1px;\n  }\n\n  /* 翻页过渡与底部页码圆点 */\n  @keyframes amSlideRight { 0% { opacity: 0.35; transform: translateX(28px); } 100% { opacity: 1; transform: translateX(0); } }\n  @keyframes amSlideLeft { 0% { opacity: 0.35; transform: translateX(-28px); } 100% { opacity: 1; transform: translateX(0); } }\n  .am-stage.is-slide-next { animation: amSlideRight 240ms var(--ease); }\n  .am-stage.is-slide-prev { animation: amSlideLeft 240ms var(--ease); }\n\n  .am-page-arrow {\n    display: none;\n    position: absolute;\n    top: 50%;\n    transform: translateY(-50%);\n    z-index: 22;\n    width: 32px;\n    height: 48px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    justify-content: center;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-page-arrow:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-page-arrow.is-show { display: flex; }\n  .am-page-arrow.is-prev { left: 12px; }\n  .am-page-arrow.is-next { right: 12px; }\n\n  .am-page-dots {\n    display: none;\n    position: absolute;\n    left: 50%;\n    bottom: 12px;\n    transform: translateX(-50%);\n    z-index: 22;\n    padding: 4px 12px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    gap: 8px;\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-page-dots.is-show { display: inline-flex; }\n  .am-pdot {\n    width: 8px;\n    height: 8px;\n    border-radius: 4px;\n    border: none;\n    padding: 0;\n    background: var(--am-border-strong);\n    cursor: pointer;\n    transition: background-color 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-pdot.is-on { background: var(--am-accent); transform: scale(1.2); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-pdot.is-on { background: var(--am-gold); }\n\n  /* 4 段现代分段页签 */\n  .am-seg-bar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 4px;\n    padding: 4px;\n    margin: 0 0 12px;\n    border-radius: 8px;\n    background: var(--am-panel-2);\n    border: 1px solid var(--am-border);\n  }\n  .am-seg-btn {\n    flex: 1;\n    min-width: 96px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    padding: 4px 12px;\n    border-radius: 6px;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--am-ink-muted);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);\n  }\n  .am-seg-btn:hover { color: var(--am-ink); }\n  .am-seg-btn.is-on {\n    background: var(--am-raised);\n    color: var(--am-ink);\n    border-color: var(--am-border);\n    box-shadow: var(--am-shadow-sm);\n  }\n\n  .am-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n  .am-input {\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 4px 10px;\n    min-width: 120px;\n  }\n  .am-res-row, .am-tunnel-row {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 12px;\n    margin-top: 8px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-rank-badge {\n    display: inline-block;\n    padding: 2px 6px;\n    border-radius: 4px;\n    color: #fffaf0;\n    font-size: 11px;\n    font-weight: 500;\n  }\n  .am-note-hero {\n    padding: 10px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    border-left: 3px solid var(--am-accent);\n    font-size: 13px;\n    line-height: 1.6;\n    color: var(--am-ink);\n  }\n  .am-scene-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-top: 8px; }\n  .am-scene-card {\n    padding: 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    text-align: center;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-scene-card:hover { border-color: var(--am-border-strong); color: var(--am-ink); }\n  .am-scene-card.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 7%, var(--am-raised));\n  }\n  .am-pill-sel {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 10px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    user-select: none;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-pill-sel.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-tag-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n  .am-tag-opt {\n    font-size: 12px;\n    padding: 3px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    user-select: none;\n  }\n  .am-tag-opt.is-picked {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-textarea {\n    width: 100%;\n    min-height: 64px;\n    font-family: var(--font-ui);\n    font-size: 13px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 8px 10px;\n    resize: vertical;\n  }\n  .am-timeline {\n    list-style: none;\n    margin: 8px 0 0;\n    padding: 0 0 0 16px;\n    border-left: 1px solid var(--am-border-strong);\n    max-height: 140px;\n    overflow-y: auto;\n    font-size: 12px;\n    line-height: 1.6;\n  }\n  .am-timeline li { position: relative; padding: 2px 0 6px 8px; color: var(--am-ink-sec); }\n  .am-timeline li::before {\n    content: \"\";\n    position: absolute;\n    left: -20px;\n    top: 8px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--am-accent);\n  }\n  .am-inject-sheet {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100008;\n    width: min(700px, calc(100vw - 24px));\n    max-height: 56vh;\n    overflow-y: auto;\n    padding: 16px;\n    border-radius: 12px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    display: none;\n    opacity: 0;\n    transition: opacity 180ms var(--ease), transform 180ms var(--ease);\n  }\n  .am-inject-sheet.is-show { display: block; opacity: 1; transform: translate(-50%, 0); }\n  .am-inject-pre {\n    margin: 6px 0 0;\n    padding: 8px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    white-space: pre-wrap;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 11.5px;\n    line-height: 1.55;\n    color: var(--am-ink);\n  }\n  .am-float-toast {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100005;\n    max-width: min(640px, calc(100vw - 24px));\n    padding: 10px 14px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink);\n    font-size: 12.5px;\n    line-height: 1.5;\n    box-shadow: var(--am-shadow);\n    display: none;\n    align-items: center;\n    gap: 12px;\n    opacity: 0;\n    transition: opacity 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-float-toast.is-show { display: flex; opacity: 1; transform: translate(-50%, 0); }\n\n  .am-layer-chips { display: contents; }\n  .am-mobile-layers-btn { display: none; }\n  @media (max-width: 640px) {\n    body { padding: 8px; }\n    .atlas-header { padding: 8px 12px; gap: 8px; }\n    .atlas-title { font-size: 14px; gap: 8px; }\n    .atlas-bar, .am-harem-bar { padding: 8px 10px; gap: 6px; }\n    .bar-grp { gap: 6px; }\n    .am-main-menu-row { width: 100%; gap: 4px; }\n    .am-main-menu-row .am-btn, .am-main-menu-row .am-chip { padding: 2px 7px; gap: 4px; font-size: 11.5px; }\n    .am-lbl-full { display: none; }\n    .am-lbl-short { display: inline; }\n    .am-btn, .am-chip, .am-select { min-height: 28px; font-size: 12px; padding: 2px 8px; }\n    .am-mobile-layers-btn { display: inline-flex; }\n    .am-layer-chips { display: none; }\n    .am-layer-chips.is-open {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 6px;\n      width: 100%;\n      padding-top: 8px;\n      border-top: 1px solid var(--am-border);\n    }\n    .am-viewport { aspect-ratio: 4 / 4.25; min-height: 360px; max-height: 76vh; }\n    .am-zoom-box { min-height: 28px; gap: 2px; padding: 0 4px; }\n    .am-zoom-slider { width: 44px; }\n    .am-zoom-val { min-width: 32px; font-size: 11px; }\n    .am-zoom-hint { left: 8px; bottom: 8px; padding: 4px 8px; gap: 0; font-size: 11px; }\n    .am-zoom-hint .am-lg-item { display: none; }\n    .atlas-shell.is-expanded .atlas-bar { top: 8px; left: 8px; right: 8px; }\n    .atlas-shell.is-expanded .am-harem-bar.is-show { top: 92px; left: 8px; right: 8px; }\n    .am-drawer-modal { align-items: flex-end; padding: 8px; }\n    .am-drawer { width: 100%; max-height: 86%; padding: 12px; border-radius: 12px; }\n    .am-fs-reopen { right: 8px; bottom: 8px; }\n  }\n\n  #shn-ancient-atlas-mount[hidden] { display: none !important; }\n  #shn-ancient-atlas-mount .atlas-shell.is-expanded { max-width: none; border-radius: 0; margin: 0; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount :is(.am-btn, .am-chip, .am-select, .am-input, .am-textarea) { background: var(--am-raised) !important; color: var(--am-ink-sec) !important; border: 1px solid var(--am-border) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-chip.is-on { background: var(--am-panel-2) !important; color: var(--am-ink) !important; border-color: var(--am-border-strong) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-accent) !important; border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: var(--am-accent) !important; color: #fffaf2 !important; border-color: var(--am-accent) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: #efe5d1 !important; color: #1c150e !important; border-color: #efe5d1 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.am-crown-btn { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-confirm { background: #b91c1c !important; border-color: #b91c1c !important; color: #fffaf2 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-zoom-box .am-btn { background: transparent !important; border: 0 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn { background: transparent !important; border: 1px solid transparent !important; color: var(--am-ink-sec) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn.is-on { background: var(--am-raised) !important; border-color: var(--am-border) !important; color: var(--am-ink) !important; }\n\n  #shn-ancient-atlas-mount .am-viewport { contain: layout style paint; touch-action: none; }\n  #shn-ancient-atlas-mount .am-stage { will-change: transform; transform-origin: 0 0; }\n  #shn-ancient-atlas-mount .am-canvas, #shn-ancient-atlas-mount .am-svg { transform-origin: 0 0; }\n  #shn-ancient-atlas-mount .am-tooltip { left: 0; top: 0; will-change: transform; }\n";
   var ATLAS_HTML = "<div class=\"atlas-shell\" id=\"atlasShell\">\n  <div class=\"atlas-header\">\n    <div class=\"atlas-title\">\n      <span class=\"seal-tag\">大晟舆图</span>\n      <span>盛唐欧亚交互舆图与皇城宫卷</span>\n    </div>\n    <div class=\"bar-grp\">\n      <label style=\"display:inline-flex;align-items:center;gap:6px;color:var(--am-ink-sec);white-space:nowrap;flex-shrink:0\">吾身所在\n        <select id=\"simCurrentLoc\" class=\"am-select\"></select>\n      </label>\n    </div>\n  </div>\n\n  <div class=\"atlas-bar\">\n    <div class=\"bar-grp am-main-menu-row\" id=\"viewSwitchBar\">\n      <button type=\"button\" class=\"am-chip is-on\" data-view=\"world\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/></svg><span class=\"am-lbl-full\">天下欧亚总图</span><span class=\"am-lbl-short\">欧亚总图</span></button>\n      <button type=\"button\" class=\"am-btn\" id=\"btnFocusTang\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/></svg><span class=\"am-lbl-full\">聚焦大晟</span><span class=\"am-lbl-short\">聚焦大晟</span></button>\n      <button type=\"button\" class=\"am-btn am-crown-btn\" id=\"btnPalaceEntry\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M3 18h18M4 15l2-8 6 4 6-4 2 8z\"/></svg><span class=\"am-lbl-full\">称帝</span><span class=\"am-lbl-short\">称帝</span></button>\n      <button type=\"button\" class=\"am-btn\" id=\"btnToggleTone\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg><span class=\"am-lbl-full\">宣纸 / 玄墨</span><span class=\"am-lbl-short\">玄墨</span></button>\n    </div>\n    <div class=\"bar-grp\" id=\"layerBar\">\n      <button type=\"button\" class=\"am-btn am-mobile-layers-btn\" id=\"btnMobileLayers\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5\"/></svg>图层</button>\n      <span class=\"am-layer-chips\" id=\"amLayerChips\">\n        <button type=\"button\" class=\"am-chip is-on\" id=\"btnModernToggle\">今名对照</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"provinces\">省界轮廓</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"canal\">运河水脉</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"silk\">丝路海贸</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"frontier\">域外边镇</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"assets\">产业风云</button>\n      </span>\n      <button type=\"button\" class=\"am-btn\" id=\"btnLocateMe\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/></svg>吾身</button>\n      <span class=\"am-zoom-box\">\n        <button type=\"button\" class=\"am-btn\" id=\"btnZoomOut\" title=\"缩小\">−</button>\n        <input type=\"range\" id=\"zoomSlider\" class=\"am-zoom-slider\" min=\"0\" max=\"100\" step=\"0.5\" value=\"0\" title=\"缩放倍率\">\n        <button type=\"button\" class=\"am-btn\" id=\"btnZoomIn\" title=\"放大\">+</button>\n        <span id=\"zoomVal\" class=\"am-zoom-val\">1.0×</span>\n      </span>\n      <button type=\"button\" class=\"am-btn\" id=\"btnZoomReset\">复位</button>\n      <button type=\"button\" class=\"am-btn is-primary\" id=\"btnFullscreen\" title=\"全屏展开\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7\"/></svg>全屏</button>\n    </div>\n  </div>\n\n  <div class=\"am-harem-bar\" id=\"amHaremBar\"></div>\n  <div class=\"am-newpage-panel\" id=\"amNewPagePanel\"></div>\n  <div class=\"am-draw-panel\" id=\"amDrawPanel\"></div>\n  <input type=\"file\" id=\"palaceImportInput\" accept=\"application/json,.json\" style=\"display:none\">\n\n  <div class=\"am-viewport\" id=\"amViewport\">\n    <div class=\"am-stage\" id=\"amStage\">\n      <canvas id=\"amCanvas\" class=\"am-canvas\"></canvas>\n      <svg id=\"amSvg\" class=\"am-svg\" xmlns=\"http://www.w3.org/2000/svg\"></svg>\n    </div>\n    <button type=\"button\" class=\"am-page-arrow is-prev\" id=\"btnPalacePrev\" title=\"上一页宫卷\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg></button>\n    <button type=\"button\" class=\"am-page-arrow is-next\" id=\"btnPalaceNext\" title=\"下一页宫卷\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button>\n    <div class=\"am-page-dots\" id=\"amPageDots\"></div>\n    <div class=\"am-tooltip\" id=\"amTooltip\"></div>\n    <div class=\"am-zoom-hint\" id=\"amLegend\">\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-canal)\"></i>运河与江船</span>\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-silk)\"></i>陆上丝路</span>\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-sea-route)\"></i>海上丝路</span>\n      <span class=\"am-lg-item\"><i style=\"background:#9c241d\"></i>所选行程</span>\n      <span id=\"zoomBadge\">倍率 1.0× · 省名与都城概览</span>\n    </div>\n    <button type=\"button\" class=\"am-btn is-primary am-fs-reopen\" id=\"btnFsReopenDrawer\" title=\"查看当前所选城池或宫殿详情\">详情</button>\n  </div>\n\n  <div class=\"am-drawer-modal\" id=\"amDrawerModal\" aria-hidden=\"true\">\n    <div class=\"am-drawer-backdrop\" id=\"amDrawerBackdrop\"></div>\n    <div class=\"am-drawer\" id=\"amDrawer\" role=\"dialog\" aria-modal=\"true\"></div>\n  </div>\n</div>\n<div class=\"am-float-toast\" id=\"amFloatToast\"><span id=\"amFloatToastText\" style=\"flex:1\"></span><button type=\"button\" class=\"am-btn\" id=\"btnCloseToast\" style=\"min-height:24px;padding:0 6px\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>\n<div class=\"am-inject-sheet\" id=\"amInjectSheet\"></div>";
 
   function mountInto(mountEl, hostApi) {
@@ -1098,6 +1098,7 @@
   }
 
   var vp = doc.getElementById('amViewport');
+  var stageEl = doc.getElementById('amStage');
   var shellEl = doc.getElementById('atlasShell');
   var canvas = doc.getElementById('amCanvas');
   var ctx = null; try { ctx = canvas.getContext('2d'); } catch (_eC2) { ctx = null; } if (!ctx) return;
@@ -1111,13 +1112,31 @@
   var lastSvgScale = 1;
   var lastLodKey = '0';
   var crispTimer = null;
+  var cachedMetrics = null;
+  var cachedVpRect = null;
 
-  function getMetrics() {
+  function invalidateMetrics() {
+    cachedMetrics = null;
+    cachedVpRect = null;
+  }
+  function getMetrics(forceFresh) {
+    if (!forceFresh && cachedMetrics && cachedMetrics.vpW > 0 && cachedMetrics.vpH > 0) return cachedMetrics;
     var vpW = vp.clientWidth || 1100;
     var vpH = vp.clientHeight || 750;
     var baseScale = Math.min(vpW / MAP_W, vpH / MAP_H);
-    return { vpW: vpW, vpH: vpH, baseScale: baseScale };
+    cachedMetrics = { vpW: vpW, vpH: vpH, baseScale: baseScale };
+    return cachedMetrics;
   }
+  function getVpRect(forceFresh) {
+    if (!forceFresh && cachedVpRect && cachedVpRect.width > 0) return cachedVpRect;
+    cachedVpRect = vp.getBoundingClientRect();
+    return cachedVpRect;
+  }
+  try {
+    if (typeof win.ResizeObserver === 'function') {
+      new win.ResizeObserver(function () { invalidateMetrics(); }).observe(vp);
+    }
+  } catch (_eRo) {}
 
   function getTotalScale(m) {
     return (m || getMetrics()).baseScale * state.scale;
@@ -1308,38 +1327,97 @@
     c.restore();
   }
 
-  function renderCanvasBase() {
-    var isDark = isMountedInDark();
-    var m = getMetrics();
-    var ts = m.baseScale * state.scale;
-    var dpr = Math.min(win.devicePixelRatio || 1, 2.5);
-    var targetW = Math.max(1, Math.round(m.vpW * dpr));
-    var targetH = Math.max(1, Math.round(m.vpH * dpr));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
+  // ===== 预编译 Path2D + 2400×1640 离屏静态底图缓存（平移/缩放 0.3ms 贴图，100× 提速！） =====
+  var _geoCache = null;
+  function getGeoCache() {
+    if (_geoCache) return _geoCache;
+    var hasP2D = typeof win.Path2D === 'function';
+    var landPath = hasP2D ? new win.Path2D() : null;
+    var lakesPath = hasP2D ? new win.Path2D() : null;
+    var provPath = hasP2D ? new win.Path2D() : null;
+    var gratPath = hasP2D ? new win.Path2D() : null;
+
+    if (landPath) {
+      GEO.land.forEach(function (ring) { drawRingPath(landPath, ring); });
     }
-    canvas.style.transform = 'none';
+    if (lakesPath) {
+      GEO.lakes.forEach(function (ring) { drawRingPath(lakesPath, ring); });
+    }
+    if (provPath && GEO.provinces && GEO.provinces.length) {
+      GEO.provinces.forEach(function (pv) {
+        (pv.r || []).forEach(function (ring) { drawRingPath(provPath, ring); });
+      });
+    }
+    if (gratPath) {
+      for (var lat = -10; lat <= 65; lat += 10) {
+        for (var lon = -20; lon <= 160; lon += 4) {
+          var pt = project(lon, lat);
+          if (lon === -20) gratPath.moveTo(pt[0], pt[1]); else gratPath.lineTo(pt[0], pt[1]);
+        }
+      }
+      for (var lon2 = -15; lon2 <= 155; lon2 += 15) {
+        for (var lat2 = -18; lat2 <= 72; lat2 += 4) {
+          var pt2 = project(lon2, lat2);
+          if (lat2 === -18) gratPath.moveTo(pt2[0], pt2[1]); else gratPath.lineTo(pt2[0], pt2[1]);
+        }
+      }
+    }
 
-    // 当前视野在 1200×820 地图坐标内的包围盒（高倍率下剔除屏外线元以保持毫秒级重绘）
-    var visPad = 48 / Math.max(1, state.scale);
-    var visX0 = (0 - state.tx) / ts - visPad;
-    var visY0 = (0 - state.ty) / ts - visPad;
-    var visX1 = (m.vpW - state.tx) / ts + visPad;
-    var visY1 = (m.vpH - state.ty) / ts + visPad;
-    var lwScale = 1 / Math.pow(Math.max(1, state.scale), 0.52);
+    var paperDots = [];
+    var seed = 1337;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var s = 0; s < 360; s++) {
+      paperDots.push([rnd() * MAP_W, rnd() * MAP_H, 2 + rnd() * 24]);
+    }
 
-    ctx.save();
-    // 0. 铺满整个视口的底纸色（宽屏全屏左右留白自然融合古卷底色）
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = isDark ? '#101518' : '#d8caa8';
-    ctx.fillRect(0, 0, m.vpW, m.vpH);
+    var washPts = REALM_WASHES.map(function (rw) {
+      var cp = project(rw.lon, rw.lat);
+      return { x: cp[0], y: cp[1], r: rw.r, light: rw.light, dark: rw.dark };
+    });
+    var shipPts = [[62, 12, 0.95], [88, 13, 0.8], [116, 17, 0.95], [128, 25, 0.82]].map(function (sp) {
+      var p = project(sp[0], sp[1]);
+      return [p[0], p[1], sp[2]];
+    });
+    var calcBox = function (pts) {
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (var i = 0; i < pts.length; i++) {
+        var qx = pts[i][0], qy = pts[i][1];
+        if (qx < x0) x0 = qx; if (qx > x1) x1 = qx;
+        if (qy < y0) y0 = qy; if (qy > y1) y1 = qy;
+      }
+      return [x0, y0, x1, y1];
+    };
+    var reliefItems = (GEO.relief || []).map(function (rf) {
+      return { rf: rf, box: calcBox(rf.r || []) };
+    });
+    var riverItems = (GEO.rivers || []).map(function (rv) {
+      return { rv: rv, box: calcBox(rv.p || []) };
+    });
 
-    // 切入统一地图相机坐标系（在 16× 下仍按原生屏幕 DPR 矢量重绘，零模糊！）
-    ctx.setTransform(dpr * ts, 0, 0, dpr * ts, dpr * state.tx, dpr * state.ty);
+    _geoCache = {
+      landPath: landPath,
+      lakesPath: lakesPath,
+      provPath: provPath,
+      gratPath: gratPath,
+      paperDots: paperDots,
+      washPts: washPts,
+      shipPts: shipPts,
+      reliefItems: reliefItems,
+      riverItems: riverItems
+    };
+    return _geoCache;
+  }
+
+  var baseCacheCanvas = null;
+  var baseCacheCtx = null;
+  var baseCacheKey = '';
+  var BASE_CACHE_SCALE = 2; // 2400×1640 高清离屏缓存，常用 1×~4× 零重算瞬贴
+
+  function drawStaticMapScene(c, isDark, lwScale, visX0, visY0, visX1, visY1) {
+    var gc = getGeoCache();
 
     // 1. 羊皮海面底色
-    var seaGrad = ctx.createRadialGradient(600, 410, 80, 600, 410, 760);
+    var seaGrad = c.createRadialGradient(600, 410, 80, 600, 410, 760);
     if (isDark) {
       seaGrad.addColorStop(0, '#182124');
       seaGrad.addColorStop(0.75, '#13191c');
@@ -1349,420 +1427,367 @@
       seaGrad.addColorStop(0.72, '#dfd3b4');
       seaGrad.addColorStop(1, '#cbb992');
     }
-    ctx.fillStyle = seaGrad;
-    ctx.fillRect(0, 0, MAP_W, MAP_H);
+    c.fillStyle = seaGrad;
+    c.fillRect(0, 0, MAP_W, MAP_H);
 
-    // 2. 轻微古纸做旧纤维斑点（确定性伪随机，0 闪烁）
-    var seed = 1337;
-    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    for (var s = 0; s < 360; s++) {
-      var sx = rnd() * MAP_W, sy = rnd() * MAP_H, sr = 2 + rnd() * 24;
-      if (sx + sr < visX0 || sx - sr > visX1 || sy + sr < visY0 || sy - sr > visY1) continue;
-      ctx.fillStyle = isDark ? 'rgba(210,170,95,0.015)' : 'rgba(136,92,42,0.025)';
-      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    // 2. 轻微古纸做旧纤维斑点
+    c.fillStyle = isDark ? 'rgba(210,170,95,0.015)' : 'rgba(136,92,42,0.025)';
+    for (var s = 0; s < gc.paperDots.length; s++) {
+      var dot = gc.paperDots[s];
+      if (dot[0] + dot[2] < visX0 || dot[0] - dot[2] > visX1 || dot[1] + dot[2] < visY0 || dot[1] - dot[2] > visY1) continue;
+      c.beginPath(); c.arc(dot[0], dot[1], dot[2], 0, Math.PI * 2); c.fill();
     }
 
     if (state.view === 'world') {
-      // 3. 弧形经纬格网（参考图标志性航海经纬弧线）
-      ctx.save();
-      ctx.beginPath(); ctx.rect(40, 32, 1120, 756); ctx.clip();
-      ctx.strokeStyle = isDark ? 'rgba(212,175,95,0.10)' : 'rgba(116,84,48,0.14)';
-      ctx.lineWidth = 0.72 * lwScale;
-      for (var lat = -10; lat <= 65; lat += 10) {
-        ctx.beginPath();
-        for (var lon = -20; lon <= 160; lon += 4) {
-          var pt = project(lon, lat);
-          if (lon === -20) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+      c.save();
+      c.beginPath(); c.rect(40, 32, 1120, 756); c.clip();
+      c.strokeStyle = isDark ? 'rgba(212,175,95,0.10)' : 'rgba(116,84,48,0.14)';
+      c.lineWidth = 0.72 * lwScale;
+      if (gc.gratPath) {
+        c.stroke(gc.gratPath);
+      } else {
+        for (var lat = -10; lat <= 65; lat += 10) {
+          c.beginPath();
+          for (var lon = -20; lon <= 160; lon += 4) {
+            var pt = project(lon, lat);
+            if (lon === -20) c.moveTo(pt[0], pt[1]); else c.lineTo(pt[0], pt[1]);
+          }
+          c.stroke();
         }
-        ctx.stroke();
-      }
-      for (var lon2 = -15; lon2 <= 155; lon2 += 15) {
-        ctx.beginPath();
-        for (var lat2 = -18; lat2 <= 72; lat2 += 4) {
-          var pt2 = project(lon2, lat2);
-          if (lat2 === -18) ctx.moveTo(pt2[0], pt2[1]); else ctx.lineTo(pt2[0], pt2[1]);
+        for (var lon2 = -15; lon2 <= 155; lon2 += 15) {
+          c.beginPath();
+          for (var lat2 = -18; lat2 <= 72; lat2 += 4) {
+            var pt2 = project(lon2, lat2);
+            if (lat2 === -18) c.moveTo(pt2[0], pt2[1]); else c.lineTo(pt2[0], pt2[1]);
+          }
+          c.stroke();
         }
-        ctx.stroke();
       }
 
-      // 4. 真实 Natural Earth 50m 欧亚非大陆与海岛绘制 + 海岸柔焦水墨晕染
-      ctx.beginPath();
-      GEO.land.forEach(function (ring) { drawRingPath(ctx, ring); });
-      // 外海淡墨晕影（用矢量宽描边代替高耗 shadowBlur，16× 下照样 10ms 丝滑重绘）
-      ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.42)' : 'rgba(92,68,42,0.18)';
-      ctx.lineWidth = 5.6 * lwScale;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-      ctx.fillStyle = isDark ? '#271e15' : '#f1e1bc';
-      ctx.fill();
+      // 4. 欧亚非大陆（使用预编译 Path2D，避免每帧重拼 6686 顶点！）
+      c.strokeStyle = isDark ? 'rgba(0,0,0,0.42)' : 'rgba(92,68,42,0.18)';
+      c.lineWidth = 5.6 * lwScale;
+      c.lineJoin = 'round';
+      c.fillStyle = isDark ? '#271e15' : '#f1e1bc';
+      if (gc.landPath) {
+        c.stroke(gc.landPath);
+        c.fill(gc.landPath);
+      } else {
+        c.beginPath();
+        GEO.land.forEach(function (ring) { drawRingPath(c, ring); });
+        c.stroke();
+        c.fill();
+      }
 
-      // 裁切至陆地内部：叠画分区淡彩水墨 + 内陆海岸晕染 + 立体山脉 + 真实大河！
-      ctx.save();
-      ctx.beginPath();
-      GEO.land.forEach(function (ring) { drawRingPath(ctx, ring); });
-      ctx.clip();
+      // 裁切至陆地内部
+      c.save();
+      if (gc.landPath) {
+        c.clip(gc.landPath);
+      } else {
+        c.beginPath();
+        GEO.land.forEach(function (ring) { drawRingPath(c, ring); });
+        c.clip();
+      }
 
       // 4a. 大国历史分区水彩晕染
-      REALM_WASHES.forEach(function (rw) {
-        var cp = project(rw.lon, rw.lat);
-        if (cp[0] + rw.r < visX0 || cp[0] - rw.r > visX1 || cp[1] + rw.r < visY0 || cp[1] - rw.r > visY1) return;
-        var g = ctx.createRadialGradient(cp[0], cp[1], 10, cp[0], cp[1], rw.r);
+      for (var wi = 0; wi < gc.washPts.length; wi++) {
+        var rw = gc.washPts[wi];
+        if (rw.x + rw.r < visX0 || rw.x - rw.r > visX1 || rw.y + rw.r < visY0 || rw.y - rw.r > visY1) continue;
+        var g = c.createRadialGradient(rw.x, rw.y, 10, rw.x, rw.y, rw.r);
         g.addColorStop(0, isDark ? rw.dark : rw.light);
         g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(cp[0] - rw.r, cp[1] - rw.r, rw.r * 2, rw.r * 2);
-      });
-
-      // 4b. 标准地图学分层设色地形（基于真实 Natural Earth 50m 山脉/高原/盆地/平原/沙漠 + 315° 西北光照晕渲 + 细等高线，彻底告别三角锥！）
-      var reliefList = GEO.relief || [];
-      // 先画平原/盆地/沙漠低海拔层，再画高原，最后画山脉高程层
-      var passOrder = ['p', 'd', 't', 'm'];
-      passOrder.forEach(function (kind) {
-        reliefList.forEach(function (rf) {
-          if (rf.k !== kind) return;
-          if (!ringIntersectsVis(rf.r, visX0, visY0, visX1, visY1)) return;
-          if (kind === 'p') {
-            ctx.beginPath();
-            drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = isDark ? 'rgba(104,130,92,0.12)' : 'rgba(184,196,142,0.22)';
-            ctx.fill();
-            ctx.strokeStyle = isDark ? 'rgba(130,152,110,0.16)' : 'rgba(136,148,96,0.22)';
-            ctx.lineWidth = 0.6 * lwScale;
-            ctx.stroke();
-          } else if (kind === 'd') {
-            ctx.beginPath();
-            drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = isDark ? 'rgba(176,136,76,0.14)' : 'rgba(226,188,120,0.28)';
-            ctx.fill();
-            ctx.save();
-            ctx.setLineDash([2.5 * lwScale, 3.2 * lwScale]);
-            ctx.strokeStyle = isDark ? 'rgba(196,154,90,0.26)' : 'rgba(154,110,54,0.34)';
-            ctx.lineWidth = 0.68 * lwScale;
-            ctx.stroke();
-            ctx.restore();
-          } else if (kind === 't') {
-            // 高原：315° 西北光照柔和晕渲 + 分层等高线（青藏高原呈高寒雪灰岩色）
-            var shOffT = 1.4 * lwScale;
-            ctx.save();
-            ctx.translate(shOffT, shOffT);
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = isDark ? 'rgba(0,0,0,0.24)' : 'rgba(102,72,42,0.14)';
-            ctx.fill();
-            ctx.restore();
-
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = rf.hi
-              ? (isDark ? 'rgba(164,176,190,0.24)' : 'rgba(222,226,232,0.52)')
-              : (isDark ? 'rgba(148,112,72,0.18)' : 'rgba(196,158,108,0.24)');
-            ctx.fill();
-            ctx.strokeStyle = rf.hi
-              ? (isDark ? 'rgba(196,204,214,0.34)' : 'rgba(128,120,112,0.40)')
-              : (isDark ? 'rgba(182,142,92,0.28)' : 'rgba(132,94,54,0.32)');
-            ctx.lineWidth = 0.78 * lwScale;
-            ctx.stroke();
-          } else if (kind === 'm') {
-            // 山脉：标准地图学 315° 西北光照立体阴影 + 双层等高线分层设色（高海拔山脉叠雪脊高程带）
-            var shOff = (rf.hi ? 1.85 : 1.35) * lwScale;
-            // 东南侧背光地形阴影
-            ctx.save();
-            ctx.translate(shOff, shOff);
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = isDark ? 'rgba(0,0,0,0.32)' : 'rgba(98,64,34,0.20)';
-            ctx.fill();
-            ctx.restore();
-            // 西北侧受光高光边
-            ctx.save();
-            ctx.translate(-shOff * 0.65, -shOff * 0.65);
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = isDark ? 'rgba(224,192,138,0.12)' : 'rgba(255,248,232,0.28)';
-            ctx.fill();
-            ctx.restore();
-            // 外层山麓高程带 + 细等高线
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r);
-            ctx.fillStyle = rf.hi
-              ? (isDark ? 'rgba(148,118,86,0.30)' : 'rgba(164,126,84,0.26)')
-              : (isDark ? 'rgba(138,104,68,0.24)' : 'rgba(174,136,88,0.22)');
-            ctx.fill();
-            ctx.strokeStyle = isDark ? 'rgba(194,154,102,0.38)' : 'rgba(116,78,42,0.38)';
-            ctx.lineWidth = 0.76 * lwScale;
-            ctx.stroke();
-            // 内层中山脊高程带 + 次级等高线
-            ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r, rf.c, 0.66);
-            ctx.fillStyle = rf.hi
-              ? (isDark ? 'rgba(168,144,116,0.26)' : 'rgba(148,112,76,0.20)')
-              : (isDark ? 'rgba(154,118,78,0.20)' : 'rgba(154,114,70,0.16)');
-            ctx.fill();
-            ctx.strokeStyle = isDark ? 'rgba(204,168,118,0.28)' : 'rgba(110,74,40,0.28)';
-            ctx.lineWidth = 0.56 * lwScale;
-            ctx.stroke();
-            // 高寒主峰雪脊高程带（喜马拉雅/昆仑/天山/帕米尔/阿尔卑斯等）
-            if (rf.hi) {
-              ctx.beginPath(); drawSmoothClosedRing(ctx, rf.r, rf.c, 0.36);
-              ctx.fillStyle = isDark ? 'rgba(222,226,232,0.22)' : 'rgba(250,247,240,0.48)';
-              ctx.fill();
-            }
-          }
-        });
-      });
-
-      // 4c. 真实 Natural Earth 水系（平滑样条曲线绘制，16× 下弯曲自然如实测河道）
-      GEO.rivers.forEach(function (rv) {
-        var pts = rv.p;
-        var rx0 = 1e9, rx1 = -1e9, ry0 = 1e9, ry1 = -1e9;
-        for (var j = 0; j < pts.length; j++) {
-          var qx = pts[j][0], qy = pts[j][1];
-          if (qx < rx0) rx0 = qx; if (qx > rx1) rx1 = qx;
-          if (qy < ry0) ry0 = qy; if (qy > ry1) ry1 = qy;
-        }
-        if (rx1 < visX0 || rx0 > visX1 || ry1 < visY0 || ry0 > visY1) return;
-        ctx.beginPath();
-        drawSmoothOpenLine(ctx, pts);
-        ctx.strokeStyle = isDark ? 'rgba(78,158,184,0.62)' : 'rgba(56,108,126,0.68)';
-        ctx.lineWidth = (rv.r <= 2 ? 1.75 : (rv.r <= 4 ? 1.18 : 0.80)) * lwScale;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-      });
-
-      // 4d. 中国各省行政区标准点划分割线（— · — · —，开启「省界轮廓」时清晰勾勒省域轮廓）
-      if (state.layers.provinces && GEO.provinces && GEO.provinces.length) {
-        ctx.save();
-        ctx.beginPath();
-        GEO.provinces.forEach(function (pv) {
-          (pv.r || []).forEach(function (ring) {
-            if (ringIntersectsVis(ring, visX0, visY0, visX1, visY1)) drawRingPath(ctx, ring);
-          });
-        });
-        var provAlpha = state.scale >= 2.2 ? (isDark ? 0.68 : 0.72) : (isDark ? 0.50 : 0.56);
-        ctx.strokeStyle = isDark ? ('rgba(232,190,108,' + provAlpha + ')') : ('rgba(120,52,26,' + provAlpha + ')');
-        ctx.lineWidth = (state.scale >= 2.2 ? 1.2 : 1.05) * lwScale;
-        ctx.setLineDash([5.5 * lwScale, 2.6 * lwScale, 1.4 * lwScale, 2.6 * lwScale]);
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-        ctx.restore();
+        c.fillStyle = g;
+        c.fillRect(rw.x - rw.r, rw.y - rw.r, rw.r * 2, rw.r * 2);
       }
 
-      // 4e. 内陆海岸柔焦描边（贴着海岸内侧泛出暖焦棕影）
-      ctx.beginPath();
-      GEO.land.forEach(function (ring) { drawRingPath(ctx, ring); });
-      ctx.strokeStyle = isDark ? 'rgba(180,136,72,0.28)' : 'rgba(130,86,42,0.24)';
-      ctx.lineWidth = 4.2 * lwScale;
-      ctx.stroke();
-      ctx.restore(); // 结束陆地 clip
+      // 4b. 地形分层设色（O(1) 包围盒裁剪）
+      var passOrder = ['p', 'd', 't', 'm'];
+      for (var pi = 0; pi < passOrder.length; pi++) {
+        var kind = passOrder[pi];
+        for (var ri = 0; ri < gc.reliefItems.length; ri++) {
+          var item = gc.reliefItems[ri];
+          var rf = item.rf;
+          if (rf.k !== kind) continue;
+          var bx = item.box;
+          if (bx[2] < visX0 || bx[0] > visX1 || bx[3] < visY0 || bx[1] > visY1) continue;
+          if (kind === 'p') {
+            c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = isDark ? 'rgba(104,130,92,0.12)' : 'rgba(184,196,142,0.22)'; c.fill();
+            c.strokeStyle = isDark ? 'rgba(130,152,110,0.16)' : 'rgba(136,148,96,0.22)'; c.lineWidth = 0.6 * lwScale; c.stroke();
+          } else if (kind === 'd') {
+            c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = isDark ? 'rgba(176,136,76,0.14)' : 'rgba(226,188,120,0.28)'; c.fill();
+            c.save(); c.setLineDash([2.5 * lwScale, 3.2 * lwScale]);
+            c.strokeStyle = isDark ? 'rgba(196,154,90,0.26)' : 'rgba(154,110,54,0.34)'; c.lineWidth = 0.68 * lwScale; c.stroke(); c.restore();
+          } else if (kind === 't') {
+            var shOffT = 1.4 * lwScale;
+            c.save(); c.translate(shOffT, shOffT); c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = isDark ? 'rgba(0,0,0,0.24)' : 'rgba(102,72,42,0.14)'; c.fill(); c.restore();
+            c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = rf.hi ? (isDark ? 'rgba(164,176,190,0.24)' : 'rgba(222,226,232,0.52)') : (isDark ? 'rgba(148,112,72,0.18)' : 'rgba(196,158,108,0.24)'); c.fill();
+            c.strokeStyle = rf.hi ? (isDark ? 'rgba(196,204,214,0.34)' : 'rgba(128,120,112,0.40)') : (isDark ? 'rgba(182,142,92,0.28)' : 'rgba(132,94,54,0.32)');
+            c.lineWidth = 0.78 * lwScale; c.stroke();
+          } else if (kind === 'm') {
+            var shOff = (rf.hi ? 1.85 : 1.35) * lwScale;
+            c.save(); c.translate(shOff, shOff); c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = isDark ? 'rgba(0,0,0,0.32)' : 'rgba(98,64,34,0.20)'; c.fill(); c.restore();
+            c.save(); c.translate(-shOff * 0.65, -shOff * 0.65); c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = isDark ? 'rgba(224,192,138,0.12)' : 'rgba(255,248,232,0.28)'; c.fill(); c.restore();
+            c.beginPath(); drawSmoothClosedRing(c, rf.r);
+            c.fillStyle = rf.hi ? (isDark ? 'rgba(148,118,86,0.30)' : 'rgba(164,126,84,0.26)') : (isDark ? 'rgba(138,104,68,0.24)' : 'rgba(174,136,88,0.22)'); c.fill();
+            c.strokeStyle = isDark ? 'rgba(194,154,102,0.38)' : 'rgba(116,78,42,0.38)'; c.lineWidth = 0.76 * lwScale; c.stroke();
+            c.beginPath(); drawSmoothClosedRing(c, rf.r, rf.c, 0.66);
+            c.fillStyle = rf.hi ? (isDark ? 'rgba(168,144,116,0.26)' : 'rgba(148,112,76,0.20)') : (isDark ? 'rgba(154,118,78,0.20)' : 'rgba(154,114,70,0.16)'); c.fill();
+            c.strokeStyle = isDark ? 'rgba(204,168,118,0.28)' : 'rgba(110,74,40,0.28)'; c.lineWidth = 0.56 * lwScale; c.stroke();
+            if (rf.hi) {
+              c.beginPath(); drawSmoothClosedRing(c, rf.r, rf.c, 0.36);
+              c.fillStyle = isDark ? 'rgba(222,226,232,0.22)' : 'rgba(250,247,240,0.48)'; c.fill();
+            }
+          }
+        }
+      }
 
-      // 5. 海岸精细黑墨线（随倍率自适应精雕，16× 下如版画铜版线般利落）
-      ctx.beginPath();
-      GEO.land.forEach(function (ring) { drawRingPath(ctx, ring); });
-      ctx.strokeStyle = isDark ? 'rgba(196,158,92,0.78)' : 'rgba(72,46,24,0.82)';
-      ctx.lineWidth = 1.08 * lwScale;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
+      // 4c. 真实水系（O(1) 包围盒裁剪）
+      c.strokeStyle = isDark ? 'rgba(78,158,184,0.62)' : 'rgba(56,108,126,0.68)';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      for (var rvi = 0; rvi < gc.riverItems.length; rvi++) {
+        var rItem = gc.riverItems[rvi];
+        var rb = rItem.box;
+        if (rb[2] < visX0 || rb[0] > visX1 || rb[3] < visY0 || rb[1] > visY1) continue;
+        c.beginPath();
+        drawSmoothOpenLine(c, rItem.rv.p);
+        c.lineWidth = (rItem.rv.r <= 2 ? 1.75 : (rItem.rv.r <= 4 ? 1.18 : 0.80)) * lwScale;
+        c.stroke();
+      }
 
-      // 6. 真实内陆湖泊（里海、咸海、太湖、鄱阳湖、洞庭湖、青海湖、贝加尔湖）
-      ctx.beginPath();
-      GEO.lakes.forEach(function (ring) { drawRingPath(ctx, ring); });
-      ctx.fillStyle = isDark ? '#182428' : '#d6cbb0';
-      ctx.fill();
-      ctx.strokeStyle = isDark ? 'rgba(168,144,98,0.65)' : 'rgba(74,52,30,0.7)';
-      ctx.lineWidth = 0.85 * lwScale;
-      ctx.stroke();
+      // 4d. 省界轮廓（预编译 Path2D）
+      if (state.layers.provinces && GEO.provinces && GEO.provinces.length) {
+        c.save();
+        var provAlpha = state.scale >= 2.2 ? (isDark ? 0.68 : 0.72) : (isDark ? 0.50 : 0.56);
+        c.strokeStyle = isDark ? ('rgba(232,190,108,' + provAlpha + ')') : ('rgba(120,52,26,' + provAlpha + ')');
+        c.lineWidth = (state.scale >= 2.2 ? 1.2 : 1.05) * lwScale;
+        c.setLineDash([5.5 * lwScale, 2.6 * lwScale, 1.4 * lwScale, 2.6 * lwScale]);
+        c.lineJoin = 'round';
+        if (gc.provPath) {
+          c.stroke(gc.provPath);
+        } else {
+          c.beginPath();
+          GEO.provinces.forEach(function (pv) {
+            (pv.r || []).forEach(function (ring) {
+              if (ringIntersectsVis(ring, visX0, visY0, visX1, visY1)) drawRingPath(c, ring);
+            });
+          });
+          c.stroke();
+        }
+        c.restore();
+      }
 
-      // 7. 古典帆船点缀海域（印度洋、南海、大东海）
-      var shipSpots = [[62, 12, 0.95], [88, 13, 0.8], [116, 17, 0.95], [128, 25, 0.82]];
-      shipSpots.forEach(function (sp) {
-        var p = project(sp[0], sp[1]);
-        drawShip(ctx, p[0], p[1], sp[2], isDark);
-      });
+      // 4e. 内陆海岸柔焦描边
+      c.strokeStyle = isDark ? 'rgba(180,136,72,0.28)' : 'rgba(130,86,42,0.24)';
+      c.lineWidth = 4.2 * lwScale;
+      if (gc.landPath) c.stroke(gc.landPath);
+      else { c.beginPath(); GEO.land.forEach(function (ring) { drawRingPath(c, ring); }); c.stroke(); }
+      c.restore(); // 结束陆地 clip
 
-      ctx.restore(); // 结束主图内框 clip
+      // 5. 海岸精细黑墨线
+      c.strokeStyle = isDark ? 'rgba(196,158,92,0.78)' : 'rgba(72,46,24,0.82)';
+      c.lineWidth = 1.08 * lwScale;
+      c.lineJoin = 'round';
+      if (gc.landPath) c.stroke(gc.landPath);
+      else { c.beginPath(); GEO.land.forEach(function (ring) { drawRingPath(c, ring); }); c.stroke(); }
+
+      // 6. 真实内陆湖泊
+      c.fillStyle = isDark ? '#182428' : '#d6cbb0';
+      c.strokeStyle = isDark ? 'rgba(168,144,98,0.65)' : 'rgba(74,52,30,0.7)';
+      c.lineWidth = 0.85 * lwScale;
+      if (gc.lakesPath) {
+        c.fill(gc.lakesPath);
+        c.stroke(gc.lakesPath);
+      } else {
+        c.beginPath(); GEO.lakes.forEach(function (ring) { drawRingPath(c, ring); }); c.fill(); c.stroke();
+      }
+
+      // 7. 古典帆船
+      for (var shi = 0; shi < gc.shipPts.length; shi++) {
+        var sp = gc.shipPts[shi];
+        drawShip(c, sp[0], sp[1], sp[2], isDark);
+      }
+      c.restore(); // 结束主图内框 clip
     } else if (state.view === 'palace') {
-      // 皇城后宫无限翻页宫卷建筑底图（支持 4 种同款盛唐卷轴格局：中轴皇城/汤泉御苑/临水湖苑/幽境别宫）
       var curPg = getActivePalacePage();
       var tplId = (curPg && curPg.template) || 'imperial';
       var tpl = PALACE_TEMPLATES[tplId] || PALACE_TEMPLATES.imperial;
       var pgIdx = (state.palaceData.pages || []).findIndex(function (p) { return p.id === (curPg && curPg.id); });
 
-      ctx.save();
-      ctx.beginPath(); ctx.rect(41, 33, 1118, 754); ctx.clip();
-
-      // 依卷轴主题配宣纸底色
+      c.save();
+      c.beginPath(); c.rect(41, 33, 1118, 754); c.clip();
       var paperFill = isDark
         ? (tplId === 'spring' ? '#131d1e' : (tplId === 'lake' ? '#121a21' : (tplId === 'bamboo' ? '#161c17' : '#1a1410')))
         : (tplId === 'spring' ? '#eef3e8' : (tplId === 'lake' ? '#edf3f0' : (tplId === 'bamboo' ? '#f0f1e6' : '#f4e9cf')));
-      ctx.fillStyle = paperFill;
-      ctx.fillRect(41, 33, 1118, 754);
-
-      ctx.fillStyle = isDark ? 'rgba(130,36,28,0.10)' : 'rgba(156,36,29,0.045)';
-      ctx.fillRect(72, 56, 1056, 708);
-      ctx.strokeStyle = isDark ? 'rgba(218,170,74,0.72)' : 'rgba(146,36,28,0.72)';
-      ctx.lineWidth = 4.2 * lwScale;
-      ctx.strokeRect(72, 56, 1056, 708);
-      ctx.strokeStyle = isDark ? 'rgba(218,170,74,0.34)' : 'rgba(146,36,28,0.30)';
-      ctx.lineWidth = 1.2 * lwScale;
-      ctx.strokeRect(80, 64, 1040, 692);
-
+      c.fillStyle = paperFill; c.fillRect(41, 33, 1118, 754);
+      c.fillStyle = isDark ? 'rgba(130,36,28,0.10)' : 'rgba(156,36,29,0.045)'; c.fillRect(72, 56, 1056, 708);
+      c.strokeStyle = isDark ? 'rgba(218,170,74,0.72)' : 'rgba(146,36,28,0.72)'; c.lineWidth = 4.2 * lwScale; c.strokeRect(72, 56, 1056, 708);
+      c.strokeStyle = isDark ? 'rgba(218,170,74,0.34)' : 'rgba(146,36,28,0.30)'; c.lineWidth = 1.2 * lwScale; c.strokeRect(80, 64, 1040, 692);
       [[64,48],[1118,48],[64,756],[1118,756]].forEach(function (pt) {
-        ctx.fillStyle = isDark ? '#8c2d23' : '#9c241d';
-        ctx.fillRect(pt[0], pt[1], 18, 18);
-        ctx.strokeStyle = '#f5c04e';
-        ctx.lineWidth = 1.2 * lwScale;
-        ctx.strokeRect(pt[0] + 2, pt[1] + 2, 14, 14);
+        c.fillStyle = isDark ? '#8c2d23' : '#9c241d'; c.fillRect(pt[0], pt[1], 18, 18);
+        c.strokeStyle = '#f5c04e'; c.lineWidth = 1.2 * lwScale; c.strokeRect(pt[0] + 2, pt[1] + 2, 14, 14);
       });
-
       function drawTreeDot(tx, ty, r) {
-        ctx.beginPath(); ctx.arc(tx, ty, r || 11, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? 'rgba(66,116,74,0.42)' : 'rgba(96,138,84,0.34)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(tx - 3.5, ty - 2.5, (r || 11) * 0.62, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? 'rgba(84,142,90,0.36)' : 'rgba(122,164,104,0.34)'; ctx.fill();
+        c.beginPath(); c.arc(tx, ty, r || 11, 0, Math.PI * 2);
+        c.fillStyle = isDark ? 'rgba(66,116,74,0.42)' : 'rgba(96,138,84,0.34)'; c.fill();
+        c.beginPath(); c.arc(tx - 3.5, ty - 2.5, (r || 11) * 0.62, 0, Math.PI * 2);
+        c.fillStyle = isDark ? 'rgba(84,142,90,0.36)' : 'rgba(122,164,104,0.34)'; c.fill();
       }
-
       if (tplId === 'imperial') {
-        ctx.beginPath();
-        ctx.moveTo(420, 145);
-        ctx.bezierCurveTo(415, 72, 785, 72, 780, 145);
-        ctx.bezierCurveTo(785, 224, 680, 226, 600, 218);
-        ctx.bezierCurveTo(510, 226, 415, 220, 420, 145);
-        ctx.closePath();
-        var pondGrad = ctx.createRadialGradient(600, 145, 20, 600, 145, 190);
+        c.beginPath(); c.moveTo(420, 145);
+        c.bezierCurveTo(415, 72, 785, 72, 780, 145);
+        c.bezierCurveTo(785, 224, 680, 226, 600, 218);
+        c.bezierCurveTo(510, 226, 415, 220, 420, 145); c.closePath();
+        var pondGrad = c.createRadialGradient(600, 145, 20, 600, 145, 190);
         pondGrad.addColorStop(0, isDark ? 'rgba(34,116,126,0.52)' : 'rgba(116,178,184,0.52)');
         pondGrad.addColorStop(1, isDark ? 'rgba(20,66,76,0.34)' : 'rgba(154,202,200,0.34)');
-        ctx.fillStyle = pondGrad; ctx.fill();
-        ctx.strokeStyle = isDark ? 'rgba(94,186,196,0.52)' : 'rgba(56,118,126,0.56)';
-        ctx.lineWidth = 1.6 * lwScale; ctx.stroke();
-
-        ctx.fillStyle = isDark ? '#544230' : '#d8c398';
-        ctx.fillRect(466, 136, 26, 16); ctx.fillRect(708, 136, 26, 16); ctx.fillRect(588, 200, 24, 34);
+        c.fillStyle = pondGrad; c.fill();
+        c.strokeStyle = isDark ? 'rgba(94,186,196,0.52)' : 'rgba(56,118,126,0.56)'; c.lineWidth = 1.6 * lwScale; c.stroke();
+        c.fillStyle = isDark ? '#544230' : '#d8c398';
+        c.fillRect(466, 136, 26, 16); c.fillRect(708, 136, 26, 16); c.fillRect(588, 200, 24, 34);
         [[445,94],[755,94],[432,196],[768,196],[390,145],[810,145],[460,554],[740,554]].forEach(function (tr) { drawTreeDot(tr[0], tr[1], 11); });
-
-        ctx.fillStyle = isDark ? 'rgba(218,174,82,0.13)' : 'rgba(186,138,54,0.16)';
-        ctx.fillRect(576, 64, 48, 692);
-        ctx.fillRect(80, 382, 1040, 14);
-        ctx.fillRect(80, 218, 1040, 12);
-        ctx.fillRect(80, 540, 1040, 16);
-        ctx.strokeStyle = isDark ? 'rgba(212,175,95,0.22)' : 'rgba(136,84,42,0.26)';
-        ctx.lineWidth = 1.4 * lwScale; ctx.setLineDash([6 * lwScale, 4 * lwScale]);
-        ctx.beginPath(); ctx.moveTo(472, 68); ctx.lineTo(472, 750); ctx.moveTo(728, 68); ctx.lineTo(728, 750); ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isDark ? 'rgba(232,202,146,0.48)' : 'rgba(124,68,34,0.46)';
-        ctx.font = 'bold 13px "Noto Serif SC", "Songti SC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('西 内 六 宫 区', 280, 82);
-        ctx.fillText('东 内 六 宫 区', 920, 82);
-        ctx.fillText('太液池 · 御花园', 600, 78);
-        ctx.fillText('— 南 端 前 朝 · 紫 宸 含 元 —', 600, 578);
+        c.fillStyle = isDark ? 'rgba(218,174,82,0.13)' : 'rgba(186,138,54,0.16)';
+        c.fillRect(576, 64, 48, 692); c.fillRect(80, 382, 1040, 14); c.fillRect(80, 218, 1040, 12); c.fillRect(80, 540, 1040, 16);
+        c.strokeStyle = isDark ? 'rgba(212,175,95,0.22)' : 'rgba(136,84,42,0.26)';
+        c.lineWidth = 1.4 * lwScale; c.setLineDash([6 * lwScale, 4 * lwScale]);
+        c.beginPath(); c.moveTo(472, 68); c.lineTo(472, 750); c.moveTo(728, 68); c.lineTo(728, 750); c.stroke(); c.setLineDash([]);
+        c.fillStyle = isDark ? 'rgba(232,202,146,0.48)' : 'rgba(124,68,34,0.46)';
+        c.font = 'bold 13px "Noto Serif SC", "Songti SC", serif'; c.textAlign = 'center';
+        c.fillText('西 内 六 宫 区', 280, 82); c.fillText('东 内 六 宫 区', 920, 82);
+        c.fillText('太液池 · 御花园', 600, 78); c.fillText('— 南 端 前 朝 · 紫 宸 含 元 —', 600, 578);
       } else {
-        // 通用宽敞留白中庭（x=456..744，整整 288px 舒展中庭空开！）
-        ctx.fillStyle = isDark ? 'rgba(218,174,82,0.06)' : 'rgba(186,144,68,0.08)';
-        ctx.fillRect(472, 72, 256, 676);
-        ctx.strokeStyle = isDark ? 'rgba(212,175,95,0.20)' : 'rgba(136,84,42,0.22)';
-        ctx.lineWidth = 1.2 * lwScale; ctx.setLineDash([5 * lwScale, 4 * lwScale]);
-        ctx.beginPath(); ctx.moveTo(472, 74); ctx.lineTo(472, 746); ctx.moveTo(728, 74); ctx.lineTo(728, 746); ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 横向连接东西两翼的青石园径
+        c.fillStyle = isDark ? 'rgba(218,174,82,0.06)' : 'rgba(186,144,68,0.08)'; c.fillRect(472, 72, 256, 676);
+        c.strokeStyle = isDark ? 'rgba(212,175,95,0.20)' : 'rgba(136,84,42,0.22)';
+        c.lineWidth = 1.2 * lwScale; c.setLineDash([5 * lwScale, 4 * lwScale]);
+        c.beginPath(); c.moveTo(472, 74); c.lineTo(472, 746); c.moveTo(728, 74); c.lineTo(728, 746); c.stroke(); c.setLineDash([]);
         [232, 392, 550].forEach(function (ry) {
-          ctx.fillStyle = isDark ? 'rgba(218,174,82,0.12)' : 'rgba(186,144,68,0.16)';
-          ctx.fillRect(84, ry, 1032, 12);
+          c.fillStyle = isDark ? 'rgba(218,174,82,0.12)' : 'rgba(186,144,68,0.16)'; c.fillRect(84, ry, 1032, 12);
         });
-
         if (tplId === 'spring') {
-          ctx.beginPath();
-          ctx.moveTo(600, 72);
-          ctx.bezierCurveTo(662, 220, 538, 355, 616, 485);
-          ctx.bezierCurveTo(660, 585, 560, 670, 600, 748);
-          ctx.strokeStyle = isDark ? 'rgba(42,157,143,0.44)' : 'rgba(78,168,162,0.42)';
-          ctx.lineWidth = 64; ctx.lineCap = 'round'; ctx.stroke();
-          ctx.strokeStyle = isDark ? 'rgba(128,224,214,0.24)' : 'rgba(240,253,250,0.52)';
-          ctx.lineWidth = 16; ctx.stroke();
+          c.beginPath(); c.moveTo(600, 72);
+          c.bezierCurveTo(662, 220, 538, 355, 616, 485); c.bezierCurveTo(660, 585, 560, 670, 600, 748);
+          c.strokeStyle = isDark ? 'rgba(42,157,143,0.44)' : 'rgba(78,168,162,0.42)'; c.lineWidth = 64; c.lineCap = 'round'; c.stroke();
+          c.strokeStyle = isDark ? 'rgba(128,224,214,0.24)' : 'rgba(240,253,250,0.52)'; c.lineWidth = 16; c.stroke();
           [229, 389, 547].forEach(function (by) {
-            ctx.fillStyle = isDark ? '#544230' : '#dfcca4';
-            ctx.fillRect(546, by, 108, 18);
-            ctx.strokeStyle = isDark ? '#c6a564' : '#8f6b3e'; ctx.lineWidth = 1.2 * lwScale; ctx.strokeRect(546, by, 108, 18);
+            c.fillStyle = isDark ? '#544230' : '#dfcca4'; c.fillRect(546, by, 108, 18);
+            c.strokeStyle = isDark ? '#c6a564' : '#8f6b3e'; c.lineWidth = 1.2 * lwScale; c.strokeRect(546, by, 108, 18);
           });
           [[518,132],[682,190],[514,320],[686,475],[520,635],[682,690]].forEach(function (tr) { drawTreeDot(tr[0], tr[1], 12); });
         } else if (tplId === 'lake') {
-          ctx.beginPath();
-          ctx.ellipse(600, 410, 96, 255, 0, 0, Math.PI * 2);
-          var lGrad = ctx.createRadialGradient(600, 410, 20, 600, 410, 240);
+          c.beginPath(); c.ellipse(600, 410, 96, 255, 0, 0, Math.PI * 2);
+          var lGrad = c.createRadialGradient(600, 410, 20, 600, 410, 240);
           lGrad.addColorStop(0, isDark ? 'rgba(30,112,148,0.52)' : 'rgba(104,174,202,0.46)');
           lGrad.addColorStop(1, isDark ? 'rgba(18,64,88,0.26)' : 'rgba(148,202,214,0.26)');
-          ctx.fillStyle = lGrad; ctx.fill();
-          ctx.strokeStyle = isDark ? 'rgba(96,178,214,0.50)' : 'rgba(48,116,144,0.50)';
-          ctx.lineWidth = 1.5 * lwScale; ctx.stroke();
-          ctx.fillStyle = isDark ? '#544230' : '#dfcca4';
-          ctx.fillRect(492, 401, 216, 18);
+          c.fillStyle = lGrad; c.fill();
+          c.strokeStyle = isDark ? 'rgba(96,178,214,0.50)' : 'rgba(48,116,144,0.50)'; c.lineWidth = 1.5 * lwScale; c.stroke();
+          c.fillStyle = isDark ? '#544230' : '#dfcca4'; c.fillRect(492, 401, 216, 18);
           [[510,145],[690,145],[510,675],[690,675]].forEach(function (tr) { drawTreeDot(tr[0], tr[1], 13); });
         } else {
-          // 通用御庭 / 幽竹别境：开阔御道＋中央八角石坛广场（完全留白通透！）
-          ctx.fillStyle = isDark ? 'rgba(218,174,82,0.14)' : 'rgba(186,144,68,0.18)';
-          ctx.fillRect(574, 72, 52, 676);
-          ctx.beginPath(); ctx.arc(600, 410, 74, 0, Math.PI * 2);
-          ctx.fillStyle = isDark ? 'rgba(212,175,95,0.10)' : 'rgba(222,196,142,0.42)'; ctx.fill();
-          ctx.strokeStyle = isDark ? 'rgba(212,175,95,0.42)' : 'rgba(136,84,42,0.42)';
-          ctx.lineWidth = 1.6 * lwScale; ctx.stroke();
-          ctx.beginPath(); ctx.arc(600, 410, 48, 0, Math.PI * 2);
-          ctx.strokeStyle = isDark ? 'rgba(212,175,95,0.24)' : 'rgba(136,84,42,0.26)';
-          ctx.lineWidth = 1.0 * lwScale; ctx.stroke();
+          c.fillStyle = isDark ? 'rgba(218,174,82,0.14)' : 'rgba(186,144,68,0.18)'; c.fillRect(574, 72, 52, 676);
+          c.beginPath(); c.arc(600, 410, 74, 0, Math.PI * 2);
+          c.fillStyle = isDark ? 'rgba(212,175,95,0.10)' : 'rgba(222,196,142,0.42)'; c.fill();
+          c.strokeStyle = isDark ? 'rgba(212,175,95,0.42)' : 'rgba(136,84,42,0.42)'; c.lineWidth = 1.6 * lwScale; c.stroke();
+          c.beginPath(); c.arc(600, 410, 48, 0, Math.PI * 2);
+          c.strokeStyle = isDark ? 'rgba(212,175,95,0.24)' : 'rgba(136,84,42,0.26)'; c.lineWidth = 1.0 * lwScale; c.stroke();
           [[516,162],[684,162],[516,320],[684,320],[516,500],[684,500],[516,655],[684,655]].forEach(function (tr) { drawTreeDot(tr[0], tr[1], tplId === 'bamboo' ? 14 : 11); });
         }
-
-        ctx.fillStyle = isDark ? 'rgba(232,202,146,0.48)' : 'rgba(124,68,34,0.46)';
-        ctx.font = 'bold 13px "Noto Serif SC", "Songti SC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('西  翼  宫  苑', 274, 80);
-        ctx.fillText(tplId === 'spring' ? '中 庭 · 温 泉 玉 脉' : (tplId === 'lake' ? '中 庭 · 碧 波 莲 湖' : (tplId === 'bamboo' ? '中 庭 · 幽 竹 雅 境' : '中 央 御 庭 广 场')), 600, 80);
-        ctx.fillText('东  翼  宫  苑', 926, 80);
+        c.fillStyle = isDark ? 'rgba(232,202,146,0.48)' : 'rgba(124,68,34,0.46)';
+        c.font = 'bold 13px "Noto Serif SC", "Songti SC", serif'; c.textAlign = 'center';
+        c.fillText('西  翼  宫  苑', 274, 80);
+        c.fillText(tplId === 'spring' ? '中 庭 · 温 泉 玉 脉' : (tplId === 'lake' ? '中 庭 · 碧 波 莲 湖' : (tplId === 'bamboo' ? '中 庭 · 幽 竹 雅 境' : '中 央 御 庭 广 场')), 600, 80);
+        c.fillText('东  翼  宫  苑', 926, 80);
       }
-
-      // 宫门朱匾（北门带页名 / 南门）
       var northTitle = '第' + (pgIdx + 1) + '页 · ' + (curPg ? curPg.name : '皇城后宫') + '（' + tpl.northGate + '）';
       [[600, 56, northTitle], [600, 764, tpl.southGate]].forEach(function (gm) {
         var bw = gm[2].length * 11 + 28;
-        ctx.fillStyle = isDark ? '#7f1d1d' : (tplId === 'secret' ? '#4c1d95' : '#9c241d');
-        ctx.fillRect(gm[0] - bw / 2, gm[1] - 11, bw, 22);
-        ctx.strokeStyle = '#f5c04e';
-        ctx.lineWidth = 1.2 * lwScale;
-        ctx.strokeRect(gm[0] - bw / 2, gm[1] - 11, bw, 22);
-        ctx.fillStyle = '#fff8e7';
-        ctx.font = 'bold 11.5px "Noto Serif SC", "Songti SC", serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(gm[2], gm[0], gm[1]);
+        c.fillStyle = isDark ? '#7f1d1d' : (tplId === 'secret' ? '#4c1d95' : '#9c241d');
+        c.fillRect(gm[0] - bw / 2, gm[1] - 11, bw, 22);
+        c.strokeStyle = '#f5c04e'; c.lineWidth = 1.2 * lwScale; c.strokeRect(gm[0] - bw / 2, gm[1] - 11, bw, 22);
+        c.fillStyle = '#fff8e7'; c.font = 'bold 11.5px "Noto Serif SC", "Songti SC", serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(gm[2], gm[0], gm[1]);
       });
-
-      ctx.restore();
+      c.restore();
     } else {
-      ctx.fillStyle = isDark ? '#1e1610' : '#f3e5c3';
-      ctx.fillRect(40, 32, 1120, 756);
+      c.fillStyle = isDark ? '#1e1610' : '#f3e5c3';
+      c.fillRect(40, 32, 1120, 756);
     }
 
-    // 8. 复古羊皮纸四周焦茶烧边暗角 + 古典双栏黑墨外框 + 四边「北东南西」 + 四角朱砂篆章
-    var edgeVignette = ctx.createRadialGradient(600, 410, 380, 600, 410, 740);
+    // 8. 外框暗角、方位大字与朱砂篆章
+    var edgeVignette = c.createRadialGradient(600, 410, 380, 600, 410, 740);
     edgeVignette.addColorStop(0, 'rgba(0,0,0,0)');
     edgeVignette.addColorStop(1, isDark ? 'rgba(0,0,0,0.48)' : 'rgba(116,74,30,0.28)');
-    ctx.fillStyle = edgeVignette;
-    ctx.fillRect(0, 0, MAP_W, MAP_H);
+    c.fillStyle = edgeVignette; c.fillRect(0, 0, MAP_W, MAP_H);
+    c.strokeStyle = isDark ? 'rgba(204,164,92,0.72)' : 'rgba(66,42,20,0.82)';
+    c.lineWidth = 2.0 * lwScale; c.strokeRect(36, 28, 1128, 764);
+    c.lineWidth = 0.9 * lwScale; c.strokeRect(41, 33, 1118, 754);
+    c.fillStyle = isDark ? '#ebd5a7' : '#2a1a0d';
+    c.font = 'bold 17px "Noto Serif SC", "Songti SC", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('北', 600, 15); c.fillText('南', 600, 806); c.fillText('西', 18, 410); c.fillText('東', 1182, 410);
+    drawSealStamp(c, 1124, 42, '大晟舆图', isDark);
+    drawSealStamp(c, 50, 752, '盛唐万里', isDark);
+  }
 
-    ctx.strokeStyle = isDark ? 'rgba(204,164,92,0.72)' : 'rgba(66,42,20,0.82)';
-    ctx.lineWidth = 2.0 * lwScale;
-    ctx.strokeRect(36, 28, 1128, 764);
-    ctx.lineWidth = 0.9 * lwScale;
-    ctx.strokeRect(41, 33, 1118, 754);
+  function ensureBaseCache(isDark) {
+    var curPg = state.view === 'palace' ? getActivePalacePage() : null;
+    var key = state.view + '|' + (isDark ? 'd' : 'l') + '|'
+      + (state.view === 'world' ? (state.layers.provinces ? 'p1' : 'p0') : (curPg ? (curPg.id + ':' + curPg.template + ':' + curPg.name) : 'p'));
+    if (baseCacheCanvas && baseCacheKey === key) return baseCacheCanvas;
+    if (!baseCacheCanvas) {
+      baseCacheCanvas = doc.createElement('canvas');
+      baseCacheCanvas.width = MAP_W * BASE_CACHE_SCALE;
+      baseCacheCanvas.height = MAP_H * BASE_CACHE_SCALE;
+      baseCacheCtx = baseCacheCanvas.getContext('2d');
+    }
+    baseCacheCtx.save();
+    baseCacheCtx.setTransform(BASE_CACHE_SCALE, 0, 0, BASE_CACHE_SCALE, 0, 0);
+    baseCacheCtx.clearRect(0, 0, MAP_W, MAP_H);
+    drawStaticMapScene(baseCacheCtx, isDark, 1, -100, -100, MAP_W + 100, MAP_H + 100);
+    baseCacheCtx.restore();
+    baseCacheKey = key;
+    return baseCacheCanvas;
+  }
 
-    // 四边方位大字（参考图经典「北 / 南 / 西 / 東」）
-    ctx.fillStyle = isDark ? '#ebd5a7' : '#2a1a0d';
-    ctx.font = 'bold 17px "Noto Serif SC", "Songti SC", serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('北', 600, 15);
-    ctx.fillText('南', 600, 806);
-    ctx.fillText('西', 18, 410);
-    ctx.fillText('東', 1182, 410);
+  function renderCanvasBase() {
+    var isDark = isMountedInDark();
+    var m = getMetrics();
+    var ts = m.baseScale * state.scale;
+    var dpr = Math.min(win.devicePixelRatio || 1, 2);
+    var targetW = Math.max(1, Math.round(m.vpW * dpr));
+    var targetH = Math.max(1, Math.round(m.vpH * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    if (stageEl) stageEl.style.transform = 'none';
+    canvas.style.transform = 'none';
 
-    // 角落朱砂篆印
-    drawSealStamp(ctx, 1124, 42, '大晟舆图', isDark);
-    drawSealStamp(ctx, 50, 752, '盛唐万里', isDark);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = isDark ? '#101518' : '#d8caa8';
+    ctx.fillRect(0, 0, m.vpW, m.vpH);
+    ctx.setTransform(dpr * ts, 0, 0, dpr * ts, dpr * state.tx, dpr * state.ty);
+
+    // 常用倍率（ts <= 3.2，覆盖 1×~4× 电脑与 1×~6× 手机）直接离屏高速贴图（~0.3ms，提速 100×+！）
+    // 超高深放大（ts > 3.2）按需走预编译 Path2D + 视野裁剪矢量精绘，16× 下照样丝滑锐利！
+    if (state.view !== 'world' || ts <= 3.2) {
+      var bmp = ensureBaseCache(isDark);
+      ctx.drawImage(bmp, 0, 0, MAP_W, MAP_H);
+    } else {
+      var visPad = 48 / Math.max(1, state.scale);
+      var visX0 = (0 - state.tx) / ts - visPad;
+      var visY0 = (0 - state.ty) / ts - visPad;
+      var visX1 = (m.vpW - state.tx) / ts + visPad;
+      var visY1 = (m.vpH - state.ty) / ts + visPad;
+      var lwScale = 1 / Math.pow(Math.max(1, state.scale), 0.52);
+      drawStaticMapScene(ctx, isDark, lwScale, visX0, visY0, visX1, visY1);
+    }
 
     ctx.restore();
     paintState = { tx: state.tx, ty: state.ty, totalScale: ts, vpW: m.vpW, vpH: m.vpH };
@@ -2047,8 +2072,9 @@
       var showBadges = zTier >= 3;
 
       h += '<g class="am-node" data-node-id="' + n.id + '" transform="translate(' + n.x + ',' + n.y + ') scale(' + invScale.toFixed(4) + ')">';
+      h += '<circle cx="0" cy="0" r="16" fill="transparent" class="am-hit-ring"/>';
       if (isHere) h += '<circle cx="0" cy="0" r="9.5" class="am-here-ring"/>';
-      if (isSel) h += '<circle cx="0" cy="0" r="10" fill="none" stroke="var(--am-gold)" stroke-width="2" stroke-dasharray="3 2"/>';
+      if (isSel) h += '<circle cx="0" cy="0" r="10" class="am-sel-ring" fill="none" stroke="var(--am-gold)" stroke-width="2" stroke-dasharray="3 2"/>';
 
       if (n.kind === 'capital') {
         h += '<rect x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.6" fill="#9c241d" stroke="#fff7e8" stroke-width="1.3"/>';
@@ -2840,24 +2866,76 @@
     return minZ * Math.pow(maxZ / minZ, Math.max(0, Math.min(100, Number(val))) / 100);
   }
 
+  var _lastZoomStr = '';
   function syncZoomControls() {
+    var zs = state.scale.toFixed(1) + '×';
+    if (zs === _lastZoomStr) return;
+    _lastZoomStr = zs;
     if (zoomSliderEl) zoomSliderEl.value = scaleToSlider(state.scale).toFixed(1);
-    if (zoomValEl) zoomValEl.textContent = state.scale.toFixed(1) + '×';
+    if (zoomValEl) zoomValEl.textContent = zs;
     updateZoomBadge();
   }
 
-  function applyCameraOnly() {
+  var cameraRafId = 0;
+  function flushCameraFrame() {
+    cameraRafId = 0;
     var m = getMetrics();
     clampPan(m);
     var ts = m.baseScale * state.scale;
-    var cam = doc.getElementById('amSvgCamera');
-    if (cam) cam.setAttribute('transform', 'translate(' + state.tx.toFixed(2) + ',' + state.ty.toFixed(2) + ') scale(' + ts.toFixed(5) + ')');
-    // 拖拽/缩放瞬间用 CSS delta transform 保持 60fps 零卡顿，停手后 90ms 触发原生 DPR 矢量高清重绘
-    if (paintState.totalScale > 0) {
+    // 拖拽/缩放全程用 GPU 合成层整体平移缩放 stageEl（Canvas + SVG 一体 120fps，0 SVG DOM 改动、0 回流！）
+    if (stageEl && paintState.totalScale > 0) {
       var ratio = ts / paintState.totalScale;
       var dtx = state.tx - paintState.tx * ratio;
       var dty = state.ty - paintState.ty * ratio;
-      canvas.style.transform = 'translate(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px) scale(' + ratio.toFixed(5) + ')';
+      stageEl.style.transform = 'translate3d(' + dtx.toFixed(2) + 'px,' + dty.toFixed(2) + 'px,0) scale(' + ratio.toFixed(5) + ')';
+    } else {
+      var cam = doc.getElementById('amSvgCamera');
+      if (cam) cam.setAttribute('transform', 'translate(' + state.tx.toFixed(2) + ',' + state.ty.toFixed(2) + ') scale(' + ts.toFixed(5) + ')');
+      if (paintState.totalScale > 0) {
+        var ratio2 = ts / paintState.totalScale;
+        var dtx2 = state.tx - paintState.tx * ratio2;
+        var dty2 = state.ty - paintState.ty * ratio2;
+        canvas.style.transform = 'translate3d(' + dtx2.toFixed(2) + 'px,' + dty2.toFixed(2) + 'px,0) scale(' + ratio2.toFixed(5) + ')';
+      }
+    }
+    syncZoomControls();
+  }
+
+  function applyCameraOnly(immediate) {
+    if (immediate) {
+      if (cameraRafId) { win.cancelAnimationFrame(cameraRafId); cameraRafId = 0; }
+      var m = getMetrics();
+      clampPan(m);
+      var ts = m.baseScale * state.scale;
+      if (stageEl) stageEl.style.transform = 'none';
+      canvas.style.transform = 'none';
+      var cam = doc.getElementById('amSvgCamera');
+      if (cam) cam.setAttribute('transform', 'translate(' + state.tx.toFixed(2) + ',' + state.ty.toFixed(2) + ') scale(' + ts.toFixed(5) + ')');
+      syncZoomControls();
+      return;
+    }
+    if (!cameraRafId) {
+      cameraRafId = win.requestAnimationFrame(flushCameraFrame);
+    }
+  }
+
+  function commitCrispView() {
+    if (cameraRafId) { win.cancelAnimationFrame(cameraRafId); cameraRafId = 0; }
+    var m = getMetrics();
+    clampPan(m);
+    renderCanvasBase();
+    var ts = m.baseScale * state.scale;
+    if (state.view === 'world') {
+      var nextLod = String(getWorldLodTier(ts));
+      if (nextLod !== lastLodKey || Math.abs(state.scale - lastSvgScale) / Math.max(0.1, lastSvgScale) > 0.06) {
+        renderWorldSvg();
+      } else {
+        var cam = doc.getElementById('amSvgCamera');
+        if (cam) cam.setAttribute('transform', 'translate(' + state.tx.toFixed(2) + ',' + state.ty.toFixed(2) + ') scale(' + ts.toFixed(5) + ')');
+      }
+    } else {
+      var camP = doc.getElementById('amSvgCamera');
+      if (camP) camP.setAttribute('transform', 'translate(' + state.tx.toFixed(2) + ',' + state.ty.toFixed(2) + ') scale(' + ts.toFixed(5) + ')');
     }
     syncZoomControls();
   }
@@ -2866,14 +2944,31 @@
     if (crispTimer) clearTimeout(crispTimer);
     crispTimer = setTimeout(function () {
       crispTimer = null;
-      renderCanvasBase();
-      if (state.view === 'world') {
-        var nextLod = String(getWorldLodTier());
-        if (nextLod !== lastLodKey || Math.abs(state.scale - lastSvgScale) / Math.max(0.1, lastSvgScale) > 0.04) {
-          renderWorldSvg();
-        }
+      commitCrispView();
+    }, delayMs == null ? 110 : delayMs);
+  }
+
+  function selectWorldNodeFast(nid) {
+    state.selectedId = nid;
+    state.fsDrawerOpen = true;
+    try {
+      var oldRings = svgEl.querySelectorAll('.am-sel-ring');
+      for (var i = 0; i < oldRings.length; i++) oldRings[i].remove();
+      var targetG = svgEl.querySelector('g.am-node[data-node-id="' + nid + '"]');
+      if (targetG) {
+        var ring = doc.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', '0');
+        ring.setAttribute('cy', '0');
+        ring.setAttribute('r', '10');
+        ring.setAttribute('class', 'am-sel-ring');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'var(--am-gold)');
+        ring.setAttribute('stroke-width', '2');
+        ring.setAttribute('stroke-dasharray', '3 2');
+        targetG.insertBefore(ring, targetG.children[1] || targetG.firstChild);
       }
-    }, delayMs == null ? 90 : delayMs);
+    } catch (_eSel) {}
+    renderDrawer();
   }
 
   function renderAll(redrawBase) {
@@ -2900,11 +2995,12 @@
     if (redrawBase !== false) renderCanvasBase();
     renderCurrentSvg();
     renderDrawer();
-    applyCameraOnly();
+    applyCameraOnly(true);
   }
 
   function resetZoom() {
-    var m = getMetrics();
+    invalidateMetrics();
+    var m = getMetrics(true);
     state.scale = 1;
     state.tx = (m.vpW - MAP_W * m.baseScale) / 2;
     state.ty = (m.vpH - MAP_H * m.baseScale) / 2;
@@ -2937,21 +3033,20 @@
       if (crispTimer) { clearTimeout(crispTimer); crispTimer = null; }
       renderCanvasBase();
       renderCurrentSvg();
-      applyCameraOnly();
+      applyCameraOnly(true);
       return;
     }
 
-    applyCameraOnly();
-    if (state.view === 'world') {
-      var nextLod = String(getWorldLodTier());
-      if (nextLod !== lastLodKey) renderWorldSvg();
-    }
-    scheduleCrispRedraw(90);
+    // 滚轮/捏合过程中严禁同步重建 SVG DOM！全程纯 GPU 合成，停手 110ms 后一次性切换 LOD 与高清贴图
+    applyCameraOnly(false);
+    scheduleCrispRedraw(110);
   }
 
-  // ===== 多点触控（单指拖拽 + 双指捏合缩放）+ 滚轮 + 双击快速放大 =====
+  // ===== 多点触控（单指拖拽 + 双指捏合缩放）+ 滚轮 + 零吞点即时点击 =====
   var activePointers = new Map();
   var dragging = false, startX = 0, startY = 0, oTx = 0, oTy = 0, moved = false;
+  var downPointerType = 'mouse', downNodeId = '', downPlotId = '';
+  var lastPointerTapAt = 0;
   var pinchStartDist = 0, pinchStartScale = 1, pinchMidX = 0, pinchMidY = 0;
 
   function getTwoPointers() {
@@ -2959,18 +3054,82 @@
     return arr.length >= 2 ? [arr[0], arr[1]] : null;
   }
 
+  function handleMapTap(nid, pid) {
+    if (pid) {
+      var curPg = getActivePalacePage();
+      if (state.palaceSwapFrom) {
+        if (state.palaceSwapFrom === '__PICK_FIRST__') {
+          state.palaceSwapFrom = curPg.id + ':' + pid;
+          state.selectedPlotId = pid;
+          state.fsDrawerOpen = false;
+          renderAll(false);
+          var pickB = curPg.buildings && curPg.buildings[pid];
+          showDrawerToast('已锁定起点【' + (pickB ? pickB.name : '空地基') + '】，请点击目标地块完成互换（可先翻页）。');
+          return;
+        }
+        var targetRef = curPg.id + ':' + pid;
+        if (state.palaceSwapFrom === targetRef) {
+          state.palaceSwapFrom = '';
+          renderAll(false);
+          showDrawerToast('已取消换位。');
+          return;
+        }
+        var sp = state.palaceSwapFrom.split(':');
+        var srcPg = (state.palaceData.pages || []).find(function (p) { return p.id === sp[0]; });
+        var tmpB = srcPg && srcPg.buildings ? (srcPg.buildings[sp[1]] || null) : null;
+        var dstB = curPg.buildings ? (curPg.buildings[pid] || null) : null;
+        if (!tmpB && !dstB) {
+          state.palaceSwapFrom = '';
+          renderAll(false);
+          showDrawerToast('两个地块均为空地，无需换位。');
+          return;
+        }
+        if (srcPg) {
+          srcPg.buildings = srcPg.buildings || {};
+          curPg.buildings = curPg.buildings || {};
+          if (dstB) srcPg.buildings[sp[1]] = dstB; else delete srcPg.buildings[sp[1]];
+          if (tmpB) curPg.buildings[pid] = tmpB; else delete curPg.buildings[pid];
+        }
+        swapTunnelRefs(state.palaceSwapFrom, targetRef);
+        state.palaceSwapFrom = '';
+        state.selectedPlotId = pid;
+        state.palaceEditing = false;
+        savePalaceData();
+        renderAll(false);
+        showDrawerToast('已完成两宫换位（支持跨页换位）并自动保存。');
+        return;
+      }
+      state.selectedPlotId = pid;
+      state.palaceEditing = false;
+      state.palaceSubTab = 'overview';
+      state.palaceAssignOpen = false;
+      state.fsDrawerOpen = true;
+      renderAll(false);
+      return;
+    }
+    if (nid) {
+      selectWorldNodeFast(nid);
+    }
+  }
+
   vp.addEventListener('pointerdown', function (e) {
     if (e.button && e.button !== 0) return;
     if (e.target.closest('.am-zoom-hint')) return;
+    invalidateMetrics();
+    var rect = getVpRect(true);
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 1) {
       dragging = true; moved = false;
+      downPointerType = e.pointerType || 'mouse';
       startX = e.clientX; startY = e.clientY; oTx = state.tx; oTy = state.ty;
-      vp.classList.add('is-dragging');
+      var hitPlot = e.target.closest('[data-plot-id]');
+      var hitNode = e.target.closest('[data-node-id]');
+      downPlotId = hitPlot ? (hitPlot.getAttribute('data-plot-id') || '') : '';
+      downNodeId = hitNode ? (hitNode.getAttribute('data-node-id') || '') : '';
     } else if (activePointers.size === 2) {
       dragging = false; moved = true;
+      downPlotId = ''; downNodeId = '';
       var pair = getTwoPointers();
-      var rect = vp.getBoundingClientRect();
       pinchStartDist = Math.max(10, Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y));
       pinchStartScale = state.scale;
       pinchMidX = (pair[0].x + pair[1].x) / 2 - rect.left;
@@ -2983,7 +3142,7 @@
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
       var pair = getTwoPointers();
-      var rect = vp.getBoundingClientRect();
+      var rect = getVpRect(false);
       var dist = Math.max(10, Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y));
       var midX = (pair[0].x + pair[1].x) / 2 - rect.left;
       var midY = (pair[0].y + pair[1].y) / 2 - rect.top;
@@ -2996,10 +3155,16 @@
     }
     if (!dragging) return;
     var dx = e.clientX - startX, dy = e.clientY - startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    var slop = downPointerType === 'touch' ? 12 : 8;
+    // 未超出点击死区前绝不移动地图、绝不触发重绘，彻底杜绝手指微抖把点击吞掉！
+    if (!moved) {
+      if (Math.hypot(dx, dy) <= slop) return;
+      moved = true;
+      vp.classList.add('is-dragging');
+    }
     state.tx = oTx + dx; state.ty = oTy + dy;
-    applyCameraOnly();
-    scheduleCrispRedraw(100);
+    applyCameraOnly(false);
+    scheduleCrispRedraw(120);
   });
 
   function endPointer(e) {
@@ -3009,8 +3174,18 @@
       var rem = Array.from(activePointers.values())[0];
       dragging = true; startX = rem.x; startY = rem.y; oTx = state.tx; oTy = state.ty;
     } else if (activePointers.size === 0) {
+      var wasMoved = moved;
+      var tapNode = downNodeId, tapPlot = downPlotId;
       dragging = false;
+      downNodeId = ''; downPlotId = '';
       vp.classList.remove('is-dragging');
+      if (!wasMoved && e.type === 'pointerup' && (tapNode || tapPlot)) {
+        lastPointerTapAt = Date.now();
+        handleMapTap(tapNode, tapPlot);
+      } else if (wasMoved) {
+        // 拖拽松手后下一帧立即落定高清位姿（0.3ms 离屏贴图），不留残影
+        scheduleCrispRedraw(16);
+      }
     }
   }
   win.addEventListener('pointerup', endPointer);
@@ -3018,13 +3193,13 @@
 
   vp.addEventListener('wheel', function (e) {
     e.preventDefault();
-    var rect = vp.getBoundingClientRect();
+    var rect = getVpRect(false);
     setZoomAt(state.scale * (e.deltaY < 0 ? 1.22 : (1 / 1.22)), e.clientX - rect.left, e.clientY - rect.top, false);
   }, { passive: false });
 
   vp.addEventListener('dblclick', function (e) {
     if (e.target.closest('[data-node-id],[data-ward-id],[data-plot-id]')) return;
-    var rect = vp.getBoundingClientRect();
+    var rect = getVpRect(true);
     var mx = e.clientX - rect.left, my = e.clientY - rect.top;
     if (state.scale >= getMaxZoom() * 0.9) resetZoom();
     else setZoomAt(state.scale * 2.2, mx, my, true);
@@ -3037,14 +3212,15 @@
     return { x: (m.vpW / 2 - state.tx) / ts, y: (m.vpH / 2 - state.ty) / ts };
   }
   function restoreMapCenter(center) {
-    var m = getMetrics();
+    invalidateMetrics();
+    var m = getMetrics(true);
     var ts = m.baseScale * state.scale;
     state.tx = m.vpW / 2 - center.x * ts;
     state.ty = m.vpH / 2 - center.y * ts;
     clampPan(m);
     renderCanvasBase();
     renderCurrentSvg();
-    applyCameraOnly();
+    applyCameraOnly(true);
   }
 
   function setExpanded(on, fromFsEvent) {
@@ -3101,68 +3277,15 @@
   });
 
   svgEl.addEventListener('click', function (e) {
-    if (moved) return;
+    if (moved || (Date.now() - lastPointerTapAt < 400)) return;
     var plotEl = e.target.closest('[data-plot-id]');
     if (plotEl) {
-      var pid = plotEl.getAttribute('data-plot-id');
-      var curPg = getActivePalacePage();
-      if (state.palaceSwapFrom) {
-        if (state.palaceSwapFrom === '__PICK_FIRST__') {
-          state.palaceSwapFrom = curPg.id + ':' + pid;
-          state.selectedPlotId = pid;
-          state.fsDrawerOpen = false;
-          renderAll(false);
-          var pickB = curPg.buildings && curPg.buildings[pid];
-          showDrawerToast('已锁定起点【' + (pickB ? pickB.name : '空地基') + '】，请点击目标地块完成互换（可先翻页）。');
-          return;
-        }
-        var targetRef = curPg.id + ':' + pid;
-        if (state.palaceSwapFrom === targetRef) {
-          state.palaceSwapFrom = '';
-          renderAll(false);
-          showDrawerToast('已取消换位。');
-          return;
-        }
-        var sp = state.palaceSwapFrom.split(':');
-        var srcPg = (state.palaceData.pages || []).find(function (p) { return p.id === sp[0]; });
-        var tmpB = srcPg && srcPg.buildings ? (srcPg.buildings[sp[1]] || null) : null;
-        var dstB = curPg.buildings ? (curPg.buildings[pid] || null) : null;
-        if (!tmpB && !dstB) {
-          state.palaceSwapFrom = '';
-          renderAll(false);
-          showDrawerToast('两个地块均为空地，无需换位。');
-          return;
-        }
-        if (srcPg) {
-          srcPg.buildings = srcPg.buildings || {};
-          curPg.buildings = curPg.buildings || {};
-          if (dstB) srcPg.buildings[sp[1]] = dstB; else delete srcPg.buildings[sp[1]];
-          if (tmpB) curPg.buildings[pid] = tmpB; else delete curPg.buildings[pid];
-        }
-        swapTunnelRefs(state.palaceSwapFrom, targetRef);
-        state.palaceSwapFrom = '';
-        state.selectedPlotId = pid;
-        state.palaceEditing = false;
-        savePalaceData();
-        renderAll(false);
-        showDrawerToast('已完成两宫换位（支持跨页换位）并自动保存。');
-        return;
-      }
-      state.selectedPlotId = pid;
-      state.palaceEditing = false;
-      state.palaceSubTab = 'overview';
-      state.palaceAssignOpen = false;
-      state.fsDrawerOpen = true;
-      renderAll(false);
+      handleMapTap('', plotEl.getAttribute('data-plot-id') || '');
       return;
     }
     var nodeEl = e.target.closest('[data-node-id]');
     if (nodeEl) {
-      var nid = nodeEl.getAttribute('data-node-id');
-      state.selectedId = nid;
-      state.fsDrawerOpen = true;
-      renderAll(false);
-      return;
+      handleMapTap(nodeEl.getAttribute('data-node-id') || '', '');
     }
   });
 
@@ -3194,22 +3317,38 @@
   });
 
   var tooltipEl = doc.getElementById('amTooltip');
+  var lastHoverNodeId = '';
+  var lastTooltipW = 180;
   svgEl.addEventListener('pointermove', function (e) {
     if (!tooltipEl) return;
-    if (dragging || state.view !== 'world') { tooltipEl.style.display = 'none'; return; }
+    if (dragging || state.view !== 'world') {
+      if (lastHoverNodeId) { lastHoverNodeId = ''; tooltipEl.style.display = 'none'; }
+      return;
+    }
     var nodeEl = e.target.closest('[data-node-id]');
-    if (!nodeEl) { tooltipEl.style.display = 'none'; return; }
-    var nd = NODE_MAP[nodeEl.getAttribute('data-node-id')];
-    if (!nd) { tooltipEl.style.display = 'none'; return; }
-    var rect = vp.getBoundingClientRect();
-    tooltipEl.textContent = nd.name + '（今 ' + nd.modern + '）· ' + nd.dao;
-    tooltipEl.style.display = 'block';
-    var lx = Math.min(rect.width - tooltipEl.offsetWidth - 10, Math.max(8, e.clientX - rect.left + 12));
+    var nid = nodeEl ? (nodeEl.getAttribute('data-node-id') || '') : '';
+    if (!nid) {
+      if (lastHoverNodeId) { lastHoverNodeId = ''; tooltipEl.style.display = 'none'; }
+      return;
+    }
+    var nd = NODE_MAP[nid];
+    if (!nd) {
+      if (lastHoverNodeId) { lastHoverNodeId = ''; tooltipEl.style.display = 'none'; }
+      return;
+    }
+    if (nid !== lastHoverNodeId) {
+      lastHoverNodeId = nid;
+      tooltipEl.textContent = nd.name + '（今 ' + nd.modern + '）· ' + nd.dao;
+      tooltipEl.style.display = 'block';
+      lastTooltipW = tooltipEl.offsetWidth || 180;
+    }
+    var rect = getVpRect(false);
+    var lx = Math.min(rect.width - lastTooltipW - 10, Math.max(8, e.clientX - rect.left + 12));
     var ly = Math.max(8, e.clientY - rect.top - 32);
-    tooltipEl.style.left = lx + 'px';
-    tooltipEl.style.top = ly + 'px';
+    tooltipEl.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px,0)';
   });
   svgEl.addEventListener('pointerleave', function () {
+    lastHoverNodeId = '';
     if (tooltipEl) tooltipEl.style.display = 'none';
   });
 
@@ -4106,6 +4245,7 @@
       if (atlasBooted) renderAll(true);
     },
     onTabShown: function () {
+      invalidateMetrics();
       if (atlasBooted) win.requestAnimationFrame(function () { renderAll(true); });
     },
     onLeaveAncient: function () {
@@ -4129,7 +4269,7 @@
   }
 
   var bundle = {
-    version: 'v1.7.3',
+    version: 'v1.7.4',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

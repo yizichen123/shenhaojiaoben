@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.36 | 万界神豪v1.1 小手机/平板（调整衣柜联动模块至 UNKNOWN_GUARD 之后以保持明器引擎切片独立边界 · 完整保留 v7.2.1~v7.7.35 全部功能与甄心甄意衣柜/柏宝绘全链路）
+// shenhaojiaoben v7.7.37 | 万界神豪v1.2 小手机/平板（新增 __shnAncientPalaceBridge @D2 盛唐舆图与皇城宫卷动态正文注入及回合结束自动清理守卫 · 完整保留 v7.2.1~v7.7.36 全部功能与甄心甄意衣柜/柏宝绘全链路）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -7335,6 +7335,91 @@ function autoCharacterFinance(record,context){
     }, function (error) { runtime.bondWritePending = false; throw error; });
   }
 
+
+  // ==========================================================================
+  // V1.2: 盛唐舆图与皇城后宫 @D2 动态正文注入桥（仅 ancient 世界观激活，回合后自动清一次性指令）
+  // ==========================================================================
+  var ANCIENT_PALACE_ACTION_ID = 'shn_ancient_palace_action';
+  var ANCIENT_PALACE_PINNED_ID = 'shn_ancient_palace_pinned';
+  function shnPalaceInjFn() {
+    return (typeof injectPrompts === 'function' && injectPrompts)
+      || (helperWindow && typeof helperWindow.injectPrompts === 'function' && helperWindow.injectPrompts)
+      || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.injectPrompts === 'function' && hostWindow.TavernHelper.injectPrompts)
+      || null;
+  }
+  function shnPalaceUninjFn() {
+    return (typeof uninjectPrompts === 'function' && uninjectPrompts)
+      || (helperWindow && typeof helperWindow.uninjectPrompts === 'function' && helperWindow.uninjectPrompts)
+      || (hostWindow && hostWindow.TavernHelper && typeof hostWindow.TavernHelper.uninjectPrompts === 'function' && hostWindow.TavernHelper.uninjectPrompts)
+      || null;
+  }
+  function shnPalaceIsAncient() {
+    try {
+      var sw = typeof getCurrentChatModuleSwitches === 'function' ? getCurrentChatModuleSwitches() : null;
+      return !!(sw && sw.世界舞台 === 'ancient');
+    } catch (e) { return false; }
+  }
+  function shnClearAncientPalaceAction() {
+    try {
+      runtime.ancientPalaceActionPending = false;
+      runtime.ancientPalaceConsumedPending = false;
+      var fn = shnPalaceUninjFn();
+      if (fn) fn([ANCIENT_PALACE_ACTION_ID]);
+    } catch (e) {}
+  }
+  function shnClearAncientPalacePinned() {
+    try {
+      var fn = shnPalaceUninjFn();
+      if (fn) fn([ANCIENT_PALACE_PINNED_ID]);
+    } catch (e) {}
+  }
+  function shnClearAncientPalaceAll() {
+    shnClearAncientPalaceAction();
+    shnClearAncientPalacePinned();
+  }
+  try {
+    hostWindow.__shnAncientPalaceBridge = {
+      isStageAncient: shnPalaceIsAncient,
+      setActionInject: function (text) {
+        var clean = String(text || '').trim();
+        if (!clean || !shnPalaceIsAncient()) {
+          shnClearAncientPalaceAction();
+          return false;
+        }
+        var inj = shnPalaceInjFn();
+        if (!inj) return false;
+        shnClearAncientPalaceAction();
+        inj([{ id: ANCIENT_PALACE_ACTION_ID, position: 'in_chat', depth: 2, role: 'system', should_scan: false, content: clean }]);
+        runtime.ancientPalaceActionPending = true;
+        runtime.ancientPalaceConsumedPending = false;
+        return true;
+      },
+      clearActionInject: function () {
+        shnClearAncientPalaceAction();
+        return true;
+      },
+      setPinnedInject: function (text) {
+        var clean = String(text || '').trim();
+        if (!clean || !shnPalaceIsAncient()) {
+          shnClearAncientPalacePinned();
+          return false;
+        }
+        var inj = shnPalaceInjFn();
+        if (!inj) return false;
+        shnClearAncientPalacePinned();
+        inj([{ id: ANCIENT_PALACE_PINNED_ID, position: 'in_chat', depth: 2, role: 'system', should_scan: false, content: clean }]);
+        return true;
+      },
+      clearAll: function () {
+        shnClearAncientPalaceAll();
+        return true;
+      }
+    };
+    if (hostWindow && typeof hostWindow.CustomEvent === 'function' && typeof hostWindow.dispatchEvent === 'function') {
+      hostWindow.dispatchEvent(new hostWindow.CustomEvent('shn-palace-bridge-ready'));
+    }
+  } catch (ePalBr) {}
+
   function scheduleStableSync(chatEpoch, attempt, delay) {
     schedule('stat-sync', function () {
       if (syncLatestStat(chatEpoch, false)) return;
@@ -9025,6 +9110,7 @@ var REPUTATION_BRIDGE={version:ThomasReputation.version,context:shopContext,read
     }
 
     coreBound = bindEvent(events.CHAT_CHANGED, function () {
+      try { shnClearAncientPalaceAll(); } catch (ePalChat) {}
       if(typeof MEDIA_BRIDGE!=='undefined'&&MEDIA_BRIDGE)MEDIA_BRIDGE.cancel();
       beginNavigation(true, 300);
       var epochNow = runtime.chatEpoch;
@@ -9082,6 +9168,9 @@ var REPUTATION_BRIDGE={version:ThomasReputation.version,context:shopContext,read
       runtime.awaitingPersist = true;
       runtime.phase = 'awaiting-persist';
       var chatEpoch = runtime.chatEpoch;
+      if (runtime.ancientPalaceConsumedPending) {
+        shnClearAncientPalaceAction();
+      }
       if (runtime.oppCueConsumedPending) {
         runtime.oppCueConsumedPending = false;
         try {
@@ -9760,7 +9849,7 @@ var REPUTATION_BRIDGE={version:ThomasReputation.version,context:shopContext,read
   } catch (e) {}
   hostDocument.addEventListener('click', onHostClick, true);
   hostDocument.addEventListener('change', onHostChange, true);
-  helperWindow.addEventListener('pagehide', function () { shnClearUnknownFieldsGuard(); shnClearMingqiGuard(); destroy(); });
+  helperWindow.addEventListener('pagehide', function () { shnClearUnknownFieldsGuard(); shnClearMingqiGuard(); shnClearAncientPalaceAll(); destroy(); });
   if (!syncLatestStat(runtime.chatEpoch, false)) {
     scheduleStableSync(runtime.chatEpoch, 0, 0);
   }

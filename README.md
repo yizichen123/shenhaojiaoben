@@ -11,7 +11,7 @@
 在 SillyTavern 酒馆助手（Tavern Helper）的 `小手机/平板` 脚本中写入：
 
 ```js
-import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v7.7.35/phone/index.js';
+import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7/phone/index.js';
 ```
 
 发公告出新版本时，只需修改 `@` 后面的版本号（例如将 `@v7.7.35` 改为新公告里的版本号）并点击确认即可。

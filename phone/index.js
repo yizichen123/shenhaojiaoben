@@ -1,4 +1,4 @@
-// shenhaojiaoben v7.7.37 | 万界神豪v1.2 小手机/平板（新增 __shnAncientPalaceBridge @D2 盛唐舆图与皇城宫卷动态正文注入及回合结束自动清理守卫 · 完整保留 v7.2.1~v7.7.36 全部功能与甄心甄意衣柜/柏宝绘全链路）
+// shenhaojiaoben v7.7.38 | 万界神豪v1.2 小手机/平板（新增 __shnAncientPalaceBridge @D2 盛唐舆图与皇城宫卷动态正文注入及回合结束自动清理守卫 · 完整保留 v7.2.1~v7.7.36 全部功能与甄心甄意衣柜/柏宝绘全链路）
 // 都市神豪·完整版 · 小手机/平板 云端脚本
 // 当前版本号：v7.7.0（对应角色卡《都市神豪之我爱装逼完整版7.7.0》· 全量复刻13大世界观＋14族裔＋全8法则＋12套世界观小手机与楼层换皮，modern保持原版象牙白/暗色，完整保留 v7.2.1~v7.6.0 全部改动）
 // 更新日期：2026-12-02
@@ -9140,6 +9140,10 @@ var REPUTATION_BRIDGE={version:ThomasReputation.version,context:shopContext,read
           var _agOppStart = readChatAgentVariables();
           runtime.oppCueConsumedPending = !!(_agOppStart && _agOppStart.opportunityCue && _agOppStart.opportunityCue.dir);
         } catch (eOppStart) {}
+        try {
+          if (!shnPalaceIsAncient()) shnClearAncientPalaceAll();
+          else if (runtime.ancientPalaceActionPending) runtime.ancientPalaceConsumedPending = true;
+        } catch (ePalStart) {}
       }
       if (runtime.storyGateReady && isStoryGeneration(_type)) {
         // An outer group generation has already handed off before its member run.

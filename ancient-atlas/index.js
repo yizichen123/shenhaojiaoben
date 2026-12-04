@@ -1,17 +1,25 @@
-// shenhaojiaoben/ancient-atlas v1.7.2 | 万界神豪v1.7.2 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.2/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.3 | 万界神豪v1.7.3 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.3/ancient-atlas/index.js';
 (function () {
   'use strict';
 
   function resolveHostWindow() {
-    var cur = window;
+    var current = window;
     try {
-      for (var i = 0; i < 6 && cur; i++) {
-        if (cur.SillyTavern || cur.TavernHelper || cur.parent === cur) return cur;
-        cur = cur.parent;
+      for (var i = 0; i < 8; i++) {
+        if (!current.parent || current.parent === current) break;
+        try {
+          if (current.parent.document && current.parent.document.body) {
+            current = current.parent;
+          } else {
+            break;
+          }
+        } catch (secErr) {
+          break;
+        }
       }
     } catch (e) {}
-    return window;
+    return current;
   }
 
   var helperWindow = window;
@@ -59,7 +67,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7.2',
+    version: 'v1.7.3',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -4121,7 +4129,7 @@
   }
 
   var bundle = {
-    version: 'v1.7.2',
+    version: 'v1.7.3',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

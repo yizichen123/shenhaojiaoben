@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.11 | 万界神豪v1.7.11 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.11/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.12 | 万界神豪v1.7.12 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.12/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -67,7 +67,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7.11',
+    version: 'v1.7.12',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -543,8 +543,23 @@
     '诗书雅集', '暗卫护卫', '禁足清修', '品茗御膳', '赏花游宴'
   ];
 
-  // 《唐六典》唐朝内命妇九品制：皇后（中宫）＋ 正一品（四夫人/开元三夫人）至 正九品（选侍/宫官）
+  // 《唐六典》盛唐皇室尊长（太后/太妃）、宗室（公主/郡主）与内命妇九品制（皇后＋正一品至正九品）
   var PALACE_RANKS = [
+    { name: '太皇太后', tier: '太后', rankCode: '尊位', color: '#991b1b', order: -4, group: 'dowager_main' },
+    { name: '皇太后',   tier: '太后', rankCode: '尊位', color: '#991b1b', order: -3, group: 'dowager_main' },
+    { name: '太后',     tier: '太后', rankCode: '尊位', color: '#991b1b', order: -2, group: 'dowager_main' },
+    { name: '皇贵太妃', tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.6, group: 'dowager_side' },
+    { name: '贵太妃',   tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.5, group: 'dowager_side' },
+    { name: '淑太妃',   tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.4, group: 'dowager_side' },
+    { name: '德太妃',   tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.3, group: 'dowager_side' },
+    { name: '贤太妃',   tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.2, group: 'dowager_side' },
+    { name: '太妃',     tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.1, group: 'dowager_side' },
+    { name: '太嫔',     tier: '太妃', rankCode: '先朝', color: '#7e22ce', order: -1.0, group: 'dowager_side' },
+    { name: '大长公主', tier: '公主', rankCode: '宗室', color: '#0f766e', order: 0.2, group: 'princess' },
+    { name: '长公主',   tier: '公主', rankCode: '宗室', color: '#0f766e', order: 0.3, group: 'princess' },
+    { name: '公主',     tier: '公主', rankCode: '宗室', color: '#0f766e', order: 0.4, group: 'princess' },
+    { name: '郡主',     tier: '公主', rankCode: '宗室', color: '#0d9488', order: 0.5, group: 'princess' },
+    { name: '县主',     tier: '公主', rankCode: '宗室', color: '#0d9488', order: 0.6, group: 'princess' },
     { name: '皇后',     tier: '皇后', rankCode: '中宫',   color: '#b91c1c', order: 1 },
     { name: '皇贵妃',   tier: '一品', rankCode: '正一品', color: '#9d174d', order: 2 },
     { name: '贵妃',     tier: '一品', rankCode: '正一品', color: '#9d174d', order: 3 },
@@ -575,7 +590,31 @@
     { name: '贴身宫女', tier: '九品', rankCode: '正九品', color: '#64748b', order: 28 }
   ];
   function getRankMeta(rankName) {
-    return PALACE_RANKS.find(function (r) { return r.name === rankName; }) || { name: rankName || '未册封', tier: '未册封', rankCode: '未入品', color: '#8b7355', order: 99 };
+    return PALACE_RANKS.find(function (r) { return r.name === rankName; }) || { name: rankName || '未册封', tier: '未册封', rankCode: '未入品', color: '#8b7355', order: 99, group: 'normal' };
+  }
+  function getRankGroup(rankName) {
+    var rk = String(rankName || '').trim();
+    if (!rk) return 'normal';
+    var meta = PALACE_RANKS.find(function (r) { return r.name === rk; });
+    if (meta && meta.group) return meta.group;
+    if (/太后/.test(rk)) return 'dowager_main';
+    if (/太妃|太嫔/.test(rk)) return 'dowager_side';
+    if (/公主|郡主|县主/.test(rk)) return 'princess';
+    return 'normal';
+  }
+  function renderRankSelectOptions(selectedRank, defaultRank) {
+    var sel = String(selectedRank || defaultRank || '');
+    var g1 = PALACE_RANKS.filter(function (r) { return r.group === 'dowager_main' || r.group === 'dowager_side'; });
+    var g2 = PALACE_RANKS.filter(function (r) { return r.group === 'princess'; });
+    var g3 = PALACE_RANKS.filter(function (r) { return !r.group || r.group === 'normal'; });
+    var mk = function (arr) {
+      return arr.map(function (r) {
+        return '<option value="' + r.name + '"' + (r.name === sel ? ' selected' : '') + '>' + r.rankCode + ' · ' + r.name + '</option>';
+      }).join('');
+    };
+    return '<optgroup label="皇室尊长（太后 / 太妃）">' + mk(g1) + '</optgroup>'
+      + '<optgroup label="皇室宗室（公主 / 郡主）">' + mk(g2) + '</optgroup>'
+      + '<optgroup label="中宫与内命妇（皇后 / 九品）">' + mk(g3) + '</optgroup>';
   }
 
   var PALACE_RANDOM_NAMES = [
@@ -805,6 +844,13 @@
       }
       if (!parsed.complexName) parsed.complexName = '大晟皇城 · 内廷后宫';
       if (typeof parsed.dynastyTitle !== 'string') parsed.dynastyTitle = '';
+      parsed.pages.forEach(function (pg) {
+        if (!pg || typeof pg !== 'object') return;
+        if (!pg.pageRole) {
+          if (/太后|慈宁|寿康/.test(pg.name || '')) pg.pageRole = 'dowager';
+          else if (/公主/.test(pg.name || '')) pg.pageRole = 'princess';
+        }
+      });
       parsed.version = 4;
       return parsed;
     }
@@ -1086,18 +1132,88 @@
       暗道: Array.isArray(rawMvu.暗道) ? rawMvu.暗道 : []
     });
   }
+  function detectPalaceRoleGroup(pName, spec) {
+    var mainObj = parseMvuPersonEntry(spec && spec.主位, '未册封');
+    if (mainObj) {
+      var g = getRankGroup(mainObj.rank);
+      if (g !== 'normal') return g;
+    }
+    if (Array.isArray(spec && spec.侧位)) {
+      for (var i = 0; i < spec.侧位.length; i++) {
+        var sd = parseMvuPersonEntry(spec.侧位[i], '未册封');
+        if (sd) {
+          var sg = getRankGroup(sd.rank);
+          if (sg !== 'normal') return sg;
+        }
+      }
+    }
+    if (/太后|慈宁|寿康/.test(pName || '')) return 'dowager_main';
+    if (/太妃/.test(pName || '')) return 'dowager_side';
+    if (/公主府|公主殿|公主苑/.test(pName || '')) return 'princess';
+    return 'normal';
+  }
+  function ensureSpecialPalacePage(pd, roleType) {
+    pd.pages = pd.pages || [];
+    if (roleType === 'dowager') {
+      var hitD = pd.pages.find(function (pg) { return pg && (pg.pageRole === 'dowager' || /太后|慈宁|寿康/.test(pg.name || '')); });
+      if (hitD) { hitD.pageRole = 'dowager'; if (!hitD.buildings) hitD.buildings = {}; return hitD; }
+      var pgD = { id: 'page-dowager-' + (pd.pages.length + 1), name: '慈宁寿康 · 太后太妃卷', template: 'imperial', pageRole: 'dowager', buildings: {} };
+      pd.pages.push(pgD);
+      return pgD;
+    }
+    if (roleType === 'princess') {
+      var hitP = pd.pages.find(function (pg) {
+        if (!pg || (pg.pageRole !== 'princess' && !/公主/.test(pg.name || ''))) return false;
+        pg.pageRole = 'princess';
+        var bMap = pg.buildings || {};
+        return getPagePlots(pg).some(function (pl) { return !bMap[pl.id]; });
+      });
+      if (hitP) { if (!hitP.buildings) hitP.buildings = {}; return hitP; }
+      var pCount = pd.pages.filter(function (pg) { return pg && pg.pageRole === 'princess'; }).length;
+      var pgP = { id: 'page-princess-' + (pd.pages.length + 1), name: pCount ? ('宗室公主苑·第' + (pCount + 1) + '卷') : '宗室公主苑', template: 'courtyard', pageRole: 'princess', buildings: {} };
+      pd.pages.push(pgP);
+      return pgP;
+    }
+    return null;
+  }
   function findFreePlotForNewPalace(pd, pName, spec) {
     var pages = pd.pages || [];
+    var roleGroup = detectPalaceRoleGroup(pName, spec);
+    if (roleGroup === 'dowager_main' || roleGroup === 'dowager_side') {
+      var pgDow = ensureSpecialPalacePage(pd, 'dowager');
+      if (roleGroup === 'dowager_main') {
+        if (!pgDow.buildings['c-main']) return { pg: pgDow, plotId: 'c-main' };
+        if (!pgDow.buildings['c-garden']) return { pg: pgDow, plotId: 'c-garden' };
+      }
+      var dowPlots = getPagePlots(pgDow);
+      var prefOrder = ['w-3', 'e-3', 'w-2', 'e-4', 'w-4', 'e-2', 'w-1', 'e-1', 'c-garden', 'w-5', 'e-5', 'w-6', 'e-6', 'x-1', 'x-2', 'x-3', 'x-4', 'c-south'];
+      for (var di = 0; di < prefOrder.length; di++) {
+        var pidD = prefOrder[di];
+        if (!pgDow.buildings[pidD] && dowPlots.some(function (pl) { return pl.id === pidD; })) return { pg: pgDow, plotId: pidD };
+      }
+      for (var dj = 0; dj < dowPlots.length; dj++) {
+        var pidFallback = dowPlots[dj].id;
+        if (pidFallback === 'c-main' && roleGroup === 'dowager_side') continue;
+        if (!pgDow.buildings[pidFallback]) return { pg: pgDow, plotId: pidFallback };
+      }
+    }
+    if (roleGroup === 'princess') {
+      var pgPr = ensureSpecialPalacePage(pd, 'princess');
+      var prPlots = getPagePlots(pgPr);
+      for (var piP = 0; piP < prPlots.length; piP++) {
+        if (!pgPr.buildings[prPlots[piP].id]) return { pg: pgPr, plotId: prPlots[piP].id };
+      }
+    }
     var p1 = pages[0];
     var mainObj = parseMvuPersonEntry(spec && spec.主位, '未册封');
     var mode = resolveModeFromMvu(spec && spec.用途);
-    if (p1 && p1.buildings) {
+    if (p1 && p1.buildings && p1.pageRole !== 'dowager' && p1.pageRole !== 'princess') {
       if (mainObj && mainObj.rank === '皇后' && !p1.buildings['c-main']) return { pg: p1, plotId: 'c-main' };
       if ((mode === 'venue' || /紫宸|太极|含元|乾清|御寝/.test(pName)) && !p1.buildings['c-south']) return { pg: p1, plotId: 'c-south' };
     }
     for (var pi = 0; pi < pages.length; pi++) {
       var pg = pages[pi];
-      if (!pg) continue;
+      if (!pg || pg.pageRole === 'dowager' || pg.pageRole === 'princess') continue;
       if (!pg.buildings) pg.buildings = {};
       var plots = getPagePlots(pg);
       for (var qi = 0; qi < plots.length; qi++) {
@@ -2878,7 +2994,7 @@
 
     var bodyHtml = '';
     var roster = getPalaceRoster();
-    var rankOpts = PALACE_RANKS.map(function (r) { return '<option value="' + r.name + '">' + r.rankCode + ' · ' + r.name + '</option>'; }).join('');
+    var rankOpts = renderRankSelectOptions('美人');
 
     function renderTunnelListHtml(showDel) {
       if (!tunnels.length) {
@@ -2910,9 +3026,7 @@
       var occCard = '';
       if (b.mode === 'venue') {
         var curMgrRank = (b.manager && b.manager.rank) || '尚宫女史';
-        var mgrRankOpts = PALACE_RANKS.map(function (r) {
-          return '<option value="' + r.name + '"' + (r.name === curMgrRank ? ' selected' : '') + '>' + r.rankCode + ' · ' + r.name + '</option>';
-        }).join('');
+        var mgrRankOpts = renderRankSelectOptions(curMgrRank, '尚宫女史');
         var mgrPool = getCandidateFemaleList();
         roster.forEach(function (r) { if (mgrPool.indexOf(r.name) < 0) mgrPool.push(r.name); });
         var mgrArchiveOpts = '<option value="">— 从女性角色档案快选管事 —</option>' + mgrPool.map(function (nm) {
@@ -3043,6 +3157,18 @@
   }
 
   function buildPalaceFormHtml(isNew, cur, pg, pl, curRef, fsCloseBtn, inlineBodyOnly) {
+    var buildAssignSection = '';
+    if (isNew) {
+      var candListB = getCandidateFemaleList();
+      var candOptsB = '<option value="">暂不入住（仅建空殿）</option>' + candListB.map(function (nm) {
+        return '<option value="' + escHtml(nm) + '">' + escHtml(nm) + '</option>';
+      }).join('');
+      buildAssignSection = '<div class="am-box" style="margin-top:8px"><div class="am-box-k">三、同步安排入住（选填 · 太后自动新开专属主殿，太妃同页，公主独立成苑）</div>'
+        + '<div class="am-form-row"><select id="selBuildAssignArchive" class="am-select" style="flex:1">' + candOptsB + '</select>'
+        + '<input type="text" id="inpBuildAssignCustom" class="am-input" style="flex:1" placeholder="或手填姓名（如：太后/公主名）"></div>'
+        + '<div class="am-form-row"><select id="selBuildAssignRank" class="am-select" style="flex:1">' + renderRankSelectOptions('美人') + '</select>'
+        + '<select id="selBuildAssignRole" class="am-select"><option value="main">正殿主位</option><option value="side">配殿侧位</option></select></div></div>';
+    }
     var styleOpts = Object.keys(PALACE_STYLES).map(function (k) {
       var s = PALACE_STYLES[k];
       return '<option value="' + k + '"' + (cur.style === k ? ' selected' : '') + '>' + s.name + '（' + s.silver + '两）</option>';
@@ -3074,7 +3200,8 @@
       + '<div class="am-form-row"><textarea id="txtPalaceNote" class="am-textarea" placeholder="备注专属功用、机关、规矩（摆驾/走暗道/赴宴时自动注入给 AI）...">' + escHtml(cur.note || '') + '</textarea></div>'
       + '<div class="am-form-row" style="justify-content:space-between"><label style="font-size:11.5px;cursor:pointer"><input type="checkbox" id="chkPalacePin"' + (cur.pinNote ? ' checked' : '') + '> 常驻 @D2 同步完整备注</label>'
       + (!isNew ? '<button type="button" class="am-btn' + (demConf ? ' is-confirm' : '') + '" id="btnPalaceDemolish"' + (demConf ? '' : ' style="color:#b91c1c"') + '>' + ico('trash') + (demConf ? '再次点击确认拆除' : '拆除复垦') + '</button>' : '') + '</div>'
-      + '<div class="am-form-row"><button type="button" class="am-btn is-primary" id="btnPalaceSaveBuild">' + (isNew ? '立即落成' : '保存修改') + '</button>'
+      + buildAssignSection
+      + '<div class="am-form-row" style="margin-top:8px"><button type="button" class="am-btn is-primary" id="btnPalaceSaveBuild">' + (isNew ? '立即落成' : '保存修改') + '</button>'
       + '<button type="button" class="am-btn" id="btnPalaceBuildAndCmd">落成并传旨敕建</button></div></div></div>';
 
     if (inlineBodyOnly) return grid;
@@ -4059,17 +4186,53 @@
     var pNote = (noteEl && noteEl.value || '').trim();
     var pPin = !!(pinEl && pinEl.checked);
 
+    var bArchEl = doc.getElementById('selBuildAssignArchive');
+    var bCustEl = doc.getElementById('inpBuildAssignCustom');
+    var bRankEl = doc.getElementById('selBuildAssignRank');
+    var bRoleEl = doc.getElementById('selBuildAssignRole');
+    var bWho = pMode !== 'venue' ? (((bCustEl && bCustEl.value) || '').trim() || ((bArchEl && bArchEl.value) || '').trim()) : '';
+    var bRank = (bRankEl && bRankEl.value) || '美人';
+    var bRole = (bRoleEl && bRoleEl.value) || 'main';
+    var bGroup = bWho ? getRankGroup(bRank) : 'normal';
+
+    var targetPg = pg;
+    var targetPlotId = state.selectedPlotId;
     var prev = pg.buildings[state.selectedPlotId];
+    if (!prev && bWho && bGroup !== 'normal') {
+      var routed = findFreePlotForNewPalace(state.palaceData, pName, { 主位: { 姓名: bWho, 位份: bRank } });
+      if (routed && routed.pg && routed.plotId) {
+        targetPg = routed.pg;
+        targetPlotId = routed.plotId;
+        state.activePageId = targetPg.id;
+        state.selectedPlotId = targetPlotId;
+        prev = targetPg.buildings[targetPlotId];
+      }
+    }
+
     var logs = prev && Array.isArray(prev.logs) ? prev.logs.slice() : [];
     var clearedResidents = (pMode === 'venue') && prev && ((prev.main && prev.main.name) || (prev.sides && prev.sides.length));
     logs.push({ t: prev ? '修缮改建' : '初建落成', text: (prev ? '更新【' : '敕建【') + pName + '】' + (pNote ? ('，备注：' + pNote.slice(0, 36)) : '。') });
     if (clearedResidents) logs.push({ t: '规制改易', text: '改为公用功能场所，原住客已自动迁出。' });
-    pg.buildings[state.selectedPlotId] = {
+
+    var newMain = pMode === 'venue' ? null : (prev ? (prev.main || null) : null);
+    var newSides = pMode === 'venue' ? [] : (prev ? (prev.sides || []) : []);
+    if (bWho) {
+      removeConcubineEverywhere(bWho);
+      if (bRole === 'main') {
+        if (newMain && newMain.name && newMain.name !== bWho) newSides.unshift(newMain);
+        newMain = { name: bWho, rank: bRank };
+      } else {
+        newSides.push({ name: bWho, rank: bRank });
+      }
+      logs.push({ t: '恭请入住', text: '安排【' + bRank + '·' + bWho + '】入住' + (bRole === 'main' ? '正殿主位' : '配殿') + '。' });
+    }
+
+    targetPg.buildings[targetPlotId] = {
       name: pName, style: pStyle, luxury: pLux, access: pAcc, mode: pMode, motto: pMotto,
       tags: pickedTags, note: pNote, pinNote: pPin,
       manager: pMode === 'venue' ? (prev ? (prev.manager || null) : null) : null,
-      main: pMode === 'venue' ? null : (prev ? (prev.main || null) : null),
-      sides: pMode === 'venue' ? [] : (prev ? (prev.sides || []) : []),
+      main: newMain,
+      sides: newSides,
       logs: logs
     };
     state.palaceEditing = false;
@@ -4081,14 +4244,24 @@
     var lx = LUXURY_TIERS[pLux] || LUXURY_TIERS.medium;
     var acc = ACCESS_LEVELS[pAcc] || ACCESS_LEVELS.token;
     var silver = calcPalaceSilver(pStyle, pLux);
-    var pl = getPagePlots(pg).find(function (p) { return p.id === state.selectedPlotId; });
+    var pl = getPagePlots(targetPg).find(function (p) { return p.id === targetPlotId; });
     if (emitCmd) {
-      var cmd = '我传旨将作监与内侍省，在【' + pg.name + '】敕建【' + pName + '】' + (pMotto ? ('并御题匾额「' + pMotto + '」') : '') + '。';
-      var injB = '<palace_build_inject depth="D2">\n选址: ' + pg.name + ' · ' + (pl ? pl.zone : '内廷') + '\n宫殿: ' + pName + '（' + st.name + '·' + lx.name + '，参考造价约 ' + silver + ' 两官银，门禁：' + acc.name + '）\n'
-        + (pNote ? ('功用备注: ' + pNote + '\n') : '') + '要求: 请按古朝工期、官银开销与宫廷礼制演绎敕建剧情。\n</palace_build_inject>';
-      dispatchPalaceStoryAction({ title: '传旨敕建【' + pName + '】', userInput: cmd, storyInject: injB });
+      var cmd = '';
+      if (bWho && bGroup === 'dowager_main') {
+        cmd = '我传旨内廷修缮【' + targetPg.name + '·' + pName + '】，恭请【' + bRank + '·' + bWho + '】移驾入主主殿。';
+      } else if (bWho && bGroup === 'dowager_side') {
+        cmd = '我传旨内廷修缮【' + targetPg.name + '·' + pName + '】，恭迎【' + bRank + '·' + bWho + '】移居颐养。';
+      } else if (bWho && bGroup === 'princess') {
+        cmd = '我传旨赐建【' + targetPg.name + '·' + pName + '】，予【' + bRank + '·' + bWho + '】作为别苑居所。';
+      } else {
+        cmd = '我传旨修造司，于【' + targetPg.name + '·' + (pl ? pl.zone : '') + '】' + (prev ? '修缮改建' : '敕建') + '【' + pName + '】（' + st.name + ' · ' + lx.name + '，耗银约 ' + silver + ' 两官银）' + (bWho ? ('，并迎【' + bRank + '·' + bWho + '】入住') : '') + '。';
+      }
+      var injB = '<palace_build_inject depth="D2">\n新建/改建宫殿: ' + targetPg.name + ' · ' + pName + '（制式：' + st.name + '｜规格：' + lx.name + '｜门禁：' + acc.name + '）\n'
+        + (bWho ? ('入住人物: ' + bWho + '（身份位份：' + bRank + '｜' + (bRole === 'main' ? '正殿主位' : '配殿') + '）\n') : '')
+        + (pNote ? ('宫殿功用备注: ' + pNote + '\n') : '') + '要求: 请结合宫殿规制、人物尊卑礼制与备注细节展开修造落成或入住剧情。\n</palace_build_inject>';
+      dispatchPalaceStoryAction({ title: (prev ? '改建【' : '敕建【') + pName + '】', userInput: cmd, storyInject: injB });
     } else {
-      showDrawerToast('已在【' + pg.name + '】落成【' + pName + '】（' + st.name + ' · 约 ' + silver + ' 两官银），已自动保存。');
+      showDrawerToast('已在【' + targetPg.name + '】落成【' + pName + '】（' + st.name + ' · 约 ' + silver + ' 两官银）' + (bWho ? ('，并安排【' + bRank + '·' + bWho + '】入住') : '') + '。');
     }
   }
 
@@ -4119,7 +4292,14 @@
     renderAll(false);
     var moveNote = (prevHome && prevHome.palaceName !== b.name) ? ('（已自动从【' + prevHome.palaceName + '】迁入）') : '';
     if (emitCmd) {
-      var cmd = '我传旨尚宫局，册封【' + who + '】为【' + rank + '】，赐居【' + pg.name + '·' + b.name + '】' + (role === 'main' ? '正殿主位' : '配殿') + '。';
+      var _aGrp = getRankGroup(rank);
+      var cmd = _aGrp === 'dowager_main'
+        ? ('我恭请【' + rank + '·' + who + '】移驾入主【' + pg.name + '·' + b.name + '】' + (role === 'main' ? '正殿主位' : '配殿') + '。')
+        : (_aGrp === 'dowager_side'
+          ? ('我恭迎【' + rank + '·' + who + '】移居【' + pg.name + '·' + b.name + '】' + (role === 'main' ? '主位' : '配殿') + '颐养。')
+          : (_aGrp === 'princess'
+            ? ('我传旨赐居【' + pg.name + '·' + b.name + '】予【' + rank + '·' + who + '】作为别苑居所。')
+            : ('我传旨尚宫局，册封【' + who + '】为【' + rank + '】，赐居【' + pg.name + '·' + b.name + '】' + (role === 'main' ? '正殿主位' : '配殿') + '。')));
       var injA = '<palace_confer_inject depth="D2">\n册封人物: ' + who + '（位份：' + rank + '）\n赐居宫殿: ' + pg.name + '·' + b.name + '（' + (role === 'main' ? '正殿主位' : '配殿') + '）\n'
         + (b.note ? ('宫殿功用备注: ' + b.note + '\n') : '') + '要求: 尚宫局按位份备齐份例仪仗迎其入宫，后续正文记住其新居所。\n</palace_confer_inject>';
       dispatchPalaceStoryAction({ title: '传旨赐居【' + who + '】→ ' + b.name, userInput: cmd, storyInject: injA });
@@ -4132,6 +4312,27 @@
     if (e.target && e.target.id === 'selMgrArchive' && e.target.value) {
       var inp = doc.getElementById('inpPalaceMgrName');
       if (inp) inp.value = e.target.value;
+    }
+    if (e.target && e.target.id === 'selBuildAssignRank') {
+      var g = getRankGroup(e.target.value);
+      var nEl = doc.getElementById('inpPalaceName'), mEl = doc.getElementById('inpPalaceMotto');
+      var sEl = doc.getElementById('selPalaceStyle'), lEl = doc.getElementById('selPalaceLuxury');
+      if (g === 'dowager_main') {
+        if (nEl && !nEl.value.trim()) nEl.value = '慈宁宫';
+        if (mEl && !mEl.value.trim()) mEl.value = '圣寿无疆';
+        if (sEl) sEl.value = 'grand_hall';
+        if (lEl) lEl.value = 'grand';
+      } else if (g === 'dowager_side') {
+        if (nEl && !nEl.value.trim()) nEl.value = '寿安宫';
+        if (mEl && !mEl.value.trim()) mEl.value = '福履绥之';
+        if (sEl) sEl.value = 'palace';
+        if (lEl) lEl.value = 'medium';
+      } else if (g === 'princess') {
+        if (nEl && !nEl.value.trim()) nEl.value = '琼华别苑';
+        if (mEl && !mEl.value.trim()) mEl.value = '金枝玉叶';
+        if (sEl) sEl.value = 'garden';
+        if (lEl) lEl.value = 'medium';
+      }
     }
   });
 
@@ -4595,7 +4796,7 @@
   }
 
   var bundle = {
-    version: 'v1.7.11',
+    version: 'v1.7.12',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

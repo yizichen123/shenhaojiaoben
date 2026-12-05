@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.10 | 万界神豪v1.7.10 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.10/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.11 | 万界神豪v1.7.11 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.11/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -67,7 +67,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7.10',
+    version: 'v1.7.11',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -939,8 +939,330 @@
     return createEmptyPalaceData();
   }
 
-  function savePalaceData() {
-    try { var ls = getAtlasLS(); if (ls) ls.setItem(getPalaceStorageKey(), JSON.stringify(state.palaceData)); } catch (_e) {} syncPinnedNotesInject(); try { if (hostApi && typeof hostApi.onRosterChanged === 'function') hostApi.onRosterChanged(); else win.dispatchEvent(new win.CustomEvent('shn-palace-roster-changed')); } catch (_eEvR) {}
+  var PALACE_STYLE_REV = Object.create(null);
+  Object.keys(PALACE_STYLES).forEach(function (k) {
+    PALACE_STYLE_REV[PALACE_STYLES[k].name] = k;
+    PALACE_STYLE_REV[k] = k;
+  });
+  var PALACE_LUX_REV = Object.create(null);
+  Object.keys(LUXURY_TIERS).forEach(function (k) {
+    PALACE_LUX_REV[LUXURY_TIERS[k].name] = k;
+    PALACE_LUX_REV[k] = k;
+  });
+  var PALACE_ACC_REV = Object.create(null);
+  Object.keys(ACCESS_LEVELS).forEach(function (k) {
+    PALACE_ACC_REV[ACCESS_LEVELS[k].name] = k;
+    PALACE_ACC_REV[ACCESS_LEVELS[k].badge] = k;
+    PALACE_ACC_REV[k] = k;
+  });
+
+  function resolveStyleIdFromMvu(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return 'palace';
+    if (PALACE_STYLE_REV[s]) return PALACE_STYLE_REV[s];
+    if (/主殿|正殿|大殿/.test(s)) return 'grand_hall';
+    if (/温泉|汤池/.test(s)) return 'hot_spring';
+    if (/水榭|画舫|湖心/.test(s)) return 'waterside';
+    if (/歌舞|教坊|乐舞/.test(s)) return 'music_hall';
+    if (/药浴|芳斋/.test(s)) return 'herb_spa';
+    if (/秘阁|藏娇|密室/.test(s)) return 'secret_chamber';
+    if (/别院|幽篁|园林|花园|轩/.test(s)) return 'garden';
+    if (/藏书|文渊|书阁/.test(s)) return 'library';
+    if (/金库|珍宝/.test(s)) return 'treasury';
+    if (/观星|楼台/.test(s)) return 'observatory';
+    if (/冷宫|静室|思过/.test(s)) return 'secluded';
+    return 'palace';
+  }
+  function resolveLuxuryIdFromMvu(raw) {
+    var s = String(raw || '').trim();
+    if (PALACE_LUX_REV[s]) return PALACE_LUX_REV[s];
+    if (/小筑|简朴|雅致/.test(s)) return 'small';
+    if (/巨制|华丽|宏伟/.test(s)) return 'grand';
+    if (/奇观|绝世|倾国/.test(s)) return 'wonder';
+    return 'medium';
+  }
+  function resolveAccessIdFromMvu(raw) {
+    var s = String(raw || '').trim();
+    if (PALACE_ACC_REV[s]) return PALACE_ACC_REV[s];
+    if (/全宫|公开|自由/.test(s)) return 'public';
+    if (/天子|秘境|御用|独入/.test(s)) return 'emperor';
+    return 'token';
+  }
+  function resolveModeFromMvu(raw) {
+    var s = String(raw || '').trim();
+    if (s === 'venue' || /游宴|别苑|公用|设施|行宫/.test(s)) return 'venue';
+    return 'residence';
+  }
+  function parseMvuPersonEntry(v, defRank) {
+    if (!v) return null;
+    if (typeof v === 'object' && !Array.isArray(v)) {
+      var nm = String(v.姓名 || v.名称 || v.name || '').trim();
+      if (!nm) return null;
+      return { name: nm, rank: String(v.位份 || v.品级 || v.rank || defRank || '未册封').trim() || '未册封' };
+    }
+    if (typeof v === 'string') {
+      var s = v.trim();
+      if (!s || /^(?:无|空|暂无|none|null)$/i.test(s)) return null;
+      var m = s.match(/^([^s（(]+)s*[（(]([^）)]+)[）)]$/);
+      if (m) return { name: m[1].trim(), rank: m[2].trim() || defRank || '未册封' };
+      return { name: s, rank: defRank || '未册封' };
+    }
+    return null;
+  }
+  function findPalaceNameByRef(pd, ref) {
+    var parts = String(ref || '').split(':');
+    if (parts.length < 2) return '';
+    var pg = (pd.pages || []).find(function (p) { return p && p.id === parts[0]; });
+    var b = pg && pg.buildings && pg.buildings[parts[1]];
+    return b && b.name ? String(b.name) : '';
+  }
+  function serializePalaceToMvu(pd) {
+    if (!pd || !Array.isArray(pd.pages)) return {};
+    var palacesMap = {};
+    var hasAny = false;
+    pd.pages.forEach(function (pg) {
+      if (!pg || !pg.buildings) return;
+      getPagePlots(pg).forEach(function (pl) {
+        var b = pg.buildings[pl.id];
+        if (!b || !b.name) return;
+        hasAny = true;
+        var stObj = PALACE_STYLES[b.style] || PALACE_STYLES.palace;
+        var lxObj = LUXURY_TIERS[b.luxury] || LUXURY_TIERS.medium;
+        var acObj = ACCESS_LEVELS[b.access] || ACCESS_LEVELS.token;
+        palacesMap[String(b.name)] = {
+          制式: stObj.name,
+          规格: lxObj.name,
+          门禁: acObj.name,
+          用途: b.mode === 'venue' ? '游宴别苑' : '后宫居所',
+          匾额: String(b.motto || ''),
+          标签: Array.isArray(b.tags) ? b.tags.slice(0, 8) : [],
+          备注: String(b.note || ''),
+          主位: (b.main && b.main.name) ? { 姓名: String(b.main.name), 位份: String(b.main.rank || '未册封') } : null,
+          侧位: (Array.isArray(b.sides) ? b.sides : []).filter(function (sd) { return sd && sd.name; }).map(function (sd) {
+            return { 姓名: String(sd.name), 位份: String(sd.rank || '未册封') };
+          }),
+          管事: (b.manager && b.manager.name) ? { 姓名: String(b.manager.name), 位份: String(b.manager.rank || '尚宫女史') } : null,
+          纪事: (Array.isArray(b.logs) ? b.logs : []).slice(-8).map(function (lg) {
+            return { 题: String((lg && lg.t) || '宫廷纪事'), 文: String((lg && lg.text) || '') };
+          })
+        };
+      });
+    });
+    if (!pd.emperorUnlocked && !hasAny) return {};
+    var tunnelsOut = (Array.isArray(pd.tunnels) ? pd.tunnels : []).map(function (tn) {
+      var fn = findPalaceNameByRef(pd, tn.from);
+      var tnNm = findPalaceNameByRef(pd, tn.to);
+      if (!fn || !tnNm) return null;
+      return {
+        起点: fn,
+        终点: tnNm,
+        类型: String(tn.type || '地下暗道'),
+        双向: tn.bidirectional !== false,
+        机关: String(tn.mechanism || ''),
+        秘级: String(tn.secrecy || '天子与本宫主位共知')
+      };
+    }).filter(Boolean);
+    return {
+      已称帝: !!pd.emperorUnlocked,
+      国号帝号: String(pd.dynastyTitle || ''),
+      宫城名: String(pd.complexName || '大晟皇城 · 内廷后宫'),
+      宫殿: palacesMap,
+      暗道: tunnelsOut
+    };
+  }
+  function canonicalMvuPalaceSig(rawMvu) {
+    if (!rawMvu || typeof rawMvu !== 'object' || Array.isArray(rawMvu)) return '{}';
+    var pMap = (rawMvu.宫殿 && typeof rawMvu.宫殿 === 'object' && !Array.isArray(rawMvu.宫殿)) ? rawMvu.宫殿 : {};
+    var pKeys = Object.keys(pMap);
+    var unlocked = !!rawMvu.已称帝 || pKeys.length > 0;
+    if (!unlocked && !rawMvu.国号帝号 && !rawMvu.宫城名 && !(Array.isArray(rawMvu.暗道) && rawMvu.暗道.length)) return '{}';
+    var normP = {};
+    pKeys.sort().forEach(function (k) { normP[k] = pMap[k]; });
+    return JSON.stringify({
+      已称帝: unlocked,
+      国号帝号: String(rawMvu.国号帝号 || ''),
+      宫城名: String(rawMvu.宫城名 || ''),
+      宫殿: normP,
+      暗道: Array.isArray(rawMvu.暗道) ? rawMvu.暗道 : []
+    });
+  }
+  function findFreePlotForNewPalace(pd, pName, spec) {
+    var pages = pd.pages || [];
+    var p1 = pages[0];
+    var mainObj = parseMvuPersonEntry(spec && spec.主位, '未册封');
+    var mode = resolveModeFromMvu(spec && spec.用途);
+    if (p1 && p1.buildings) {
+      if (mainObj && mainObj.rank === '皇后' && !p1.buildings['c-main']) return { pg: p1, plotId: 'c-main' };
+      if ((mode === 'venue' || /紫宸|太极|含元|乾清|御寝/.test(pName)) && !p1.buildings['c-south']) return { pg: p1, plotId: 'c-south' };
+    }
+    for (var pi = 0; pi < pages.length; pi++) {
+      var pg = pages[pi];
+      if (!pg) continue;
+      if (!pg.buildings) pg.buildings = {};
+      var plots = getPagePlots(pg);
+      for (var qi = 0; qi < plots.length; qi++) {
+        var pid = plots[qi].id;
+        if (!pg.buildings[pid]) return { pg: pg, plotId: pid };
+      }
+    }
+    var nextIdx = pages.length + 1;
+    var newPg = { id: 'page-' + nextIdx, name: '外廷新苑·第' + nextIdx + '卷', template: 'courtyard', buildings: {} };
+    pages.push(newPg);
+    var firstPlot = getPagePlots(newPg)[0];
+    return { pg: newPg, plotId: firstPlot ? firstPlot.id : 'g-1' };
+  }
+  function mergeMvuPalaceIntoLocal(rawMvu) {
+    var sig = canonicalMvuPalaceSig(rawMvu);
+    if (sig === state._lastMvuPalaceSig) return false;
+    var pMap = (rawMvu && rawMvu.宫殿 && typeof rawMvu.宫殿 === 'object' && !Array.isArray(rawMvu.宫殿)) ? rawMvu.宫殿 : {};
+    var pNames = Object.keys(pMap).map(function (k) { return String(k || '').trim(); }).filter(Boolean);
+    var unlocked = !!(rawMvu && rawMvu.已称帝) || pNames.length > 0;
+    if (!unlocked) {
+      state._lastMvuPalaceSig = sig;
+      if (state.palaceData && state.palaceData._mvuSynced) {
+        state.palaceData = createEmptyPalaceData();
+        state.activePageId = (state.palaceData.pages[0] && state.palaceData.pages[0].id) || 'page-1';
+        savePalaceData({ syncMvu: false });
+        return true;
+      }
+      return false;
+    }
+
+    if (!state.palaceData || !Array.isArray(state.palaceData.pages) || !state.palaceData.pages.length) {
+      state.palaceData = createEmptyPalaceData();
+    }
+    var pd = state.palaceData;
+    pd.emperorUnlocked = true;
+    pd._mvuSynced = true;
+    if (rawMvu.国号帝号) pd.dynastyTitle = String(rawMvu.国号帝号).trim();
+    if (rawMvu.宫城名) pd.complexName = String(rawMvu.宫城名).trim();
+
+    var prevResidentHome = Object.create(null);
+    var existingByName = Object.create(null);
+    pd.pages.forEach(function (pg) {
+      if (!pg || !pg.buildings) return;
+      Object.keys(pg.buildings).forEach(function (pid) {
+        var b = pg.buildings[pid];
+        if (!b || !b.name) return;
+        existingByName[b.name] = { pg: pg, plotId: pid, building: b };
+        if (b.main && b.main.name) prevResidentHome[b.main.name] = b.name;
+        (b.sides || []).forEach(function (sd) { if (sd && sd.name) prevResidentHome[sd.name] = b.name; });
+      });
+    });
+
+    var keepSet = Object.create(null);
+    pNames.forEach(function (nm) { keepSet[nm] = 1; });
+    pd.pages.forEach(function (pg) {
+      if (!pg || !pg.buildings) return;
+      Object.keys(pg.buildings).forEach(function (pid) {
+        var b = pg.buildings[pid];
+        if (b && b.name && !keepSet[b.name]) delete pg.buildings[pid];
+      });
+    });
+
+    var residentOwner = Object.create(null);
+    pNames.forEach(function (pName) {
+      var spec = (pMap[pName] && typeof pMap[pName] === 'object') ? pMap[pName] : {};
+      var hit = existingByName[pName];
+      var pinKeep = hit && hit.building ? !!hit.building.pinNote : false;
+      var mainP = parseMvuPersonEntry(spec.主位, '未册封');
+      var sidesArr = [];
+      if (Array.isArray(spec.侧位)) {
+        spec.侧位.forEach(function (x) {
+          var pe = parseMvuPersonEntry(x, '未册封');
+          if (pe && (!mainP || pe.name !== mainP.name)) sidesArr.push(pe);
+        });
+      }
+      var mgrP = parseMvuPersonEntry(spec.管事, '尚宫女史');
+      var logsArr = Array.isArray(spec.纪事) ? spec.纪事.slice(-8).map(function (lg) {
+        if (typeof lg === 'string') return { t: '宫廷纪事', text: lg };
+        return { t: String((lg && (lg.题 || lg.t)) || '宫廷纪事'), text: String((lg && (lg.文 || lg.text)) || '') };
+      }).filter(function (lg) { return lg.text; }) : [];
+      var built = {
+        name: pName,
+        style: resolveStyleIdFromMvu(spec.制式),
+        luxury: resolveLuxuryIdFromMvu(spec.规格),
+        access: resolveAccessIdFromMvu(spec.门禁),
+        mode: resolveModeFromMvu(spec.用途),
+        motto: String(spec.匾额 || ''),
+        tags: Array.isArray(spec.标签) ? spec.标签.map(String).filter(Boolean).slice(0, 8) : [],
+        note: String(spec.备注 || ''),
+        pinNote: pinKeep,
+        manager: mgrP,
+        main: mainP,
+        sides: sidesArr,
+        logs: logsArr
+      };
+      if (hit) {
+        hit.pg.buildings[hit.plotId] = built;
+      } else {
+        var spot = findFreePlotForNewPalace(pd, pName, spec);
+        spot.pg.buildings[spot.plotId] = built;
+      }
+      if (mainP) {
+        if (!residentOwner[mainP.name] || prevResidentHome[mainP.name] !== pName) residentOwner[mainP.name] = pName;
+      }
+      sidesArr.forEach(function (sd) {
+        if (!residentOwner[sd.name] || prevResidentHome[sd.name] !== pName) residentOwner[sd.name] = pName;
+      });
+    });
+
+    // Global deduplication across palaces when a resident moves
+    pd.pages.forEach(function (pg) {
+      if (!pg || !pg.buildings) return;
+      Object.keys(pg.buildings).forEach(function (pid) {
+        var b = pg.buildings[pid];
+        if (!b) return;
+        if (b.main && b.main.name && residentOwner[b.main.name] && residentOwner[b.main.name] !== b.name) b.main = null;
+        if (Array.isArray(b.sides)) {
+          b.sides = b.sides.filter(function (sd) {
+            return sd && sd.name && (!residentOwner[sd.name] || residentOwner[sd.name] === b.name) && (!b.main || b.main.name !== sd.name);
+          });
+        }
+      });
+    });
+
+    // Sync tunnels by palace names
+    var nameToRef = Object.create(null);
+    getAllPalacesIndex().forEach(function (x) { if (x && x.name && !nameToRef[x.name]) nameToRef[x.name] = x.ref; });
+    var rawTunnels = Array.isArray(rawMvu.暗道) ? rawMvu.暗道 : [];
+    pd.tunnels = rawTunnels.map(function (tn, tidx) {
+      if (!tn || typeof tn !== 'object') return null;
+      var fRef = nameToRef[String(tn.起点 || '').trim()];
+      var tRef = nameToRef[String(tn.终点 || '').trim()];
+      if (!fRef || !tRef || fRef === tRef) return null;
+      return {
+        id: 'tn-mvu-' + (tidx + 1),
+        from: fRef,
+        to: tRef,
+        type: String(tn.类型 || '地下暗道'),
+        bidirectional: tn.双向 !== false,
+        mechanism: String(tn.机关 || ''),
+        secrecy: String(tn.秘级 || '天子与本宫主位共知')
+      };
+    }).filter(Boolean);
+
+    state._lastMvuPalaceSig = sig;
+    savePalaceData({ syncMvu: false });
+    return true;
+  }
+
+  function savePalaceData(opts) {
+    var syncMvu = !(opts && opts.syncMvu === false);
+    try { var ls = getAtlasLS(); if (ls) ls.setItem(getPalaceStorageKey(), JSON.stringify(state.palaceData)); } catch (_e) {}
+    if (syncMvu && state.palaceData && hostApi && typeof hostApi.commitPalaceMvu === 'function') {
+      state.palaceData._mvuSynced = true;
+      var mvuPayload = serializePalaceToMvu(state.palaceData);
+      state._lastMvuPalaceSig = canonicalMvuPalaceSig(mvuPayload);
+      try {
+        hostApi.commitPalaceMvu(mvuPayload);
+      } catch (_eMvuW) {}
+    }
+    syncPinnedNotesInject();
+    try {
+      if (hostApi && typeof hostApi.onRosterChanged === 'function') hostApi.onRosterChanged();
+      else win.dispatchEvent(new win.CustomEvent('shn-palace-roster-changed'));
+    } catch (_eEvR) {}
   }
 
   function getActivePalacePage() {
@@ -4152,11 +4474,15 @@
     var ck = getAtlasChatKey();
     if (state.loadedChatKey && state.loadedChatKey !== ck) {
       state.loadedChatKey = ck;
+      state._lastMvuPalaceSig = '';
       state.palaceData = loadPalaceData();
       state.activePageId = (state.palaceData.pages[0] && state.palaceData.pages[0].id) || 'page-1';
       state.manualCityPicked = false;
     }
     if (!state.loadedChatKey) state.loadedChatKey = ck;
+    if (Object.prototype.hasOwnProperty.call(stat, '皇城后宫')) {
+      try { mergeMvuPalaceIntoLocal(stat.皇城后宫); } catch (_eMergeP) {}
+    }
 
     var names = [], seenW = Object.create(null);
     function pushPool(pool) {
@@ -4269,7 +4595,7 @@
   }
 
   var bundle = {
-    version: 'v1.7.10',
+    version: 'v1.7.11',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

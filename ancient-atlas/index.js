@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.20 | 万界神豪v1.7.20 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.20/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.23 | 万界神豪v1.7.23 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.23/ancient-atlas/index.js';
 (function () {
   'use strict';
 

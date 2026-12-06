@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.17 | 万界神豪v1.7.17 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.17/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.18 | 万界神豪v1.7.18 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.18/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -1152,12 +1152,21 @@
     if (/公主府|公主殿|公主苑/.test(pName || '')) return 'princess';
     return 'normal';
   }
-  function ensureSpecialPalacePage(pd, roleType) {
+  function ensureSpecialPalacePage(pd, roleType, roleGroup) {
     pd.pages = pd.pages || [];
     if (roleType === 'dowager') {
-      var hitD = pd.pages.find(function (pg) { return pg && (pg.pageRole === 'dowager' || /太后|慈宁|寿康/.test(pg.name || '')); });
-      if (hitD) { hitD.pageRole = 'dowager'; if (!hitD.buildings) hitD.buildings = {}; return hitD; }
-      var pgD = { id: 'page-dowager-' + (pd.pages.length + 1), name: '慈宁寿康 · 太后太妃卷', template: 'imperial', pageRole: 'dowager', buildings: {} };
+      var hitD = pd.pages.find(function (pg) {
+        if (!pg || (pg.pageRole !== 'dowager' && !/太后|慈宁|寿康/.test(pg.name || ''))) return false;
+        pg.pageRole = 'dowager';
+        var bMap = pg.buildings || {};
+        return getPagePlots(pg).some(function (pl) {
+          if (pl.id === 'c-main' && roleGroup === 'dowager_side') return false;
+          return !bMap[pl.id];
+        });
+      });
+      if (hitD) { if (!hitD.buildings) hitD.buildings = {}; return hitD; }
+      var dCount = pd.pages.filter(function (pg) { return pg && pg.pageRole === 'dowager'; }).length;
+      var pgD = { id: 'page-dowager-' + (pd.pages.length + 1), name: dCount ? ('慈宁寿康 · 第' + (dCount + 1) + '卷') : '慈宁寿康 · 太后太妃卷', template: 'imperial', pageRole: 'dowager', buildings: {} };
       pd.pages.push(pgD);
       return pgD;
     }
@@ -1180,7 +1189,7 @@
     var pages = pd.pages || [];
     var roleGroup = detectPalaceRoleGroup(pName, spec);
     if (roleGroup === 'dowager_main' || roleGroup === 'dowager_side') {
-      var pgDow = ensureSpecialPalacePage(pd, 'dowager');
+      var pgDow = ensureSpecialPalacePage(pd, 'dowager', roleGroup);
       if (roleGroup === 'dowager_main') {
         if (!pgDow.buildings['c-main']) return { pg: pgDow, plotId: 'c-main' };
         if (!pgDow.buildings['c-garden']) return { pg: pgDow, plotId: 'c-garden' };

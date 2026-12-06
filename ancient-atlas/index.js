@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.7.23 | 万界神豪v1.7.23 盛唐欧亚舆图与无限翻页皇城后宫独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.23/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.7.24 | 万界神豪v1.7.24 盛唐欧亚舆图与无限翻页皇城后宫独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.24/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -586,8 +586,26 @@
     { name: '采女',     tier: '八品', rankCode: '正八品', color: '#1d4ed8', order: 24 },
     { name: '选侍',     tier: '九品', rankCode: '正九品', color: '#64748b', order: 25 },
     { name: '更衣',     tier: '九品', rankCode: '正九品', color: '#64748b', order: 26 },
-    { name: '尚宫女史', tier: '九品', rankCode: '正九品', color: '#64748b', order: 27 },
-    { name: '贴身宫女', tier: '九品', rankCode: '正九品', color: '#64748b', order: 28 }
+    { name: '尚宫',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 27, group: 'palace_official' },
+    { name: '尚仪',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 28, group: 'palace_official' },
+    { name: '尚服',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 29, group: 'palace_official' },
+    { name: '尚食',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 30, group: 'palace_official' },
+    { name: '尚寝',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 31, group: 'palace_official' },
+    { name: '尚功',     tier: '宫官', rankCode: '正五品宫官', color: '#0e7490', order: 32, group: 'palace_official' },
+    { name: '司记',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 33, group: 'palace_official' },
+    { name: '司言',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 34, group: 'palace_official' },
+    { name: '司籍',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 35, group: 'palace_official' },
+    { name: '司衣',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 36, group: 'palace_official' },
+    { name: '司膳',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 37, group: 'palace_official' },
+    { name: '司设',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 38, group: 'palace_official' },
+    { name: '司制',     tier: '宫官', rankCode: '正六品宫官', color: '#0e7490', order: 39, group: 'palace_official' },
+    { name: '典膳',     tier: '宫官', rankCode: '正七品宫官', color: '#0284c7', order: 40, group: 'palace_official' },
+    { name: '典记',     tier: '宫官', rankCode: '正七品宫官', color: '#0284c7', order: 41, group: 'palace_official' },
+    { name: '掌膳',     tier: '宫官', rankCode: '正八品宫官', color: '#0369a1', order: 42, group: 'palace_official' },
+    { name: '掌记',     tier: '宫官', rankCode: '正八品宫官', color: '#0369a1', order: 43, group: 'palace_official' },
+    { name: '尚宫女史', tier: '宫人', rankCode: '流外无品', color: '#78716c', order: 44, group: 'palace_servant' },
+    { name: '掌事姑姑', tier: '宫人', rankCode: '无品宫人', color: '#78716c', order: 45, group: 'palace_servant' },
+    { name: '贴身宫女', tier: '宫人', rankCode: '无品宫人', color: '#78716c', order: 46, group: 'palace_servant' }
   ];
   function getRankMeta(rankName) {
     return PALACE_RANKS.find(function (r) { return r.name === rankName; }) || { name: rankName || '未册封', tier: '未册封', rankCode: '未入品', color: '#8b7355', order: 99, group: 'normal' };
@@ -596,7 +614,7 @@
     var rk = String(rankName || '').trim();
     if (!rk) return 'normal';
     var meta = PALACE_RANKS.find(function (r) { return r.name === rk; });
-    if (meta && meta.group) return meta.group;
+    if (meta && meta.group && meta.group !== 'palace_official' && meta.group !== 'palace_servant') return meta.group;
     if (/太后/.test(rk)) return 'dowager_main';
     if (/太妃|太嫔/.test(rk)) return 'dowager_side';
     if (/公主|郡主|县主/.test(rk)) return 'princess';
@@ -607,6 +625,8 @@
     var g1 = PALACE_RANKS.filter(function (r) { return r.group === 'dowager_main' || r.group === 'dowager_side'; });
     var g2 = PALACE_RANKS.filter(function (r) { return r.group === 'princess'; });
     var g3 = PALACE_RANKS.filter(function (r) { return !r.group || r.group === 'normal'; });
+    var g4 = PALACE_RANKS.filter(function (r) { return r.group === 'palace_official'; });
+    var g5 = PALACE_RANKS.filter(function (r) { return r.group === 'palace_servant'; });
     var mk = function (arr) {
       return arr.map(function (r) {
         return '<option value="' + r.name + '"' + (r.name === sel ? ' selected' : '') + '>' + r.rankCode + ' · ' + r.name + '</option>';
@@ -614,7 +634,9 @@
     };
     return '<optgroup label="皇室尊长（太后 / 太妃）">' + mk(g1) + '</optgroup>'
       + '<optgroup label="皇室宗室（公主 / 郡主）">' + mk(g2) + '</optgroup>'
-      + '<optgroup label="中宫与内命妇（皇后 / 九品）">' + mk(g3) + '</optgroup>';
+      + '<optgroup label="中宫与内命妇（皇后 / 九品）">' + mk(g3) + '</optgroup>'
+      + '<optgroup label="内廷六尚宫官（非妃嫔）">' + mk(g4) + '</optgroup>'
+      + '<optgroup label="内廷无品宫人（女史 / 宫女）">' + mk(g5) + '</optgroup>';
   }
 
   var PALACE_RANDOM_NAMES = [

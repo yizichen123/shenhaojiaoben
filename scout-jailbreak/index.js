@@ -1,5 +1,5 @@
-// shenhaojiaoben/scout-jailbreak v1.7.28 | 万界神豪v1.7.28 星探破限独立模块（原版中文/ATRI-A/ATRI-B三预设 + 防劫持）
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.28/scout-jailbreak/index.js';
+// shenhaojiaoben/scout-jailbreak v1.7.29 | 万界神豪v1.7.29 星探破限独立模块（原版中文/ATRI-A/ATRI-B三预设 + 防劫持）
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.29/scout-jailbreak/index.js';
 (function () {
   'use strict';
 

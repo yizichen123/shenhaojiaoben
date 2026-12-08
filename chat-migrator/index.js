@@ -1,0 +1,2115 @@
+// shenhaojiaoben/chat-migrator v1.2.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
+// 功能：
+//   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)及外部导入世界书、9组本地状态无损迁至新版卡；
+//   2. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件）；
+//   3. 高楼层减负不伤记忆：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案；
+//   4. 同卡瘦身新会话：一键将当前高楼层卡顿会话精简开新（原旧会话 100% 保留不伤）；
+//   5. 末楼 MVU 重处理 + 可拉取模型的配置插头：支持自配 OpenAI 兼容端点拉取模型列表或走酒馆模型，对最后一楼重新执行 MVU 变量结算（支持一键撤销回退）。
+(function () {
+  'use strict';
+
+  var VERSION = '1.2.0';
+  var RUNTIME_KEY = '__shnChatMigratorRuntime';
+  var STYLE_ID = 'shn-chat-migrator-style';
+  var MODAL_ID = 'shn-chat-migrator-modal';
+  var MENU_ITEM_ID = 'shn-chat-migrator-menu-item';
+  var BUTTON_LABEL = '📦 一键版本迁移';
+
+  var helperWindow = window;
+  var hostWindow = resolveHostWindow();
+
+  var prev = (helperWindow && helperWindow[RUNTIME_KEY]) || (hostWindow && hostWindow[RUNTIME_KEY]);
+  if (prev && typeof prev.destroy === 'function') {
+    try { prev.destroy('replace'); } catch (e) {}
+  }
+
+  var runtime = {
+    version: VERSION,
+    destroyed: false,
+    disposers: [],
+    observers: [],
+    timers: [],
+    destroy: destroy,
+    open: openMigratorModal
+  };
+  try { helperWindow[RUNTIME_KEY] = runtime; } catch (e) {}
+  try { hostWindow[RUNTIME_KEY] = runtime; } catch (e) {}
+
+  function resolveHostWindow() {
+    var cur = window;
+    try {
+      for (var i = 0; i < 8; i++) {
+        if (!cur.parent || cur.parent === cur) break;
+        void cur.parent.document.body;
+        cur = cur.parent;
+      }
+    } catch (e) {}
+    return cur;
+  }
+
+  function getHostDocument() {
+    try { if (hostWindow && hostWindow.document) return hostWindow.document; } catch (e) {}
+    return document;
+  }
+
+  function getStContext() {
+    var wins = [hostWindow, helperWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try {
+        var st = wins[i] && wins[i].SillyTavern;
+        if (st && typeof st.getContext === 'function') {
+          var ctx = st.getContext();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function getTavernHelperApi() {
+    try { if (typeof TavernHelper !== 'undefined' && TavernHelper) return TavernHelper; } catch (e) {}
+    var wins = [helperWindow, hostWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try { if (wins[i] && wins[i].TavernHelper) return wins[i].TavernHelper; } catch (e) {}
+    }
+    return null;
+  }
+
+  function getRequestHeaders(ctx) {
+    try {
+      if (ctx && typeof ctx.getRequestHeaders === 'function') return ctx.getRequestHeaders();
+    } catch (e) {}
+    try {
+      if (hostWindow && typeof hostWindow.getRequestHeaders === 'function') return hostWindow.getRequestHeaders();
+    } catch (e2) {}
+    return { 'Content-Type': 'application/json' };
+  }
+
+  function hostFetch(url, options) {
+    var fn = (hostWindow && typeof hostWindow.fetch === 'function') ? hostWindow.fetch.bind(hostWindow) : fetch;
+    return fn(url, options);
+  }
+
+  function cloneDeep(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function generateUuid() {
+    try {
+      if (hostWindow && hostWindow.crypto && typeof hostWindow.crypto.randomUUID === 'function') {
+        return hostWindow.crypto.randomUUID();
+      }
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+    } catch (e) {}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      var v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  function escHtml(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatBytes(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  // 解析角色卡所属系列与版本号（确保 万界神豪v1.x > 都市神豪7.7.x > 普通卡）
+  function parseCardVersionMeta(charObj) {
+    var name = String((charObj && charObj.name) || '').trim();
+    var charVer = String((charObj && charObj.data && charObj.data.character_version) || '').trim();
+    var combined = name + ' ' + charVer;
+    var isWanjie = /万界神豪/.test(combined);
+    var isDushi = /都市神豪/.test(combined);
+    var seriesTier = isWanjie ? 2 : (isDushi ? 1 : 0);
+    var verMatch = name.match(/(?:[vV]|完整版|版本)?\s*(\d+(?:\.\d+)+)/) || charVer.match(/(?:[vV]|完整版|版本)?\s*(\d+(?:\.\d+)+)/);
+    var parts = verMatch ? verMatch[1].split('.').map(function (n) { return parseInt(n, 10) || 0; }) : [0];
+    var verLabel = verMatch ? ('v' + verMatch[1]) : (charVer || '未标版本');
+    return {
+      isSeries: seriesTier > 0,
+      seriesTier: seriesTier,
+      parts: parts,
+      verLabel: verLabel
+    };
+  }
+
+  function compareVersionMetaDesc(a, b) {
+    if (a.seriesTier !== b.seriesTier) return b.seriesTier - a.seriesTier;
+    var len = Math.max(a.parts.length, b.parts.length);
+    for (var i = 0; i < len; i++) {
+      var av = a.parts[i] || 0;
+      var bv = b.parts[i] || 0;
+      if (av !== bv) return bv - av;
+    }
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  }
+
+  function getPrimaryWorldName(charObj) {
+    try {
+      var extW = charObj && charObj.data && charObj.data.extensions && charObj.data.extensions.world;
+      if (extW && typeof extW === 'string') return extW.trim();
+      var cbName = charObj && charObj.data && charObj.data.character_book && charObj.data.character_book.name;
+      if (cbName && typeof cbName === 'string') return cbName.trim();
+    } catch (e) {}
+    return '';
+  }
+
+  function classifyAndSortCharacters(characters, showAll) {
+    var list = Array.isArray(characters) ? characters : [];
+    var enriched = [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || !c.name || !c.avatar) continue;
+      var meta = parseCardVersionMeta(c);
+      if (!showAll && !meta.isSeries) continue;
+      enriched.push({
+        chid: i,
+        char: c,
+        name: String(c.name),
+        avatar: String(c.avatar),
+        worldName: getPrimaryWorldName(c),
+        seriesTier: meta.seriesTier,
+        isSeries: meta.isSeries,
+        parts: meta.parts,
+        verLabel: meta.verLabel
+      });
+    }
+    if (!enriched.length && !showAll && list.length) {
+      return classifyAndSortCharacters(list, true);
+    }
+    enriched.sort(compareVersionMetaDesc);
+    return enriched;
+  }
+
+  async function apiPostJson(ctx, url, body) {
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, getRequestHeaders(ctx));
+    var res = await hostFetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body || {})
+    });
+    if (!res.ok) {
+      var errTxt = '';
+      try { errTxt = await res.text(); } catch (e) {}
+      throw new Error('接口请求失败 ' + url + ' (' + res.status + '): ' + (errTxt || res.statusText));
+    }
+    var rawText = await res.text();
+    if (!rawText) return { ok: true };
+    try { return JSON.parse(rawText); } catch (eParse) { return { ok: true, text: rawText }; }
+  }
+
+  async function fetchCharacterChats(ctx, avatarUrl) {
+    var data = await apiPostJson(ctx, '/api/characters/chats', {
+      avatar_url: avatarUrl,
+      simple: false,
+      metadata: true
+    });
+    if (!Array.isArray(data)) return [];
+    return data.map(function (row) {
+      var fileName = String(row.file_name || '');
+      var fileId = String(row.file_id || fileName.replace(/\.jsonl$/i, ''));
+      return {
+        fileName: fileName || (fileId + '.jsonl'),
+        fileId: fileId,
+        lastMes: String(row.last_mes || ''),
+        preview: String(row.mes || ''),
+        itemsCount: Number(row.chat_items) || 0,
+        fileSize: String(row.file_size || '')
+      };
+    }).filter(function (x) { return !!x.fileId; });
+  }
+
+  async function fetchRawChatArray(ctx, charObj, fileId) {
+    var res = await apiPostJson(ctx, '/api/chats/get', {
+      ch_name: charObj.name,
+      file_name: fileId,
+      avatar_url: charObj.avatar
+    });
+    return Array.isArray(res) ? res : [];
+  }
+
+  async function ensureTargetChatDirectory(ctx, targetChar) {
+    await apiPostJson(ctx, '/api/chats/get', {
+      ch_name: targetChar.name,
+      file_name: '',
+      avatar_url: targetChar.avatar
+    });
+  }
+
+  function resolveUniqueFileId(desiredFileId, existingIdsSet, suffixTag) {
+    var base = String(desiredFileId || '').replace(/\.jsonl$/i, '').trim() || ('migrated_' + Date.now());
+    if (!existingIdsSet[base]) {
+      existingIdsSet[base] = true;
+      return base;
+    }
+    var cleanTag = String(suffixTag || '迁入').replace(/[^\w.\-\u4e00-\u9fa5]+/g, '');
+    var candidate = base + '_' + cleanTag;
+    if (!existingIdsSet[candidate]) {
+      existingIdsSet[candidate] = true;
+      return candidate;
+    }
+    var n = 2;
+    while (existingIdsSet[candidate + '_' + n]) n++;
+    var finalId = candidate + '_' + n;
+    existingIdsSet[finalId] = true;
+    return finalId;
+  }
+
+  function inspectChatPayloadStats(chatArr) {
+    var acuMsgCount = 0;
+    var acuGuideFound = false;
+    var acuVectorEnabled = false;
+    var mvuFloorCount = 0;
+    var kdnAgentFound = false;
+
+    if (!Array.isArray(chatArr) || !chatArr.length) {
+      return { floors: 0, acuMsgCount: 0, acuGuideFound: false, acuVectorEnabled: false, mvuFloorCount: 0, kdnAgentFound: false };
+    }
+
+    var header = chatArr[0] && typeof chatArr[0] === 'object' ? chatArr[0] : {};
+    var meta = header.chat_metadata && typeof header.chat_metadata === 'object' ? header.chat_metadata : {};
+    if (meta.TavernDB_ACU_ScopedConfig || meta.TavernDB_ACU_InternalSheetGuide || meta.TavernDB_ACU_TableHeaderGuide ||
+        header.TavernDB_ACU_ScopedConfig || header.TavernDB_ACU_InternalSheetGuide) {
+      acuGuideFound = true;
+    }
+    if (meta.variables && meta.variables.kdn_char_agent) kdnAgentFound = true;
+
+    for (var i = 1; i < chatArr.length; i++) {
+      var msg = chatArr[i];
+      if (!msg || typeof msg !== 'object') continue;
+      if (msg.TavernDB_ACU_IsolatedData || msg.TavernDB_ACU_IndependentData || msg.TavernDB_ACU_Data ||
+          msg.TavernDB_ACU_SummaryData || msg.TavernDB_ACU_NativeSwipeState) {
+        acuMsgCount++;
+      }
+      if (msg.TavernDB_ACU_ScopedConfig || msg.TavernDB_ACU_InternalSheetGuide) {
+        acuGuideFound = true;
+      }
+      var isoStr = '';
+      try {
+        if (msg.TavernDB_ACU_IsolatedData) {
+          isoStr = typeof msg.TavernDB_ACU_IsolatedData === 'string'
+            ? msg.TavernDB_ACU_IsolatedData
+            : JSON.stringify(msg.TavernDB_ACU_IsolatedData);
+        }
+      } catch (e) {}
+      if (isoStr && (isoStr.indexOf('summaryVectorIndexState') >= 0 || isoStr.indexOf('summaryVectorIndexManifest') >= 0)) {
+        acuVectorEnabled = true;
+      }
+      if (msg.variables && typeof msg.variables === 'object') {
+        var hasStat = Array.isArray(msg.variables)
+          ? msg.variables.some(function (v) { return v && typeof v === 'object' && v.stat_data; })
+          : !!msg.variables.stat_data;
+        if (hasStat) mvuFloorCount++;
+      }
+    }
+
+    return {
+      floors: Math.max(0, chatArr.length - 1),
+      acuMsgCount: acuMsgCount,
+      acuGuideFound: acuGuideFound,
+      acuVectorEnabled: acuVectorEnabled,
+      mvuFloorCount: mvuFloorCount,
+      kdnAgentFound: kdnAgentFound
+    };
+  }
+
+  function replaceAvatarRef(val, srcAvatar, targetAvatar) {
+    if (!val || typeof val !== 'string' || !srcAvatar || !targetAvatar) return val;
+    var out = val;
+    var encSrc = encodeURIComponent(srcAvatar);
+    var encDst = encodeURIComponent(targetAvatar);
+    if (out.indexOf(srcAvatar) >= 0) out = out.split(srcAvatar).join(targetAvatar);
+    if (encSrc !== srcAvatar && out.indexOf(encSrc) >= 0) out = out.split(encSrc).join(encDst);
+    return out;
+  }
+
+  // ==================== 旧世界书残键清理与可选移除 ====================
+
+  function isSeriesWorldName(name) {
+    return /^(?:万界神豪|都市神豪)/.test(String(name || '').trim());
+  }
+
+  // 从 chat_metadata.variables 与每楼 variables.initialized_lorebooks 中移除旧版世界书残键（绝不动新版与无关世界书）
+  function cleanOldLorebookRefs(chatArr, srcWorldName, dstWorldName) {
+    if (!Array.isArray(chatArr) || !chatArr.length) return [];
+    var removedSet = Object.create(null);
+    var srcW = String(srcWorldName || '').trim();
+    var dstW = String(dstWorldName || '').trim();
+    var sameWorld = !!(srcW && dstW && srcW === dstW);
+
+    function shouldRemoveBookKey(bookKey) {
+      var k = String(bookKey || '').trim();
+      if (!k) return false;
+      if (dstW && k === dstW) return false;
+      if (!sameWorld && srcW && k === srcW) return true;
+      if (isSeriesWorldName(k) && (!dstW || k !== dstW)) return true;
+      return false;
+    }
+
+    function cleanVarsObj(varsObj) {
+      if (!varsObj || typeof varsObj !== 'object') return;
+      if (varsObj.initialized_lorebooks && typeof varsObj.initialized_lorebooks === 'object' && !Array.isArray(varsObj.initialized_lorebooks)) {
+        Object.keys(varsObj.initialized_lorebooks).forEach(function (bk) {
+          if (shouldRemoveBookKey(bk)) {
+            delete varsObj.initialized_lorebooks[bk];
+            removedSet[bk] = true;
+          }
+        });
+      }
+    }
+
+    var header = chatArr[0];
+    if (header && header.chat_metadata && typeof header.chat_metadata === 'object') {
+      if (!sameWorld && srcW && header.chat_metadata.world_info === srcW) {
+        delete header.chat_metadata.world_info;
+        removedSet[srcW] = true;
+      }
+      if (header.chat_metadata.variables) cleanVarsObj(header.chat_metadata.variables);
+    }
+
+    for (var i = 1; i < chatArr.length; i++) {
+      var msg = chatArr[i];
+      if (!msg || typeof msg !== 'object') continue;
+      if (Array.isArray(msg.variables)) {
+        for (var vi = 0; vi < msg.variables.length; vi++) cleanVarsObj(msg.variables[vi]);
+      } else if (msg.variables && typeof msg.variables === 'object') {
+        cleanVarsObj(msg.variables);
+      }
+    }
+
+    return Object.keys(removedSet);
+  }
+
+  async function unbindOrDeleteOldWorldbook(ctx, srcWorldName, dstWorldName, deleteFile) {
+    var srcW = String(srcWorldName || '').trim();
+    var dstW = String(dstWorldName || '').trim();
+    var res = { globalUnbound: false, fileDeleted: false, reason: '' };
+    if (!srcW || !dstW || srcW === dstW) {
+      res.reason = '同世界书或未绑定，跳过旧书移除';
+      return res;
+    }
+
+    var th = getTavernHelperApi();
+    try {
+      if (th && typeof th.getGlobalWorldbookNames === 'function' && typeof th.rebindGlobalWorldbooks === 'function') {
+        var gNames = th.getGlobalWorldbookNames() || [];
+        if (Array.isArray(gNames) && gNames.indexOf(srcW) >= 0) {
+          await th.rebindGlobalWorldbooks(gNames.filter(function (n) { return n !== srcW; }));
+          res.globalUnbound = true;
+        }
+      }
+    } catch (eUnbind) {}
+
+    if (deleteFile === true) {
+      try {
+        if (th && typeof th.deleteWorldbook === 'function') {
+          var okDel = await th.deleteWorldbook(srcW);
+          res.fileDeleted = !!okDel;
+        } else {
+          await apiPostJson(ctx, '/api/worldinfo/delete', { name: srcW });
+          res.fileDeleted = true;
+        }
+      } catch (eDel) {
+        res.reason = '删除旧世界书失败：' + (eDel && eDel.message ? eDel.message : String(eDel));
+      }
+    }
+    return res;
+  }
+
+  // ==================== ACU 全量数据库提取、楼层裁剪与灌回 ====================
+
+  var ACU_MSG_DELTA_FIELDS = [
+    'TavernDB_ACU_IsolatedData',
+    'TavernDB_ACU_NativeSwipeState',
+    'TavernDB_ACU_IndependentData',
+    'TavernDB_ACU_Data',
+    'TavernDB_ACU_SummaryData',
+    'TavernDB_ACU_Identity',
+    'TavernDB_ACU_LocalMessageAnchor',
+    'TavernDB_ACU_ModifiedKeys',
+    'TavernDB_ACU_UpdateGroupKeys',
+    '_acu_local_template_base_state_seeded'
+  ];
+
+  function hasAnySheetKey(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    return Object.keys(obj).some(function (k) { return k.indexOf('sheet_') === 0; });
+  }
+
+  // 离线兜底：遍历旧聊全部楼层合并 ACU 表格（当未打开该聊或未安装 ACU 时仍保住全部历史表）
+  function extractMergedAcuFromRawChat(rawChatArr) {
+    if (!Array.isArray(rawChatArr) || rawChatArr.length <= 1) return null;
+    var merged = null;
+
+    function absorbContainer(container) {
+      if (!container || typeof container !== 'object') return;
+      var ind = container.independentData && typeof container.independentData === 'object' ? container.independentData : container;
+      if (!ind || typeof ind !== 'object') return;
+      Object.keys(ind).forEach(function (k) {
+        if (k === 'mate' || k.indexOf('sheet_') === 0) {
+          if (!merged) merged = { mate: { type: 'chatSheets', version: 1 } };
+          merged[k] = cloneDeep(ind[k]);
+        }
+      });
+    }
+
+    for (var i = 1; i < rawChatArr.length; i++) {
+      var msg = rawChatArr[i];
+      if (!msg || typeof msg !== 'object') continue;
+      if (msg.TavernDB_ACU_IsolatedData) {
+        var iso = msg.TavernDB_ACU_IsolatedData;
+        if (typeof iso === 'string') {
+          try { iso = JSON.parse(iso); } catch (e) { iso = null; }
+        }
+        if (iso && typeof iso === 'object') {
+          if (iso['']) absorbContainer(iso['']);
+          else {
+            Object.keys(iso).forEach(function (tag) { absorbContainer(iso[tag]); });
+          }
+        }
+      }
+      if (msg.TavernDB_ACU_IndependentData) absorbContainer(msg.TavernDB_ACU_IndependentData);
+      if (msg.TavernDB_ACU_Data) absorbContainer(msg.TavernDB_ACU_Data);
+    }
+
+    return hasAnySheetKey(merged) ? merged : null;
+  }
+
+  function findAcuApi() {
+    var wins = [hostWindow, helperWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try {
+        if (wins[i] && wins[i].AutoCardUpdaterAPI) return wins[i].AutoCardUpdaterAPI;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function waitForAcuChatMatch(expectedChatId, timeoutMs) {
+    var deadline = Date.now() + (timeoutMs || 2500);
+    while (Date.now() < deadline) {
+      var api = findAcuApi();
+      if (api && typeof api.exportTableAsJson === 'function') {
+        if (typeof api.getTableHistoryContext !== 'function') return api;
+        try {
+          var hc = api.getTableHistoryContext();
+          if (!expectedChatId || (hc && hc.chatId === expectedChatId)) return api;
+        } catch (e) {}
+      }
+      await new Promise(function (r) { setTimeout(r, 180); });
+    }
+    return findAcuApi();
+  }
+
+  async function captureFullAcuSnapshot(ctx, srcItem, oldFileId, rawChatArr) {
+    var acuApi = findAcuApi();
+    if (acuApi && typeof acuApi.exportTableAsJson === 'function') {
+      try {
+        var curChatId = '';
+        try {
+          curChatId = String((typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) || '');
+        } catch (eId) {}
+        var curChid = ctx.characterId !== undefined ? ctx.characterId : ctx.this_chid;
+        if (curChatId !== oldFileId || (curChid !== undefined && Number(curChid) !== Number(srcItem.chid))) {
+          if (typeof ctx.selectCharacterById === 'function') await ctx.selectCharacterById(srcItem.chid, { switchMenu: true });
+          if (typeof ctx.openCharacterChat === 'function') await ctx.openCharacterChat(oldFileId);
+          acuApi = await waitForAcuChatMatch(oldFileId, 2800);
+        }
+        if (acuApi && typeof acuApi.exportTableAsJson === 'function') {
+          var liveExport = acuApi.exportTableAsJson();
+          if (hasAnySheetKey(liveExport)) {
+            return { data: cloneDeep(liveExport), source: 'acu_live_api' };
+          }
+        }
+      } catch (eExp) {}
+    }
+    var fallback = extractMergedAcuFromRawChat(rawChatArr);
+    return fallback ? { data: fallback, source: 'jsonl_fallback' } : null;
+  }
+
+  // 根据用户选择的楼层范围裁剪，默认保留 0 楼，并清理历史楼层废稿 Swipe
+  function sliceChatFloors(rawChatArr, floorSpec, fullAcuSnapshot) {
+    if (!Array.isArray(rawChatArr) || !rawChatArr.length) {
+      throw new Error('来源聊天为空或格式无效，无法迁移');
+    }
+    var totalFloors = rawChatArr.length - 1;
+    var spec = floorSpec || { mode: 'all' };
+    var mode = spec.mode || 'all';
+    if (mode === 'all' || totalFloors <= 1) {
+      return { chatArr: cloneDeep(rawChatArr), trimmed: false, keptFloors: totalFloors, originalFloors: totalFloors };
+    }
+
+    var lo = 0;
+    var hi = totalFloors - 1;
+    if (mode === 'last10') lo = Math.max(0, totalFloors - 10);
+    else if (mode === 'last20') lo = Math.max(0, totalFloors - 20);
+    else if (mode === 'last30') lo = Math.max(0, totalFloors - 30);
+    else if (mode === 'custom') {
+      var s = parseInt(spec.startFloor, 10);
+      var e = parseInt(spec.endFloor, 10);
+      if (!Number.isFinite(s)) s = 0;
+      if (!Number.isFinite(e)) e = totalFloors - 1;
+      s = Math.max(0, Math.min(totalFloors - 1, s));
+      e = Math.max(0, Math.min(totalFloors - 1, e));
+      lo = Math.min(s, e);
+      hi = Math.max(s, e);
+    }
+
+    var keepSet = Object.create(null);
+    if (spec.keepFloorZero !== false && totalFloors > 0) keepSet[0] = true;
+    for (var f = lo; f <= hi; f++) keepSet[f] = true;
+    var keepIndices = Object.keys(keepSet).map(Number).sort(function (a, b) { return a - b; });
+
+    var sliced = [cloneDeep(rawChatArr[0])];
+    var lastAiPosInSliced = -1;
+
+    for (var ki = 0; ki < keepIndices.length; ki++) {
+      var floorIdx = keepIndices[ki];
+      var msg = cloneDeep(rawChatArr[floorIdx + 1]);
+      var isVeryLast = (ki === keepIndices.length - 1);
+
+      // 历史楼层：只保留当前选中那条 Swipe，清理废稿分支与冗余变量数组
+      if (!isVeryLast && Array.isArray(msg.swipes) && msg.swipes.length > 1) {
+        var sid = Number.isInteger(msg.swipe_id) && msg.swipe_id >= 0 && msg.swipe_id < msg.swipes.length ? msg.swipe_id : 0;
+        msg.swipes = [msg.swipes[sid]];
+        msg.swipe_id = 0;
+        if (Array.isArray(msg.swipe_info) && msg.swipe_info.length > sid) {
+          msg.swipe_info = [msg.swipe_info[sid]];
+        }
+        if (Array.isArray(msg.variables) && msg.variables.length > sid) {
+          msg.variables = [msg.variables[sid]];
+        }
+      }
+
+      // 剥离被截断楼层上残缺的 ACU V2 delta 帧，改由完整基线重灌
+      for (var fi = 0; fi < ACU_MSG_DELTA_FIELDS.length; fi++) {
+        delete msg[ACU_MSG_DELTA_FIELDS[fi]];
+      }
+
+      sliced.push(msg);
+      if (!msg.is_user) lastAiPosInSliced = sliced.length - 1;
+    }
+
+    // 离线兜底锚定：把完整合并后的 ACU 表预先挂在最后一楼 AI 消息上，即使未装/暂关 ACU 也能完整保存，若已装 ACU 还会用 importTableAsJson 正式入库
+    if (fullAcuSnapshot && fullAcuSnapshot.data && lastAiPosInSliced > 0) {
+      var sheetKeys = Object.keys(fullAcuSnapshot.data).filter(function (k) { return k.indexOf('sheet_') === 0; });
+      if (sheetKeys.length) {
+        sliced[lastAiPosInSliced].TavernDB_ACU_IsolatedData = {
+          '': {
+            independentData: cloneDeep(fullAcuSnapshot.data),
+            modifiedKeys: sheetKeys,
+            updateGroupKeys: []
+          }
+        };
+        sliced[lastAiPosInSliced].TavernDB_ACU_IndependentData = cloneDeep(fullAcuSnapshot.data);
+      }
+    }
+
+    return {
+      chatArr: sliced,
+      trimmed: true,
+      keptFloors: sliced.length - 1,
+      originalFloors: totalFloors
+    };
+  }
+
+  function transformChatForTarget(rawChatArr, srcChar, targetChar, options) {
+    if (!Array.isArray(rawChatArr) || !rawChatArr.length) {
+      throw new Error('来源聊天为空或格式无效，无法迁移');
+    }
+    var opts = options || {};
+    var cloned = cloneDeep(rawChatArr);
+    var header = cloned[0] && typeof cloned[0] === 'object' ? cloned[0] : (cloned[0] = {});
+    var oldHeaderCharName = String(header.character_name || srcChar.name || '');
+
+    header.character_name = targetChar.name;
+    if (!header.chat_metadata || typeof header.chat_metadata !== 'object') {
+      header.chat_metadata = {};
+    }
+    header.chat_metadata.integrity = generateUuid();
+
+    for (var i = 1; i < cloned.length; i++) {
+      var msg = cloned[i];
+      if (!msg || typeof msg !== 'object') continue;
+      if (!msg.is_user && (msg.name === srcChar.name || (oldHeaderCharName && msg.name === oldHeaderCharName))) {
+        msg.name = targetChar.name;
+      }
+      if (typeof msg.force_avatar === 'string' && msg.force_avatar) {
+        msg.force_avatar = replaceAvatarRef(msg.force_avatar, srcChar.avatar, targetChar.avatar);
+      }
+      if (Array.isArray(msg.swipe_info)) {
+        for (var si = 0; si < msg.swipe_info.length; si++) {
+          var sInfo = msg.swipe_info[si];
+          if (sInfo && typeof sInfo === 'object' && sInfo.extra && typeof sInfo.extra === 'object') {
+            if (typeof sInfo.extra.force_avatar === 'string') {
+              sInfo.extra.force_avatar = replaceAvatarRef(sInfo.extra.force_avatar, srcChar.avatar, targetChar.avatar);
+            }
+          }
+        }
+      }
+    }
+
+    var removedLorebooks = cleanOldLorebookRefs(cloned, opts.srcWorldName, opts.dstWorldName);
+    return { chatArr: cloned, removedLorebooks: removedLorebooks };
+  }
+
+  function cloneChatLocalStorage(oldChatId, newChatId) {
+    if (!oldChatId || !newChatId) return { copied: 0, inherited: 0 };
+    var prefixes = [
+      'shn_ancient_palace_v1::',
+      'shenhao-archive-bonds::',
+      'shenhao-mingqi-v71::',
+      'shn_wardrobe_state_v1::',
+      'shenhao-wardrobe-chat-v1::',
+      'shenhao-pose-overrides::',
+      'shn_ancient_exempt_roles::',
+      'shenhao-cultivate-state::',
+      'shenhao-target-details-'
+    ];
+    var stores = [];
+    try { if (hostWindow && hostWindow.localStorage) stores.push(hostWindow.localStorage); } catch (e) {}
+    try { if (helperWindow && helperWindow.localStorage && stores.indexOf(helperWindow.localStorage) < 0) stores.push(helperWindow.localStorage); } catch (e) {}
+
+    if (oldChatId === newChatId) {
+      var inherited = 0;
+      var seenSame = Object.create(null);
+      for (var si0 = 0; si0 < stores.length; si0++) {
+        var ls0 = stores[si0];
+        for (var pi0 = 0; pi0 < prefixes.length; pi0++) {
+          var k0 = prefixes[pi0] + oldChatId;
+          if (seenSame[k0]) continue;
+          try {
+            var v0 = ls0.getItem(k0);
+            if (v0 !== null && v0 !== undefined) { seenSame[k0] = true; inherited++; }
+          } catch (e0) {}
+        }
+      }
+      return { copied: 0, inherited: inherited };
+    }
+
+    var copied = 0;
+    var seenKeys = Object.create(null);
+    for (var si = 0; si < stores.length; si++) {
+      var ls = stores[si];
+      for (var pi = 0; pi < prefixes.length; pi++) {
+        var srcKey = prefixes[pi] + oldChatId;
+        var dstKey = prefixes[pi] + newChatId;
+        if (seenKeys[dstKey]) continue;
+        try {
+          var val = ls.getItem(srcKey);
+          if (val !== null && val !== undefined) {
+            ls.setItem(dstKey, val);
+            seenKeys[dstKey] = true;
+            copied++;
+          }
+        } catch (e2) {}
+      }
+    }
+    return { copied: copied, inherited: 0 };
+  }
+
+  function isAcuExternalImportedEntry(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    var name = String(entry.comment || entry.name || '').trim();
+    if (!name) return false;
+    return name.indexOf('外部导入-') === 0 || name.indexOf('TavernDB-ACU-Imported') >= 0;
+  }
+
+  async function syncAcuExternalWorldbook(ctx, srcWorldName, dstWorldName) {
+    if (!srcWorldName || !dstWorldName || srcWorldName === dstWorldName) {
+      return { copied: 0, skipped: 0, reason: !srcWorldName || !dstWorldName ? '未绑定主世界书' : '同世界书无需合并' };
+    }
+    var srcWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: srcWorldName });
+    var dstWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: dstWorldName });
+    if (!srcWorld || !srcWorld.entries || !dstWorld || !dstWorld.entries) {
+      return { copied: 0, skipped: 0, reason: '世界书数据读取为空' };
+    }
+
+    var srcEntriesObj = srcWorld.entries;
+    var srcList = Array.isArray(srcEntriesObj)
+      ? srcEntriesObj
+      : Object.keys(srcEntriesObj).map(function (k) { return srcEntriesObj[k]; });
+
+    var importables = srcList.filter(isAcuExternalImportedEntry);
+    if (!importables.length) {
+      return { copied: 0, skipped: 0, reason: '旧卡无外部导入条目' };
+    }
+
+    var dstIsArray = Array.isArray(dstWorld.entries);
+    var dstList = dstIsArray
+      ? dstWorld.entries
+      : Object.keys(dstWorld.entries).map(function (k) { return dstWorld.entries[k]; });
+
+    var existingComments = Object.create(null);
+    var maxUid = 0;
+    dstList.forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var c = String(e.comment || e.name || '').trim();
+      if (c) existingComments[c] = true;
+      var u = Number(e.uid);
+      if (Number.isFinite(u) && u > maxUid) maxUid = u;
+    });
+
+    var copied = 0;
+    var skipped = 0;
+    importables.forEach(function (entry) {
+      var c = String(entry.comment || entry.name || '').trim();
+      if (!c || existingComments[c]) {
+        skipped++;
+        return;
+      }
+      maxUid++;
+      var copyEntry = cloneDeep(entry);
+      copyEntry.uid = maxUid;
+      if (dstIsArray) dstWorld.entries.push(copyEntry);
+      else dstWorld.entries[String(maxUid)] = copyEntry;
+      existingComments[c] = true;
+      copied++;
+    });
+
+    if (copied > 0) {
+      await apiPostJson(ctx, '/api/worldinfo/edit', {
+        name: dstWorldName,
+        data: dstWorld
+      });
+    }
+    return { copied: copied, skipped: skipped, reason: 'ok' };
+  }
+
+  async function hydrateAcuInNewChat(newFileId, acuSnapshot, isTrimmed) {
+    var api = await waitForAcuChatMatch(newFileId, 2800);
+    if (!api) {
+      return { triggered: false, imported: false, reason: '未检测到 AutoCardUpdaterAPI（若未安装龙血玄黄数据库可忽略）' };
+    }
+    var imported = false;
+    if (isTrimmed && acuSnapshot && acuSnapshot.data && typeof api.importTableAsJson === 'function') {
+      try {
+        imported = !!(await api.importTableAsJson(JSON.stringify(acuSnapshot.data)));
+      } catch (eImp) {}
+    }
+    if (typeof api.refreshDataAndWorldbook === 'function') {
+      try {
+        await api.refreshDataAndWorldbook();
+        return { triggered: true, imported: imported, method: imported ? 'importTableAsJson + refreshDataAndWorldbook' : 'refreshDataAndWorldbook' };
+      } catch (eRef) {
+        return { triggered: false, imported: imported, error: eRef && eRef.message ? eRef.message : String(eRef) };
+      }
+    }
+    return { triggered: imported, imported: imported, method: imported ? 'importTableAsJson' : 'none' };
+  }
+
+  async function runMigrationPipeline(params, onProgress) {
+    var ctx = getStContext();
+    if (!ctx) throw new Error('未检测到 SillyTavern 上下文（SillyTavern.getContext）');
+    var srcItem = params.srcItem;
+    var dstItem = params.dstItem;
+    var selectedFileIds = Array.isArray(params.fileIds) ? params.fileIds : [];
+    var isSameCardSlim = !!(srcItem && dstItem && srcItem.avatar === dstItem.avatar);
+    var floorSpec = params.floorSpec || { mode: 'all', keepFloorZero: true };
+
+    if (!srcItem || !dstItem) throw new Error('请选择来源卡与目标卡');
+    if (isSameCardSlim && floorSpec.mode === 'all') {
+      throw new Error('同卡新开瘦身会话请先选择精简楼层范围（如最近 20 楼），以减轻高楼层卡顿');
+    }
+    if (!selectedFileIds.length) throw new Error('请至少勾选一条要迁移的聊天记录');
+
+    onProgress('保存当前聊天内存缓存...');
+    try {
+      if (typeof ctx.saveChat === 'function') await ctx.saveChat();
+    } catch (eSave) {}
+
+    onProgress('检查目标卡目录与已有存档（防重名保护）...');
+    await ensureTargetChatDirectory(ctx, dstItem.char);
+    var dstChats = await fetchCharacterChats(ctx, dstItem.avatar);
+    var existingIdsSet = Object.create(null);
+    dstChats.forEach(function (c) { existingIdsSet[c.fileId] = true; });
+
+    var results = [];
+    var lastAcuSnapshot = null;
+    var lastTrimmed = false;
+
+    for (var idx = 0; idx < selectedFileIds.length; idx++) {
+      var oldFileId = selectedFileIds[idx];
+      onProgress('迁移 (' + (idx + 1) + '/' + selectedFileIds.length + ')：读取「' + oldFileId + '」...');
+      var rawArr = await fetchRawChatArray(ctx, srcItem.char, oldFileId);
+      var rawBytes = JSON.stringify(rawArr).length;
+      var origStats = inspectChatPayloadStats(rawArr);
+
+      var acuSnapshot = null;
+      if (floorSpec.mode !== 'all') {
+        onProgress('迁移 (' + (idx + 1) + '/' + selectedFileIds.length + ')：提取全部楼层完整 ACU 数据库（不伤长期记忆）...');
+        acuSnapshot = await captureFullAcuSnapshot(ctx, srcItem, oldFileId, rawArr);
+      }
+
+      var sliceRes = sliceChatFloors(rawArr, floorSpec, acuSnapshot);
+      var xform = transformChatForTarget(sliceRes.chatArr, srcItem.char, dstItem.char, {
+        srcWorldName: srcItem.worldName,
+        dstWorldName: dstItem.worldName
+      });
+
+      var dNow = new Date();
+      var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      var slimTag = '精简_' + pad2(dNow.getMonth() + 1) + pad2(dNow.getDate());
+      var suffixTag = isSameCardSlim ? slimTag : ('迁自' + srcItem.verLabel);
+      var desiredId = isSameCardSlim ? (oldFileId + '_' + slimTag) : oldFileId;
+      var newFileId = resolveUniqueFileId(desiredId, existingIdsSet, suffixTag);
+
+      var dstBytes = JSON.stringify(xform.chatArr).length;
+      onProgress('迁移 (' + (idx + 1) + '/' + selectedFileIds.length + ')：写入「' + newFileId + '」...');
+      await apiPostJson(ctx, '/api/chats/save', {
+        ch_name: dstItem.name,
+        file_name: newFileId,
+        avatar_url: dstItem.avatar,
+        chat: xform.chatArr,
+        force: true
+      });
+
+      var verifyArr = await fetchRawChatArray(ctx, dstItem.char, newFileId);
+      if (!Array.isArray(verifyArr) || verifyArr.length !== xform.chatArr.length) {
+        throw new Error('写入后校验楼层数不一致：期望 ' + xform.chatArr.length + '，实际 ' + (Array.isArray(verifyArr) ? verifyArr.length : 0));
+      }
+
+      var lsRes = cloneChatLocalStorage(oldFileId, newFileId);
+      lastAcuSnapshot = acuSnapshot;
+      lastTrimmed = sliceRes.trimmed;
+
+      results.push({
+        oldFileId: oldFileId,
+        newFileId: newFileId,
+        originalFloors: origStats.floors,
+        floors: sliceRes.keptFloors,
+        trimmed: sliceRes.trimmed,
+        rawBytes: rawBytes,
+        dstBytes: dstBytes,
+        acuMsgCount: origStats.acuMsgCount,
+        acuGuideFound: origStats.acuGuideFound,
+        acuVectorEnabled: origStats.acuVectorEnabled,
+        acuSnapshotSheets: acuSnapshot && acuSnapshot.data ? Object.keys(acuSnapshot.data).filter(function (k) { return k.indexOf('sheet_') === 0; }).length : 0,
+        mvuFloorCount: inspectChatPayloadStats(xform.chatArr).mvuFloorCount,
+        removedLorebooks: xform.removedLorebooks,
+        lsCopied: lsRes.copied,
+        lsInherited: lsRes.inherited
+      });
+    }
+
+    // 跨卡迁移时搬运 ACU 外部导入条目 + 清理全局/旧世界书
+    var wbResult = { copied: 0, skipped: 0, reason: '同卡无需合并' };
+    var oldWbCleanup = { globalUnbound: false, fileDeleted: false, reason: '同卡保留原世界书' };
+    if (!isSameCardSlim) {
+      onProgress('同步旧卡主世界书的 ACU 外部导入条目...');
+      try {
+        wbResult = await syncAcuExternalWorldbook(ctx, srcItem.worldName, dstItem.worldName);
+      } catch (eWb) {
+        wbResult = { copied: 0, skipped: 0, reason: '世界书同步异常：' + (eWb && eWb.message ? eWb.message : String(eWb)) };
+      }
+
+      onProgress('取消全局旧世界书勾选' + (params.deleteOldWorldbook ? '并删除旧版世界书...' : '...'));
+      oldWbCleanup = await unbindOrDeleteOldWorldbook(ctx, srcItem.worldName, dstItem.worldName, !!params.deleteOldWorldbook);
+    }
+
+    var openTargetFileId = results[results.length - 1].newFileId;
+    var switched = false;
+    var acuSync = { triggered: false, imported: false, reason: '未触发' };
+    if (params.autoOpen !== false) {
+      onProgress('切换到目标新会话「' + openTargetFileId + '」...');
+      try {
+        if (typeof ctx.selectCharacterById === 'function') {
+          await ctx.selectCharacterById(dstItem.chid, { switchMenu: true });
+        }
+        if (typeof ctx.openCharacterChat === 'function') {
+          await ctx.openCharacterChat(openTargetFileId);
+          switched = true;
+        }
+      } catch (eNav) {
+        switched = false;
+      }
+      if (switched) {
+        onProgress(lastTrimmed ? '正在把全量 ACU 数据库灌回新会话并重建 SQLite...' : '正在触发 ACU 世界书与 SQLite 同步...');
+        acuSync = await hydrateAcuInNewChat(openTargetFileId, lastAcuSnapshot, lastTrimmed);
+      }
+    }
+
+    return {
+      srcName: srcItem.name,
+      dstName: dstItem.name,
+      isSameCardSlim: isSameCardSlim,
+      migrated: results,
+      worldbook: wbResult,
+      oldWbCleanup: oldWbCleanup,
+      switched: switched,
+      openedFileId: openTargetFileId,
+      acuSync: acuSync
+    };
+  }
+
+  // ==================== UI 样式与双页签居中弹窗 ====================
+
+  var STYLE_CSS = [
+    '#' + MODAL_ID + '{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100vw;height:100dvh;height:100svh;z-index:2147483000;display:flex!important;flex-direction:column;align-items:center;justify-content:safe center;padding:max(env(safe-area-inset-top,0px),18px) 12px max(env(safe-area-inset-bottom,0px),18px);background:rgba(10,12,18,.68);backdrop-filter:blur(4px);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif;}',
+    '#' + MODAL_ID + ' .shn-mig-card{position:relative;margin:auto;width:100%;max-width:610px;max-height:100%;display:flex;flex-direction:column;background:var(--SmartThemeBlurTintColor,#232632);color:var(--SmartThemeBodyColor,#ece7dc);border:1px solid var(--SmartThemeBorderColor,rgba(184,134,42,.5));border-radius:14px;box-shadow:0 16px 46px rgba(0,0,0,.42);overflow:hidden;box-sizing:border-box;}',
+    '#' + MODAL_ID + ' .shn-mig-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(184,134,42,.28);background:rgba(184,134,42,.12);}',
+    '#' + MODAL_ID + ' .shn-mig-title{font-size:15px;font-weight:700;color:var(--SmartThemeQuoteColor,#b47a16);letter-spacing:.02em;line-height:1.25;}',
+    '#' + MODAL_ID + ' .shn-mig-close{flex:0 0 auto;border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.12);color:inherit;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;}',
+    '#' + MODAL_ID + ' .shn-mig-tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 0;background:rgba(184,134,42,.04);}',
+    '#' + MODAL_ID + ' .shn-mig-tab{padding:7px 8px;border-radius:8px;border:1px solid rgba(184,134,42,.28);background:rgba(128,128,128,.08);color:inherit;cursor:pointer;font-size:12.5px;font-weight:600;text-align:center;}',
+    '#' + MODAL_ID + ' .shn-mig-tab.is-active{background:linear-gradient(135deg,rgba(212,175,55,.28),rgba(184,134,42,.18));border-color:#d4af37;color:var(--SmartThemeQuoteColor,#f3d778);}',
+    '#' + MODAL_ID + ' .shn-mig-body{flex:1 1 auto;min-height:0;padding:10px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px;box-sizing:border-box;}',
+    '#' + MODAL_ID + ' .shn-mig-verbox{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;padding:9px;border-radius:10px;background:rgba(184,134,42,.08);border:1px solid rgba(184,134,42,.3);}',
+    '@media(max-width:460px){#' + MODAL_ID + ' .shn-mig-verbox{grid-template-columns:1fr;gap:6px;} #' + MODAL_ID + ' .shn-mig-swap{justify-self:center;transform:rotate(90deg);} #' + MODAL_ID + ' .shn-mig-body{padding:9px 11px;gap:8px;}}',
+    '#' + MODAL_ID + ' .shn-mig-field{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+    '#' + MODAL_ID + ' .shn-mig-lbl{font-size:12px;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '#' + MODAL_ID + ' select.shn-mig-sel, #' + MODAL_ID + ' input.shn-mig-num{width:100%;min-width:0;padding:7px 8px;border-radius:8px;border:1px solid rgba(184,134,42,.48);background:var(--SmartThemeBlurTintColor,rgba(128,128,128,.16));color:var(--SmartThemeBodyColor,inherit);font-size:13px;line-height:1.35;box-sizing:border-box;margin:0;height:auto;}',
+    '#' + MODAL_ID + ' input.shn-mig-num{width:68px;text-align:center;padding:4px 6px;font-size:12px;}',
+    '#' + MODAL_ID + ' select.shn-mig-sel option{background:var(--SmartThemeBlurTintColor,#232632);color:var(--SmartThemeBodyColor,#ece7dc);}',
+    '#' + MODAL_ID + ' .shn-mig-swap{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid rgba(184,134,42,.45);background:rgba(184,134,42,.15);color:inherit;cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-bottom:2px;}',
+    '#' + MODAL_ID + ' .shn-mig-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;}',
+    '#' + MODAL_ID + ' .shn-mig-chats{border:1px solid rgba(128,128,128,.26);border-radius:10px;padding:6px;max-height:135px;min-height:44px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px;background:rgba(128,128,128,.08);}',
+    '#' + MODAL_ID + ' .shn-mig-chatrow{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(128,128,128,.08);cursor:pointer;font-size:12.5px;margin:0;}',
+    '#' + MODAL_ID + ' .shn-mig-chatrow:hover{background:rgba(184,134,42,.16);}',
+    '#' + MODAL_ID + ' .shn-mig-chatrow input{margin:2px 0 0;flex:0 0 auto;width:16px;height:16px;}',
+    '#' + MODAL_ID + ' .shn-mig-chatmeta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;}',
+    '#' + MODAL_ID + ' .shn-mig-chatname{font-weight:600;overflow-wrap:anywhere;line-height:1.3;}',
+    '#' + MODAL_ID + ' .shn-mig-chatprev{font-size:11.5px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#' + MODAL_ID + ' .shn-mig-box{padding:8px 10px;border-radius:9px;border:1px solid rgba(128,128,128,.24);background:rgba(128,128,128,.07);display:flex;flex-direction:column;gap:6px;font-size:12px;}',
+    '#' + MODAL_ID + ' .shn-mig-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}',
+    '#' + MODAL_ID + ' .shn-mig-chip{padding:4px 9px;border-radius:999px;border:1px solid rgba(184,134,42,.36);background:rgba(128,128,128,.1);color:inherit;cursor:pointer;font-size:11.5px;line-height:1.25;}',
+    '#' + MODAL_ID + ' .shn-mig-chip.is-on{background:#d4af37;border-color:#f3d778;color:#14120c;font-weight:700;}',
+    '#' + MODAL_ID + ' .shn-mig-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-top:1px solid rgba(128,128,128,.2);flex-wrap:wrap;}',
+    '#' + MODAL_ID + ' .shn-mig-btn{padding:7px 12px;border-radius:8px;border:1px solid rgba(128,128,128,.32);background:rgba(128,128,128,.12);color:inherit;cursor:pointer;font-size:12.5px;line-height:1.25;}',
+    '#' + MODAL_ID + ' .shn-mig-btn.is-primary{background:linear-gradient(135deg,#d4af37,#a17a1f);border-color:#c99c2e;color:#14120c;font-weight:700;padding:8px 16px;font-size:13px;}',
+    '#' + MODAL_ID + ' .shn-mig-btn:disabled{opacity:.45;cursor:not-allowed;}',
+    '#' + MODAL_ID + ' .shn-mig-status{font-size:12px;line-height:1.55;padding:9px 11px;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.25);white-space:pre-wrap;overflow-wrap:anywhere;}',
+    '#' + MODAL_ID + ' .shn-mig-status.is-err{border-color:#d64556;color:#c92a3c;background:rgba(214,69,86,.12);}',
+    '#' + MODAL_ID + ' .shn-mig-status.is-ok{border-color:#2d8a68;color:#1f7a58;background:rgba(45,138,104,.12);}'
+  ].join('\n');
+
+  function ensureStyle() {
+    var doc = getHostDocument();
+    if (!doc) return;
+    var st = doc.getElementById(STYLE_ID);
+    if (!st) {
+      st = doc.createElement('style');
+      st.id = STYLE_ID;
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+    if (st.textContent !== STYLE_CSS) st.textContent = STYLE_CSS;
+  }
+
+  function closeMigratorModal() {
+    var doc = getHostDocument();
+    var el = doc && doc.getElementById(MODAL_ID);
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (typeof runtime._cleanupModalViewport === 'function') {
+      try { runtime._cleanupModalViewport(); } catch (e) {}
+      runtime._cleanupModalViewport = null;
+    }
+  }
+
+  function attachModalViewportSync(overlay) {
+    var win = hostWindow || window;
+    var sync = function () {
+      if (!overlay || !overlay.isConnected) return;
+      try {
+        var vv = win.visualViewport;
+        var h = (vv && vv.height) ? Math.round(vv.height) : (win.innerHeight || 0);
+        var w = (vv && vv.width) ? Math.round(vv.width) : (win.innerWidth || 0);
+        var topOff = (vv && typeof vv.offsetTop === 'number') ? Math.round(vv.offsetTop) : 0;
+        var leftOff = (vv && typeof vv.offsetLeft === 'number') ? Math.round(vv.offsetLeft) : 0;
+        if (h > 0) {
+          overlay.style.top = topOff + 'px';
+          overlay.style.left = leftOff + 'px';
+          overlay.style.height = h + 'px';
+          overlay.style.width = (w > 0 ? (w + 'px') : '100%');
+        }
+      } catch (e) {}
+    };
+    sync();
+    var vvObj = win && win.visualViewport;
+    try { win.addEventListener('resize', sync); } catch (e) {}
+    try { if (vvObj && vvObj.addEventListener) { vvObj.addEventListener('resize', sync); vvObj.addEventListener('scroll', sync); } } catch (e2) {}
+    var cleanup = function () {
+      try { win.removeEventListener('resize', sync); } catch (e) {}
+      try { if (vvObj && vvObj.removeEventListener) { vvObj.removeEventListener('resize', sync); vvObj.removeEventListener('scroll', sync); } } catch (e2) {}
+    };
+    runtime._cleanupModalViewport = cleanup;
+    runtime.disposers.push(cleanup);
+  }
+
+  // ==================== 末楼 MVU 重处理 + 模型配置插头 ====================
+
+  var MVU_CFG_KEY = 'shn_mvu_reprocess_cfg_v1';
+
+  function loadMvuReprocessCfg() {
+    var def = { mode: 'custom', apiUrl: '', apiKey: '', model: '', models: [], baseMode: 'prev', showKey: false };
+    var wins = [hostWindow, helperWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try {
+        var raw = wins[i] && wins[i].localStorage && wins[i].localStorage.getItem(MVU_CFG_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              mode: parsed.mode === 'tavern' ? 'tavern' : 'custom',
+              apiUrl: String(parsed.apiUrl || ''),
+              apiKey: String(parsed.apiKey || ''),
+              model: String(parsed.model || ''),
+              models: Array.isArray(parsed.models) ? parsed.models : [],
+              baseMode: parsed.baseMode === 'current' ? 'current' : 'prev',
+              showKey: false
+            };
+          }
+        }
+      } catch (e) {}
+    }
+    return def;
+  }
+
+  function saveMvuReprocessCfg(cfg) {
+    var payload = {
+      mode: cfg.mode === 'tavern' ? 'tavern' : 'custom',
+      apiUrl: String(cfg.apiUrl || '').trim(),
+      apiKey: String(cfg.apiKey || '').trim(),
+      model: String(cfg.model || '').trim(),
+      models: Array.isArray(cfg.models) ? cfg.models.slice(0, 300) : [],
+      baseMode: cfg.baseMode === 'current' ? 'current' : 'prev'
+    };
+    var wins = [hostWindow, helperWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try {
+        if (wins[i] && wins[i].localStorage) {
+          wins[i].localStorage.setItem(MVU_CFG_KEY, JSON.stringify(payload));
+        }
+      } catch (e) {}
+    }
+  }
+
+  function normalizeModelBaseUrl(rawUrl) {
+    var u = String(rawUrl || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    u = u.replace(/\/chat\/completions$/i, '').replace(/\/models$/i, '').replace(/\/+$/, '');
+    return u;
+  }
+
+  function buildApiCandidateUrls(rawBase, suffix) {
+    var b = normalizeModelBaseUrl(rawBase);
+    if (!b) return [];
+    if (/\/v\d+(?:alpha|beta)?$/i.test(b) || /\/v1$/i.test(b)) return [b + suffix];
+    return [b + '/v1' + suffix, b + suffix];
+  }
+
+  async function fetchOpenAiModels(cfg) {
+    var urls = buildApiCandidateUrls(cfg.apiUrl, '/models');
+    if (!urls.length) throw new Error('请先填写 API 地址（例如 https://api.openai.com/v1）');
+    var headers = { 'Accept': 'application/json' };
+    var key = String(cfg.apiKey || '').trim();
+    if (key) headers['Authorization'] = 'Bearer ' + key;
+    var lastErr = null;
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var res = await hostFetch(urls[i], { method: 'GET', headers: headers });
+        if (!res.ok) {
+          var errBody = await res.text().catch(function () { return ''; });
+          lastErr = new Error('HTTP ' + res.status + (errBody ? (' ' + errBody.slice(0, 140)) : ''));
+          continue;
+        }
+        var data = await res.json();
+        var rawList = Array.isArray(data && data.data) ? data.data : (Array.isArray(data && data.models) ? data.models : (Array.isArray(data) ? data : []));
+        var ids = [];
+        var seen = Object.create(null);
+        for (var j = 0; j < rawList.length; j++) {
+          var item = rawList[j];
+          var id = typeof item === 'string' ? item : String((item && (item.id || item.name || item.model)) || '').trim();
+          if (id && !seen[id]) { seen[id] = true; ids.push(id); }
+        }
+        ids.sort();
+        if (!ids.length) throw new Error('接口返回空模型列表');
+        return ids;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('拉取模型失败');
+  }
+
+  async function callOpenAiChat(cfg, systemPrompt, userPrompt) {
+    var urls = buildApiCandidateUrls(cfg.apiUrl, '/chat/completions');
+    if (!urls.length) throw new Error('请先填写 API 地址');
+    if (!String(cfg.model || '').trim()) throw new Error('请先选择或填写模型名称');
+    var headers = { 'Content-Type': 'application/json' };
+    var key = String(cfg.apiKey || '').trim();
+    if (key) headers['Authorization'] = 'Bearer ' + key;
+    var body = JSON.stringify({
+      model: String(cfg.model).trim(),
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.2
+    });
+    var lastErr = null;
+    for (var i = 0; i < urls.length; i++) {
+      var res = await hostFetch(urls[i], { method: 'POST', headers: headers, body: body });
+      if (!res.ok) {
+        var txt = await res.text().catch(function () { return ''; });
+        lastErr = new Error('模型请求失败 HTTP ' + res.status + (txt ? ('：' + txt.slice(0, 180)) : ''));
+        continue;
+      }
+      var data = await res.json();
+      var out = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (typeof out === 'string' && out.trim()) return out;
+      throw new Error('模型返回内容为空');
+    }
+    throw lastErr || new Error('调用自定义模型失败');
+  }
+
+  function decodeJsonPointer(ptr) {
+    return String(ptr || '').replace(/^\//, '').split('/').map(function (s) {
+      return s.replace(/~1/g, '/').replace(/~0/g, '~');
+    });
+  }
+
+  function setAtPointer(root, pathStr, val, isAdd) {
+    var segs = decodeJsonPointer(pathStr);
+    if (!segs.length || (segs.length === 1 && segs[0] === '')) {
+      return (val && typeof val === 'object') ? cloneDeep(val) : root;
+    }
+    var cur = root;
+    for (var i = 0; i < segs.length - 1; i++) {
+      var k = segs[i];
+      if (!cur || typeof cur !== 'object') return root;
+      if (!Object.prototype.hasOwnProperty.call(cur, k) || cur[k] === null || typeof cur[k] !== 'object') {
+        cur[k] = /^\d+$/.test(segs[i + 1]) ? [] : {};
+      }
+      cur = cur[k];
+    }
+    var last = segs[segs.length - 1];
+    if (Array.isArray(cur)) {
+      if (last === '-') cur.push(cloneDeep(val));
+      else {
+        var idx = parseInt(last, 10);
+        if (Number.isFinite(idx) && idx >= 0) {
+          if (isAdd && idx < cur.length) cur.splice(idx, 0, cloneDeep(val));
+          else cur[idx] = cloneDeep(val);
+        }
+      }
+    } else if (cur && typeof cur === 'object') {
+      cur[last] = cloneDeep(val);
+    }
+    return root;
+  }
+
+  function removeAtPointer(root, pathStr) {
+    var segs = decodeJsonPointer(pathStr);
+    if (!segs.length) return root;
+    var cur = root;
+    for (var i = 0; i < segs.length - 1; i++) {
+      var k = segs[i];
+      if (!cur || typeof cur !== 'object' || !Object.prototype.hasOwnProperty.call(cur, k)) return root;
+      cur = cur[k];
+    }
+    var last = segs[segs.length - 1];
+    if (Array.isArray(cur)) {
+      var idx = parseInt(last, 10);
+      if (Number.isFinite(idx) && idx >= 0 && idx < cur.length) cur.splice(idx, 1);
+    } else if (cur && typeof cur === 'object') {
+      delete cur[last];
+    }
+    return root;
+  }
+
+  function applyMvuTextToStatData(rawText, baseStatData) {
+    var nextStat = cloneDeep(baseStatData && typeof baseStatData === 'object' ? baseStatData : {});
+    var text = String(rawText || '').trim();
+    var mUv = text.match(/<UpdateVariable\b[^>]*>([\s\S]*?)<\/UpdateVariable>/i);
+    var body = mUv ? mUv[1] : text;
+    var mJp = body.match(/<JSONPatch\b[^>]*>([\s\S]*?)<\/JSONPatch>/i);
+    var jpRaw = mJp ? mJp[1].trim() : '';
+    if (!jpRaw) {
+      var mArr = body.match(/(\[\s*\{[\s\S]*\}\s*\])/);
+      if (mArr) jpRaw = mArr[1].trim();
+    }
+    var opsApplied = 0;
+    var summary = [];
+    if (jpRaw) {
+      jpRaw = jpRaw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+      var ops = JSON.parse(jpRaw);
+      if (!Array.isArray(ops)) throw new Error('JSONPatch 必须是数组');
+      for (var i = 0; i < ops.length; i++) {
+        var op = ops[i];
+        if (!op || typeof op !== 'object' || !op.op || !op.path) continue;
+        var kind = String(op.op).toLowerCase();
+        if (kind === 'add' || kind === 'replace') {
+          nextStat = setAtPointer(nextStat, op.path, op.value, kind === 'add');
+          opsApplied++;
+          summary.push(kind + ' ' + op.path);
+        } else if (kind === 'remove') {
+          nextStat = removeAtPointer(nextStat, op.path);
+          opsApplied++;
+          summary.push('remove ' + op.path);
+        }
+      }
+      return { nextStatData: nextStat, opsCount: opsApplied, summary: summary, rawPatch: jpRaw };
+    }
+    var setCalls = [];
+    var reSet = /_\.(set|assign)\(\s*(['"`])((?:\\.|(?!\2)[\s\S])*)\2\s*,\s*([\s\S]*?)\)\s*;/g;
+    var sm;
+    while ((sm = reSet.exec(body)) !== null) {
+      var fnName = sm[1];
+      var pathDot = sm[3];
+      var valRaw = sm[4].trim();
+      try {
+        var parsedVal = new Function('return (' + valRaw + ');')();
+        var ptr = '/' + pathDot.split('.').map(function (s) { return s.replace(/~/g, '~0').replace(/\//g, '~1'); }).join('/');
+        if (fnName === 'assign' && parsedVal && typeof parsedVal === 'object' && !Array.isArray(parsedVal)) {
+          Object.keys(parsedVal).forEach(function (subK) {
+            setAtPointer(nextStat, ptr + '/' + subK.replace(/~/g, '~0').replace(/\//g, '~1'), parsedVal[subK], false);
+          });
+        } else {
+          setAtPointer(nextStat, ptr, parsedVal, false);
+        }
+        opsApplied++;
+        setCalls.push(fnName + ' ' + pathDot);
+      } catch (eEval) {}
+    }
+    if (!opsApplied) throw new Error('未能从模型输出中解析出有效的 <JSONPatch> 或 MVU 更新指令');
+    return { nextStatData: nextStat, opsCount: opsApplied, summary: setCalls, rawPatch: body };
+  }
+
+  function cleanFloorStoryText(rawMes) {
+    return String(rawMes || '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(UpdateVariable|Analysis|Thought|think|thinking|cot|douluo_state|douluo_choices|parallel_world|style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<StatusPlaceHolderImpl\s*\/?>/gi, '')
+      .trim();
+  }
+
+  function collectActiveMvuRulesText(ctx) {
+    try {
+      var chid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
+      var ch = Array.isArray(ctx.characters) ? ctx.characters[chid] : null;
+      var entries = (ch && ch.data && ch.data.character_book && Array.isArray(ch.data.character_book.entries)) ? ch.data.character_book.entries : [];
+      var picks = [];
+      var totalLen = 0;
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        var cm = String((e && e.comment) || '');
+        if (!/\[mvu_update\]|MVU更新规则|修炼体系/i.test(cm)) continue;
+        if (!e.enabled && !/^斗罗 · /.test(cm)) continue;
+        var chunk = '### ' + cm + '\n' + String(e.content || '').trim();
+        if (totalLen + chunk.length > 26000) continue;
+        picks.push(chunk);
+        totalLen += chunk.length;
+      }
+      return picks.join('\n\n');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function reprocessLastFloorMvu(ctx, cfg, onProgress) {
+    var reportStep = typeof onProgress === 'function' ? onProgress : function () {};
+    if (!ctx || !Array.isArray(ctx.chat) || !ctx.chat.length) throw new Error('当前没有打开任何对话楼层');
+    var targetIdx = -1;
+    for (var i = ctx.chat.length - 1; i >= 0; i--) {
+      if (ctx.chat[i] && !ctx.chat[i].is_user) { targetIdx = i; break; }
+    }
+    if (targetIdx < 0) throw new Error('当前对话中没有可处理的 AI 楼层');
+    var targetMsg = ctx.chat[targetIdx];
+    var swipeId = Number(targetMsg.swipe_id) || 0;
+    var storyText = cleanFloorStoryText(targetMsg.mes);
+    if (!storyText) throw new Error('末楼 #' + targetIdx + ' 去除标签后正文为空，无法进行 MVU 推演');
+
+    var curMvu = null;
+    try {
+      if (hostWindow && hostWindow.Mvu && typeof hostWindow.Mvu.getMvuData === 'function') {
+        curMvu = cloneDeep(hostWindow.Mvu.getMvuData({ type: 'message', message_id: targetIdx }) || {});
+      }
+    } catch (eM) {}
+    if (!curMvu || !curMvu.stat_data) {
+      var curV = targetMsg.variables && targetMsg.variables[swipeId];
+      curMvu = curV ? cloneDeep(curV) : { stat_data: {} };
+    }
+
+    var baseMvu = null;
+    if (cfg.baseMode !== 'current' && targetIdx > 0) {
+      for (var pIdx = targetIdx - 1; pIdx >= 0; pIdx--) {
+        var pm = ctx.chat[pIdx];
+        var pSw = Number(pm && pm.swipe_id) || 0;
+        var pv = pm && pm.variables && pm.variables[pSw];
+        if (pv && pv.stat_data && typeof pv.stat_data === 'object') {
+          baseMvu = cloneDeep(pv);
+          break;
+        }
+      }
+    }
+    if (!baseMvu) baseMvu = cloneDeep(curMvu);
+    var baseStat = cloneDeep(baseMvu.stat_data || {});
+    var backup = { idx: targetIdx, swipeId: swipeId, prevVars: cloneDeep(curMvu) };
+
+    reportStep('正在收集本卡 MVU 规则与第 #' + targetIdx + ' 楼正文...');
+    var rulesText = collectActiveMvuRulesText(ctx);
+    var sysPrompt = '你是 SillyTavern MVU（MagVarUpdate）变量结算引擎。请严格根据【上一状态 stat_data】、【本楼剧情正文】以及【变量更新规则】，生成精确的 RFC-6902 JSONPatch 变量更新指令。\n'
+      + '硬要求：\n'
+      + '1. 仅输出 <UpdateVariable><JSONPatch>[...]</JSONPatch></UpdateVariable>，禁止输出任何剧情续写或多余闲聊。\n'
+      + '2. 每条补丁格式：{ "op": "replace" | "add" | "remove", "path": "/JsonPointer路径", "value": ... }。\n'
+      + '3. 只更新正文实际发生或明确应该初始化/变更的变量字段，严禁无端清空已有档案。';
+    var userPrompt = (rulesText ? ('【变量更新规则】\n' + rulesText + '\n\n') : '')
+      + '【当前基准 stat_data】\n' + JSON.stringify(baseStat) + '\n\n'
+      + '【第 #' + targetIdx + ' 楼剧情正文】\n' + storyText;
+
+    var rawOut = '';
+    if (cfg.mode === 'tavern') {
+      var th = getTavernHelperApi();
+      if (!th || typeof th.generateRaw !== 'function') throw new Error('当前未检测到 TavernHelper.generateRaw，请切回自定义模型插头');
+      reportStep('正在调用酒馆当前模型重新结算第 #' + targetIdx + ' 楼 MVU...');
+      rawOut = await th.generateRaw({
+        ordered_prompts: [
+          { role: 'system', content: sysPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        should_stream: false
+      });
+    } else {
+      reportStep('正在调用自定义模型「' + cfg.model + '」重新结算第 #' + targetIdx + ' 楼 MVU...');
+      rawOut = await callOpenAiChat(cfg, sysPrompt, userPrompt);
+    }
+
+    reportStep('正在解析并写入第 #' + targetIdx + ' 楼 MVU 变量...');
+    var parsed = applyMvuTextToStatData(rawOut, baseStat);
+    var nextMvu = cloneDeep(baseMvu);
+    nextMvu.stat_data = parsed.nextStatData;
+
+    if (hostWindow && hostWindow.Mvu && typeof hostWindow.Mvu.replaceMvuData === 'function') {
+      await hostWindow.Mvu.replaceMvuData(nextMvu, { type: 'message', message_id: targetIdx });
+    } else {
+      if (!Array.isArray(targetMsg.variables)) targetMsg.variables = [];
+      targetMsg.variables[swipeId] = nextMvu;
+      if (typeof ctx.saveChat === 'function') await ctx.saveChat();
+    }
+    try {
+      var emit = (typeof eventEmit === 'function' ? eventEmit : null) || (hostWindow && hostWindow.eventEmit);
+      if (typeof emit === 'function') emit('VARIABLE_CHANGED');
+      if (hostWindow && typeof hostWindow.__shnForceRender === 'function') hostWindow.__shnForceRender();
+    } catch (eEv) {}
+
+    return {
+      idx: targetIdx,
+      opsCount: parsed.opsCount,
+      summary: parsed.summary,
+      backup: backup
+    };
+  }
+
+  async function openMigratorModal(initialMode) {
+    if (runtime.destroyed) return;
+    var ctx = getStContext();
+    var doc = getHostDocument();
+    if (!ctx || !doc) return;
+    ensureStyle();
+    closeMigratorModal();
+
+    var curChid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
+    var curChatId = '';
+    try {
+      curChatId = String((typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) || '').replace(/\.jsonl$/i, '');
+    } catch (eC) {}
+
+    var state = {
+      tab: initialMode === 'slim' ? 'slim' : (initialMode === 'mvu' ? 'mvu' : 'cross'),
+      showAllChars: false,
+      chars: classifyAndSortCharacters(ctx.characters, false),
+      srcAvatar: '',
+      dstAvatar: '',
+      slimAvatar: '',
+      chats: [],
+      selectedIds: Object.create(null),
+      slimChatId: curChatId,
+      floorModeCross: 'all',
+      floorModeSlim: 'last20',
+      customStart: 0,
+      customEnd: 20,
+      deleteOldWorldbook: false,
+      loadingChats: false,
+      fetchingModels: false,
+      mvuCfg: loadMvuReprocessCfg(),
+      lastMvuBackup: null,
+      busy: false,
+      statusText: '',
+      statusType: ''
+    };
+
+    var curCharItem = state.chars.find(function (c) { return c.chid === curChid; }) || null;
+    if (!curCharItem && Number.isFinite(curChid) && Array.isArray(ctx.characters) && ctx.characters[curChid]) {
+      state.showAllChars = true;
+      state.chars = classifyAndSortCharacters(ctx.characters, true);
+      curCharItem = state.chars.find(function (c) { return c.chid === curChid; }) || null;
+    }
+    state.slimAvatar = (curCharItem && curCharItem.avatar) || (state.chars[0] && state.chars[0].avatar) || '';
+
+    if (state.chars.length >= 2) {
+      state.dstAvatar = state.chars[0].avatar;
+      state.srcAvatar = state.chars[1].avatar;
+    } else if (state.chars.length === 1) {
+      state.dstAvatar = state.chars[0].avatar;
+      state.srcAvatar = state.chars[0].avatar;
+    }
+
+    var overlay = doc.createElement('div');
+    overlay.id = MODAL_ID;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '万界神豪一键版本迁移与瘦身');
+    doc.body.appendChild(overlay);
+    attachModalViewportSync(overlay);
+    overlay.addEventListener('click', function (ev) {
+      if (ev.target === overlay && !state.busy) closeMigratorModal();
+    });
+
+    var onEsc = function (ev) {
+      if (ev.key === 'Escape' && !state.busy) {
+        doc.removeEventListener('keydown', onEsc);
+        closeMigratorModal();
+      }
+    };
+    doc.addEventListener('keydown', onEsc);
+    runtime.disposers.push(function () { try { doc.removeEventListener('keydown', onEsc); } catch (e) {} });
+
+    function findChar(avatar) {
+      return state.chars.find(function (x) { return x.avatar === avatar; }) || null;
+    }
+
+    function activeFloorMode() {
+      return state.tab === 'slim' ? state.floorModeSlim : state.floorModeCross;
+    }
+
+    function renderFloorChipsHtml(isSlim) {
+      var curM = isSlim ? state.floorModeSlim : state.floorModeCross;
+      var opts = isSlim
+        ? [['last10', '最近 10 楼'], ['last20', '最近 20 楼(推荐)'], ['last30', '最近 30 楼'], ['custom', '自定义区间']]
+        : [['all', '全部楼层(原样)'], ['last10', '最近 10 楼'], ['last20', '最近 20 楼'], ['last30', '最近 30 楼'], ['custom', '自定义区间']];
+      var chips = opts.map(function (p) {
+        return '<button type="button" class="shn-mig-chip' + (curM === p[0] ? ' is-on' : '') + '" data-mig-fmode="' + p[0] + '"' + (state.busy ? ' disabled' : '') + '>' + p[1] + '</button>';
+      }).join('');
+      var customRow = curM === 'custom'
+        ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;"><span>保留第</span><input type="number" min="0" class="shn-mig-num" id="shn-mig-fstart" value="' + escHtml(state.customStart) + '"' + (state.busy ? ' disabled' : '') + '><span>楼 ~ 第</span><input type="number" min="0" class="shn-mig-num" id="shn-mig-fend" value="' + escHtml(state.customEnd) + '"' + (state.busy ? ' disabled' : '') + '><span>楼（另保留 0 楼基底）</span></div>'
+        : '';
+      var tip = curM === 'all'
+        ? '保留全部楼层与原始分支，同时清理每楼 initialized_lorebooks 旧版本世界书残键。'
+        : '只保留 0 楼 + 所选近期楼层并清理历史废稿 Swipe，但 <b>100% 全量保留 ACU 全部数据库表格、MVU 最新状态、星探与 9 组本地状态</b>（原旧存档不动）。';
+      return '<div class="shn-mig-box">'
+        + '<div class="shn-mig-lbl">楼层范围（数据库记忆均全量迁移）</div>'
+        + '<div class="shn-mig-chips">' + chips + '</div>'
+        + customRow
+        + '<div style="font-size:11.5px;opacity:.8;line-height:1.45;">' + tip + '</div>'
+        + '</div>';
+    }
+
+    function render() {
+      var isSlim = state.tab === 'slim';
+      var isMvu = state.tab === 'mvu';
+      var srcItem = isSlim ? findChar(state.slimAvatar) : findChar(state.srcAvatar);
+      var dstItem = isSlim ? srcItem : findChar(state.dstAvatar);
+      var selCount = isSlim
+        ? (state.slimChatId ? 1 : 0)
+        : (isMvu ? 1 : Object.keys(state.selectedIds).filter(function (k) { return state.selectedIds[k]; }).length);
+      var sameCardErr = !isSlim && !isMvu && srcItem && dstItem && srcItem.avatar === dstItem.avatar;
+
+      var charOpts = function (chosenAvatar) {
+        return state.chars.map(function (c) {
+          var lbl = c.verLabel !== '未标版本' ? (c.verLabel + ' · ' + c.name) : c.name;
+          return '<option value="' + escHtml(c.avatar) + '"' + (c.avatar === chosenAvatar ? ' selected' : '') + '>' + escHtml(lbl) + '</option>';
+        }).join('');
+      };
+
+      var mainBodyHtml = '';
+      if (isMvu) {
+        var mc = state.mvuCfg;
+        var lastAiIdx = -1;
+        if (Array.isArray(ctx.chat)) {
+          for (var ci = ctx.chat.length - 1; ci >= 0; ci--) {
+            if (ctx.chat[ci] && !ctx.chat[ci].is_user) { lastAiIdx = ci; break; }
+          }
+        }
+        var lastPreview = lastAiIdx >= 0 ? cleanFloorStoryText(ctx.chat[lastAiIdx].mes).slice(0, 120) : '';
+        var modelOpts = (mc.models || []).map(function (mId) {
+          return '<option value="' + escHtml(mId) + '"' + (mId === mc.model ? ' selected' : '') + '>' + escHtml(mId) + '</option>';
+        }).join('');
+        var isCustom = mc.mode !== 'tavern';
+        mainBodyHtml =
+          '<div class="shn-mig-box">'
+          + '<div class="shn-mig-lbl">当前末楼定位</div>'
+          + (lastAiIdx >= 0
+              ? ('<div style="font-size:12px;">将重新结算第 <b>#' + lastAiIdx + ' 楼</b>（共 ' + ctx.chat.length + ' 楼）：<span style="opacity:.8;">' + escHtml(lastPreview || '（仅标签内容）') + (lastPreview.length >= 120 ? '…' : '') + '</span></div>')
+              : '<div style="font-size:12px;color:#fda4af;">当前对话暂无可重处理的 AI 楼层</div>')
+          + '<div class="shn-mig-chips" style="margin-top:4px;">'
+          + '<button type="button" class="shn-mig-chip' + (mc.baseMode !== 'current' ? ' is-on' : '') + '" data-mvu-base="prev"' + (state.busy ? ' disabled' : '') + '>基于上一楼变量基线重算(推荐)</button>'
+          + '<button type="button" class="shn-mig-chip' + (mc.baseMode === 'current' ? ' is-on' : '') + '" data-mvu-base="current"' + (state.busy ? ' disabled' : '') + '>基于当前末楼增量修补</button>'
+          + '</div></div>'
+          + '<div class="shn-mig-box">'
+          + '<div class="shn-mig-lbl">🔌 模型配置插头（独立用于变量结算，不改主对话配置）</div>'
+          + '<div class="shn-mig-chips">'
+          + '<button type="button" class="shn-mig-chip' + (isCustom ? ' is-on' : '') + '" data-mvu-mode="custom"' + (state.busy ? ' disabled' : '') + '>🔌 自定义 OpenAI 接口（可拉取模型）</button>'
+          + '<button type="button" class="shn-mig-chip' + (!isCustom ? ' is-on' : '') + '" data-mvu-mode="tavern"' + (state.busy ? ' disabled' : '') + '>🍷 走酒馆当前连接模型</button>'
+          + '</div>'
+          + (isCustom ? (
+              '<div class="shn-mig-field" style="margin-top:4px;"><label class="shn-mig-lbl" for="shn-mvu-url">API Base URL（兼容 OpenAI /v1/models 与 /v1/chat/completions）</label>'
+              + '<input type="text" class="shn-mig-sel" id="shn-mvu-url" placeholder="例如：https://api.openai.com/v1 或 http://127.0.0.1:8080/v1" value="' + escHtml(mc.apiUrl) + '"' + (state.busy ? ' disabled' : '') + '></div>'
+              + '<div class="shn-mig-field"><label class="shn-mig-lbl" for="shn-mvu-key">API Key（本地接口无鉴权可留空）</label>'
+              + '<div style="display:flex;gap:6px;"><input type="' + (mc.showKey ? 'text' : 'password') + '" class="shn-mig-sel" id="shn-mvu-key" style="flex:1;" placeholder="sk-..." value="' + escHtml(mc.apiKey) + '"' + (state.busy ? ' disabled' : '') + '>'
+              + '<button type="button" class="shn-mig-btn" id="shn-mvu-eye" style="padding:4px 9px;font-size:11.5px;">' + (mc.showKey ? '隐藏' : '显示') + '</button></div></div>'
+              + '<div class="shn-mig-field"><label class="shn-mig-lbl">选择或输入变量处理模型（支持一键拉取列表）</label>'
+              + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'
+              + ((mc.models && mc.models.length)
+                  ? ('<select class="shn-mig-sel" id="shn-mvu-model-sel" style="flex:1;min-width:170px;"' + (state.busy ? ' disabled' : '') + '><option value="">-- 请选择已拉取模型 (' + mc.models.length + ') --</option>' + modelOpts + '</select>')
+                  : '')
+              + '<input type="text" class="shn-mig-sel" id="shn-mvu-model-in" style="flex:1;min-width:160px;" placeholder="手填或由左侧下拉选中模型名" value="' + escHtml(mc.model) + '"' + (state.busy ? ' disabled' : '') + '>'
+              + '<button type="button" class="shn-mig-btn" id="shn-mvu-fetch"' + (state.busy || state.fetchingModels ? ' disabled' : '') + '>' + (state.fetchingModels ? '拉取中...' : '🔄 拉取模型') + '</button>'
+              + '</div></div>'
+            ) : '<div style="font-size:11.5px;opacity:.82;margin-top:4px;">将直接通过 <code>TavernHelper.generateRaw</code> 调用酒馆当前已连接的模型完成末楼变量重算。</div>')
+          + '</div>'
+          + (state.lastMvuBackup ? '<div style="display:flex;justify-content:flex-end;"><button type="button" class="shn-mig-btn" id="shn-mvu-rollback"' + (state.busy ? ' disabled' : '') + '>↩ 撤销第 #' + state.lastMvuBackup.idx + ' 楼本次重处理</button></div>' : '');
+      } else if (!isSlim) {
+        var chatsHtml = '';
+        if (state.loadingChats) {
+          chatsHtml = '<div style="padding:10px;text-align:center;font-size:12px;opacity:.8;">正在读取来源卡聊天列表...</div>';
+        } else if (!state.chats.length) {
+          chatsHtml = '<div style="padding:10px;text-align:center;font-size:12px;opacity:.75;">当前来源版本暂无已保存的聊天记录</div>';
+        } else {
+          chatsHtml = state.chats.map(function (ch) {
+            var checked = !!state.selectedIds[ch.fileId];
+            var prevTxt = (!ch.preview || ch.preview === '[The message is empty]') ? '（含变量 / 状态栏楼层）' : ch.preview;
+            return '<label class="shn-mig-chatrow">'
+              + '<input type="checkbox" data-mig-chat="' + escHtml(ch.fileId) + '"' + (checked ? ' checked' : '') + (state.busy ? ' disabled' : '') + '>'
+              + '<span class="shn-mig-chatmeta">'
+              + '<span class="shn-mig-chatname">' + escHtml(ch.fileId) + ' <span style="opacity:.7;font-weight:400;">(' + ch.itemsCount + ' 楼' + (ch.fileSize ? (' · ' + escHtml(ch.fileSize)) : '') + ')</span></span>'
+              + '<span class="shn-mig-chatprev">' + escHtml(prevTxt) + '</span>'
+              + '</span></label>';
+          }).join('');
+        }
+
+        var canDelWb = !!(srcItem && dstItem && srcItem.worldName && dstItem.worldName && srcItem.worldName !== dstItem.worldName);
+        mainBodyHtml =
+          '<div class="shn-mig-verbox">'
+          + '<div class="shn-mig-field"><label class="shn-mig-lbl" for="shn-mig-src">① 从哪个版本迁出（旧卡不删）</label><select class="shn-mig-sel" id="shn-mig-src"' + (state.busy ? ' disabled' : '') + '>' + charOpts(state.srcAvatar) + '</select></div>'
+          + '<button type="button" class="shn-mig-swap" id="shn-mig-swap" title="互换来源与目标版本"' + (state.busy ? ' disabled' : '') + '>⇄</button>'
+          + '<div class="shn-mig-field"><label class="shn-mig-lbl" for="shn-mig-dst">② 移动到哪个版本（防覆盖）</label><select class="shn-mig-sel" id="shn-mig-dst"' + (state.busy ? ' disabled' : '') + '>' + charOpts(state.dstAvatar) + '</select></div>'
+          + '</div>'
+          + '<div class="shn-mig-toolbar">'
+          + '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shn-mig-allchars"' + (state.showAllChars ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>显示酒馆全部角色卡（当前 ' + state.chars.length + ' 张）</span></label>'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="font-weight:600;">已选 ' + selCount + ' 条</span><button type="button" class="shn-mig-btn" id="shn-mig-selall"' + (state.busy || !state.chats.length ? ' disabled' : '') + '>全选</button><button type="button" class="shn-mig-btn" id="shn-mig-selnone"' + (state.busy || !state.chats.length ? ' disabled' : '') + '>清空</button></span>'
+          + '</div>'
+          + '<div class="shn-mig-chats">' + chatsHtml + '</div>'
+          + renderFloorChipsHtml(false)
+          + '<div class="shn-mig-box" style="gap:4px;">'
+          + '<div style="font-size:11.5px;opacity:.88;">✓ 自动清理新会话每楼 <code>initialized_lorebooks</code> 中的旧版世界书残键，并自动取消全局世界书勾选旧版书。</div>'
+          + (canDelWb
+            ? '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:#e58a8a;"><input type="checkbox" id="shn-mig-delwb"' + (state.deleteOldWorldbook ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>同时从世界书库彻底删除旧版主世界书「' + escHtml(srcItem.worldName) + '」（慎选）</span></label>'
+            : '')
+          + '</div>';
+      } else {
+        var slimChatOpts = state.chats.map(function (ch) {
+          return '<option value="' + escHtml(ch.fileId) + '"' + (ch.fileId === state.slimChatId ? ' selected' : '') + '>' + escHtml(ch.fileId + ' (' + ch.itemsCount + ' 楼' + (ch.fileSize ? (' · ' + ch.fileSize) : '') + ')') + '</option>';
+        }).join('');
+        mainBodyHtml =
+          '<div class="shn-mig-box">'
+          + '<div class="shn-mig-field"><label class="shn-mig-lbl" for="shn-mig-slimchar">当前角色卡</label><select class="shn-mig-sel" id="shn-mig-slimchar"' + (state.busy ? ' disabled' : '') + '>' + charOpts(state.slimAvatar) + '</select></div>'
+          + '<div class="shn-mig-field"><label class="shn-mig-lbl" for="shn-mig-slimchat">选择要瘦身开新的高楼层会话（原旧会话 100% 保留）</label>'
+          + (state.loadingChats
+            ? '<div style="font-size:12px;opacity:.75;padding:6px 0;">正在读取会话列表...</div>'
+            : (state.chats.length
+              ? '<select class="shn-mig-sel" id="shn-mig-slimchat"' + (state.busy ? ' disabled' : '') + '>' + slimChatOpts + '</select>'
+              : '<div style="font-size:12px;opacity:.75;padding:4px 0;">当前角色卡暂无已保存会话</div>'))
+          + '</div>'
+          + '</div>'
+          + renderFloorChipsHtml(true)
+          + '<div class="shn-mig-box" style="font-size:11.5px;opacity:.88;">原理：提取全部楼层合并后的完整 <b>ACU 数据库</b> ＋ 最新完整 <b>MVU 变量与星探档案</b> ＋ <b>9 组本地状态</b> 写入新轻量化会话，彻底消除数百楼加载/发消息卡顿，原旧会话毫发无损。</div>';
+      }
+
+      var footLeft = isMvu
+        ? '末楼 MVU 重处理 · 自动刷新状态栏与小手机'
+        : (isSlim
+          ? (srcItem ? escHtml('同卡瘦身开新 · ' + srcItem.verLabel) : '')
+          : (sameCardErr ? '⚠ 跨版本请选择不同卡片（同卡请切到右侧「同卡瘦身新会话」）' : (srcItem && dstItem ? escHtml(srcItem.verLabel + ' ➔ ' + dstItem.verLabel) : '')));
+
+      overlay.innerHTML =
+        '<div class="shn-mig-card">'
+        + '<div class="shn-mig-head"><span class="shn-mig-title">📦 一键版本迁移 & 高楼层瘦身 v' + escHtml(VERSION) + '</span>'
+        + '<button type="button" class="shn-mig-close" id="shn-mig-close"' + (state.busy ? ' disabled' : '') + '>✕</button></div>'
+        + '<div class="shn-mig-tabs">'
+        + '<button type="button" class="shn-mig-tab' + (state.tab === 'cross' ? ' is-active' : '') + '" id="shn-mig-tab-cross"' + (state.busy ? ' disabled' : '') + '>📦 跨版本迁移</button>'
+        + '<button type="button" class="shn-mig-tab' + (state.tab === 'slim' ? ' is-active' : '') + '" id="shn-mig-tab-slim"' + (state.busy ? ' disabled' : '') + '>⚡ 同卡瘦身新会话</button>'
+        + '<button type="button" class="shn-mig-tab' + (state.tab === 'mvu' ? ' is-active' : '') + '" id="shn-mig-tab-mvu"' + (state.busy ? ' disabled' : '') + '>🔧 末楼 MVU 重处理</button>'
+        + '</div>'
+        + '<div class="shn-mig-body">'
+        + mainBodyHtml
+        + (state.statusText ? ('<div class="shn-mig-status ' + (state.statusType ? ('is-' + state.statusType) : '') + '">' + escHtml(state.statusText) + '</div>') : '')
+        + '</div>'
+        + '<div class="shn-mig-foot">'
+        + '<span style="font-size:12px;opacity:.85;font-weight:600;">' + footLeft + '</span>'
+        + '<div style="display:flex;gap:8px;">'
+        + '<button type="button" class="shn-mig-btn" id="shn-mig-cancel"' + (state.busy ? ' disabled' : '') + '>关闭</button>'
+        + '<button type="button" class="shn-mig-btn is-primary" id="shn-mig-go"' + (state.busy || sameCardErr || !selCount ? ' disabled' : '') + '>' + (state.busy ? '处理中...' : (isMvu ? '⚡ 重新处理末楼 MVU' : (isSlim ? '⚡ 一键瘦身并开新会话' : '一键迁移并打开'))) + '</button>'
+        + '</div></div></div>';
+
+      bindModalEvents();
+    }
+
+    async function loadChatsForAvatar(avatar, isSlimMode) {
+      var item = findChar(avatar);
+      state.chats = [];
+      if (!isSlimMode) state.selectedIds = Object.create(null);
+      if (!item) { render(); return; }
+      state.loadingChats = true;
+      render();
+      try {
+        state.chats = await fetchCharacterChats(ctx, item.avatar);
+        if (isSlimMode) {
+          var hitCur = state.chats.find(function (c) { return c.fileId === curChatId; });
+          state.slimChatId = hitCur ? hitCur.fileId : (state.chats[0] ? state.chats[0].fileId : '');
+        } else if (state.chats.length) {
+          state.selectedIds[state.chats[0].fileId] = true;
+        }
+      } catch (e) {
+        state.statusType = 'err';
+        state.statusText = '读取聊天列表失败：' + (e && e.message ? e.message : String(e));
+      } finally {
+        state.loadingChats = false;
+        render();
+      }
+    }
+
+    async function autoPickDefaultSourceWithChats() {
+      if (state.tab === 'slim') {
+        await loadChatsForAvatar(state.slimAvatar, true);
+        return;
+      }
+      if (state.chars.length < 2) {
+        await loadChatsForAvatar(state.srcAvatar, false);
+        return;
+      }
+      for (var i = 1; i < state.chars.length; i++) {
+        try {
+          var chs = await fetchCharacterChats(ctx, state.chars[i].avatar);
+          if (chs.length > 0) {
+            state.srcAvatar = state.chars[i].avatar;
+            state.chats = chs;
+            state.selectedIds = Object.create(null);
+            state.selectedIds[chs[0].fileId] = true;
+            render();
+            return;
+          }
+        } catch (e) {}
+      }
+      await loadChatsForAvatar(state.srcAvatar, false);
+    }
+
+    function bindModalEvents() {
+      var closeBtn = doc.getElementById('shn-mig-close');
+      var cancelBtn = doc.getElementById('shn-mig-cancel');
+      if (closeBtn) closeBtn.onclick = function () { if (!state.busy) closeMigratorModal(); };
+      if (cancelBtn) cancelBtn.onclick = function () { if (!state.busy) closeMigratorModal(); };
+
+      var tabCross = doc.getElementById('shn-mig-tab-cross');
+      var tabSlim = doc.getElementById('shn-mig-tab-slim');
+      var tabMvu = doc.getElementById('shn-mig-tab-mvu');
+      if (tabCross) tabCross.onclick = function () {
+        if (state.busy || state.tab === 'cross') return;
+        state.tab = 'cross';
+        state.statusText = '';
+        state.statusType = '';
+        autoPickDefaultSourceWithChats();
+      };
+      if (tabSlim) tabSlim.onclick = function () {
+        if (state.busy || state.tab === 'slim') return;
+        state.tab = 'slim';
+        state.statusText = '';
+        state.statusType = '';
+        loadChatsForAvatar(state.slimAvatar, true);
+      };
+      if (tabMvu) tabMvu.onclick = function () {
+        if (state.busy || state.tab === 'mvu') return;
+        state.tab = 'mvu';
+        state.statusText = '';
+        state.statusType = '';
+        render();
+      };
+
+      overlay.querySelectorAll('[data-mvu-mode]').forEach(function (b) {
+        b.onclick = function () {
+          if (state.busy) return;
+          state.mvuCfg.mode = b.getAttribute('data-mvu-mode') === 'tavern' ? 'tavern' : 'custom';
+          saveMvuReprocessCfg(state.mvuCfg);
+          render();
+        };
+      });
+      overlay.querySelectorAll('[data-mvu-base]').forEach(function (b) {
+        b.onclick = function () {
+          if (state.busy) return;
+          state.mvuCfg.baseMode = b.getAttribute('data-mvu-base') === 'current' ? 'current' : 'prev';
+          saveMvuReprocessCfg(state.mvuCfg);
+          render();
+        };
+      });
+      var mvuUrl = doc.getElementById('shn-mvu-url');
+      if (mvuUrl) mvuUrl.oninput = function () { state.mvuCfg.apiUrl = mvuUrl.value; saveMvuReprocessCfg(state.mvuCfg); };
+      var mvuKey = doc.getElementById('shn-mvu-key');
+      if (mvuKey) mvuKey.oninput = function () { state.mvuCfg.apiKey = mvuKey.value; saveMvuReprocessCfg(state.mvuCfg); };
+      var mvuEye = doc.getElementById('shn-mvu-eye');
+      if (mvuEye) mvuEye.onclick = function () { state.mvuCfg.showKey = !state.mvuCfg.showKey; render(); };
+      var mvuSel = doc.getElementById('shn-mvu-model-sel');
+      if (mvuSel) mvuSel.onchange = function () {
+        if (mvuSel.value) {
+          state.mvuCfg.model = mvuSel.value;
+          saveMvuReprocessCfg(state.mvuCfg);
+          var mIn = doc.getElementById('shn-mvu-model-in');
+          if (mIn) mIn.value = mvuSel.value;
+        }
+      };
+      var mvuIn = doc.getElementById('shn-mvu-model-in');
+      if (mvuIn) mvuIn.oninput = function () { state.mvuCfg.model = mvuIn.value; saveMvuReprocessCfg(state.mvuCfg); };
+      var mvuFetchBtn = doc.getElementById('shn-mvu-fetch');
+      if (mvuFetchBtn) mvuFetchBtn.onclick = async function () {
+        if (state.busy || state.fetchingModels) return;
+        state.fetchingModels = true;
+        state.statusType = '';
+        state.statusText = '正在拉取模型列表...';
+        render();
+        try {
+          var ids = await fetchOpenAiModels(state.mvuCfg);
+          state.mvuCfg.models = ids;
+          if (!state.mvuCfg.model || ids.indexOf(state.mvuCfg.model) < 0) {
+            state.mvuCfg.model = ids[0] || '';
+          }
+          saveMvuReprocessCfg(state.mvuCfg);
+          state.statusType = 'ok';
+          state.statusText = '✔ 成功拉取 ' + ids.length + ' 个可用模型' + (state.mvuCfg.model ? ('（当前选中：' + state.mvuCfg.model + '）') : '');
+        } catch (err) {
+          state.statusType = 'err';
+          state.statusText = '✘ 拉取模型失败：' + (err && err.message ? err.message : String(err));
+        } finally {
+          state.fetchingModels = false;
+          render();
+        }
+      };
+      var mvuRollbackBtn = doc.getElementById('shn-mvu-rollback');
+      if (mvuRollbackBtn) mvuRollbackBtn.onclick = async function () {
+        var bk = state.lastMvuBackup;
+        if (!bk || state.busy) return;
+        state.busy = true;
+        render();
+        try {
+          if (hostWindow && hostWindow.Mvu && typeof hostWindow.Mvu.replaceMvuData === 'function') {
+            await hostWindow.Mvu.replaceMvuData(bk.prevVars, { type: 'message', message_id: bk.idx });
+          } else if (ctx.chat && ctx.chat[bk.idx]) {
+            if (!Array.isArray(ctx.chat[bk.idx].variables)) ctx.chat[bk.idx].variables = [];
+            ctx.chat[bk.idx].variables[bk.swipeId] = bk.prevVars;
+            if (typeof ctx.saveChat === 'function') await ctx.saveChat();
+          }
+          try { if (hostWindow && typeof hostWindow.__shnForceRender === 'function') hostWindow.__shnForceRender(); } catch (eR) {}
+          state.lastMvuBackup = null;
+          state.statusType = 'ok';
+          state.statusText = '↩ 已恢复第 #' + bk.idx + ' 楼重处理前的 MVU 变量状态。';
+        } catch (err) {
+          state.statusType = 'err';
+          state.statusText = '✘ 撤销失败：' + (err && err.message ? err.message : String(err));
+        } finally {
+          state.busy = false;
+          render();
+        }
+      };
+
+      var allChk = doc.getElementById('shn-mig-allchars');
+      if (allChk) allChk.onchange = function () {
+        state.showAllChars = !!allChk.checked;
+        state.chars = classifyAndSortCharacters(ctx.characters, state.showAllChars);
+        if (!findChar(state.srcAvatar) && state.chars[1]) state.srcAvatar = state.chars[1].avatar;
+        if (!findChar(state.dstAvatar) && state.chars[0]) state.dstAvatar = state.chars[0].avatar;
+        loadChatsForAvatar(state.srcAvatar, false);
+      };
+
+      var srcSel = doc.getElementById('shn-mig-src');
+      if (srcSel) srcSel.onchange = function () {
+        state.srcAvatar = srcSel.value;
+        state.statusText = '';
+        state.statusType = '';
+        loadChatsForAvatar(state.srcAvatar, false);
+      };
+
+      var dstSel = doc.getElementById('shn-mig-dst');
+      if (dstSel) dstSel.onchange = function () {
+        state.dstAvatar = dstSel.value;
+        render();
+      };
+
+      var swapBtn = doc.getElementById('shn-mig-swap');
+      if (swapBtn) swapBtn.onclick = function () {
+        if (state.busy) return;
+        var tmp = state.srcAvatar;
+        state.srcAvatar = state.dstAvatar;
+        state.dstAvatar = tmp;
+        state.statusText = '';
+        state.statusType = '';
+        loadChatsForAvatar(state.srcAvatar, false);
+      };
+
+      var slimCharSel = doc.getElementById('shn-mig-slimchar');
+      if (slimCharSel) slimCharSel.onchange = function () {
+        state.slimAvatar = slimCharSel.value;
+        state.statusText = '';
+        state.statusType = '';
+        loadChatsForAvatar(state.slimAvatar, true);
+      };
+
+      var slimChatSel = doc.getElementById('shn-mig-slimchat');
+      if (slimChatSel) slimChatSel.onchange = function () {
+        state.slimChatId = slimChatSel.value;
+        render();
+      };
+
+      var selAllBtn = doc.getElementById('shn-mig-selall');
+      if (selAllBtn) selAllBtn.onclick = function () {
+        state.chats.forEach(function (c) { state.selectedIds[c.fileId] = true; });
+        render();
+      };
+      var selNoneBtn = doc.getElementById('shn-mig-selnone');
+      if (selNoneBtn) selNoneBtn.onclick = function () {
+        state.selectedIds = Object.create(null);
+        render();
+      };
+
+      overlay.querySelectorAll('[data-mig-chat]').forEach(function (inp) {
+        inp.onchange = function () {
+          var id = inp.getAttribute('data-mig-chat');
+          if (inp.checked) state.selectedIds[id] = true;
+          else delete state.selectedIds[id];
+          render();
+        };
+      });
+
+      overlay.querySelectorAll('[data-mig-fmode]').forEach(function (btn) {
+        btn.onclick = function () {
+          if (state.busy) return;
+          var fm = btn.getAttribute('data-mig-fmode');
+          if (state.tab === 'slim') state.floorModeSlim = fm;
+          else state.floorModeCross = fm;
+          render();
+        };
+      });
+
+      var fStart = doc.getElementById('shn-mig-fstart');
+      if (fStart) fStart.onchange = function () { state.customStart = Math.max(0, parseInt(fStart.value, 10) || 0); };
+      var fEnd = doc.getElementById('shn-mig-fend');
+      if (fEnd) fEnd.onchange = function () { state.customEnd = Math.max(0, parseInt(fEnd.value, 10) || 0); };
+
+      var delWbChk = doc.getElementById('shn-mig-delwb');
+      if (delWbChk) delWbChk.onchange = function () { state.deleteOldWorldbook = !!delWbChk.checked; };
+
+      var goBtn = doc.getElementById('shn-mig-go');
+      if (goBtn) goBtn.onclick = async function () {
+        if (state.busy) return;
+        if (state.tab === 'mvu') {
+          state.busy = true;
+          state.statusType = '';
+          state.statusText = '正在准备末楼 MVU 重处理...';
+          render();
+          try {
+            saveMvuReprocessCfg(state.mvuCfg);
+            var mvuRes = await reprocessLastFloorMvu(ctx, state.mvuCfg, function (msg) {
+              state.statusText = msg;
+              var stBox = overlay.querySelector('.shn-mig-status');
+              if (stBox) stBox.textContent = msg;
+            });
+            state.lastMvuBackup = mvuRes.backup;
+            state.statusType = 'ok';
+            state.statusText = '✔ 第 #' + mvuRes.idx + ' 楼 MVU 变量已重新处理（共应用 ' + mvuRes.opsCount + ' 条变更，状态栏与小手机已同步刷新）：\n'
+              + mvuRes.summary.slice(0, 8).map(function (x) { return '• ' + x; }).join('\n')
+              + (mvuRes.summary.length > 8 ? ('\n…等共 ' + mvuRes.summary.length + ' 项') : '');
+          } catch (err) {
+            state.statusType = 'err';
+            state.statusText = '✘ MVU 重处理失败：' + (err && err.message ? err.message : String(err));
+          } finally {
+            state.busy = false;
+            render();
+          }
+          return;
+        }
+        var isSlim = state.tab === 'slim';
+        var srcItem = isSlim ? findChar(state.slimAvatar) : findChar(state.srcAvatar);
+        var dstItem = isSlim ? srcItem : findChar(state.dstAvatar);
+        var fileIds = isSlim
+          ? (state.slimChatId ? [state.slimChatId] : [])
+          : state.chats.map(function (c) { return c.fileId; }).filter(function (id) { return !!state.selectedIds[id]; });
+        var floorSpec = {
+          mode: activeFloorMode(),
+          startFloor: state.customStart,
+          endFloor: state.customEnd,
+          keepFloorZero: true
+        };
+
+        state.busy = true;
+        state.statusType = '';
+        state.statusText = '开始准备...';
+        render();
+        try {
+          var report = await runMigrationPipeline(
+            {
+              srcItem: srcItem,
+              dstItem: dstItem,
+              fileIds: fileIds,
+              floorSpec: floorSpec,
+              deleteOldWorldbook: !isSlim && !!state.deleteOldWorldbook,
+              autoOpen: true
+            },
+            function (msg) {
+              state.statusText = msg;
+              var stBox = overlay.querySelector('.shn-mig-status');
+              if (stBox) stBox.textContent = msg;
+            }
+          );
+          var lines = [isSlim ? '✔ 同卡瘦身新会话已创建！原高楼层旧会话 100% 完好保留。' : '✔ 迁移完成！旧版原存档未受任何修改。'];
+          report.migrated.forEach(function (r) {
+            var lsNote = r.lsCopied ? (' | 本地状态复制 ' + r.lsCopied + ' 项') : (r.lsInherited ? (' | 本地状态沿用 ' + r.lsInherited + ' 项') : '');
+            var floorPart = r.trimmed
+              ? (r.originalFloors + ' 楼(' + formatBytes(r.rawBytes) + ') ➔ ' + r.floors + ' 楼(' + formatBytes(r.dstBytes) + ')')
+              : (r.floors + ' 楼(' + formatBytes(r.dstBytes) + ')');
+            var acuPart = r.trimmed && r.acuSnapshotSheets
+              ? ('全量 ACU ' + r.acuSnapshotSheets + ' 表已保真')
+              : ('ACU表 ' + r.acuMsgCount + ' 楼');
+            lines.push(
+              '• 「' + r.oldFileId + '」➔「' + r.newFileId + '」：' +
+              floorPart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote +
+              (r.removedLorebooks && r.removedLorebooks.length ? (' | 已清旧世界书残键：' + r.removedLorebooks.join('、')) : '') +
+              (r.acuVectorEnabled ? '（⚠ 旧聊启用过向量索引，请在新聊中点一次 ACU 重建向量）' : '')
+            );
+          });
+          if (!report.isSameCardSlim && report.worldbook && (report.worldbook.copied > 0 || report.worldbook.skipped > 0)) {
+            lines.push('• 外部导入世界书：复制 ' + report.worldbook.copied + ' 条，跳过同名 ' + report.worldbook.skipped + ' 条');
+          }
+          if (!report.isSameCardSlim && report.oldWbCleanup) {
+            if (report.oldWbCleanup.globalUnbound) lines.push('• 全局世界书：已自动取消勾选旧版世界书');
+            if (report.oldWbCleanup.fileDeleted) lines.push('• 旧世界书文件：已按你的勾选从世界书库删除');
+          }
+          lines.push('• 跳转打开：' + (report.switched ? ('已切至【' + report.dstName + '】并打开「' + report.openedFileId + '」') : ('请手动切至【' + report.dstName + '】查看「' + report.openedFileId + '」')));
+          lines.push('• ACU 同步：' + (report.acuSync && report.acuSync.triggered ? ('已执行 ' + report.acuSync.method) : (report.acuSync && report.acuSync.reason ? report.acuSync.reason : '未触发')));
+          state.statusType = 'ok';
+          state.statusText = lines.join('\n');
+        } catch (err) {
+          state.statusType = 'err';
+          state.statusText = '✘ 操作失败：' + (err && err.message ? err.message : String(err));
+        } finally {
+          state.busy = false;
+          render();
+        }
+      };
+    }
+
+    render();
+    await autoPickDefaultSourceWithChats();
+  }
+
+  // ==================== 宿主双入口挂载与生命周期清理 ====================
+
+  function ensureExtensionsMenuEntry() {
+    if (runtime.destroyed) return;
+    var doc = getHostDocument();
+    if (!doc) return;
+    var menu = doc.getElementById('extensionsMenu');
+    if (!menu || doc.getElementById(MENU_ITEM_ID)) return;
+    var item = doc.createElement('div');
+    item.id = MENU_ITEM_ID;
+    item.className = 'list-group-item flex-container flexGap5 interactable';
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('role', 'button');
+    item.innerHTML = '<div class="fa-solid fa-box-open extensionsMenuExtensionButton"></div><span>' + BUTTON_LABEL.replace('📦 ', '') + '</span>';
+    item.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openMigratorModal();
+    });
+    item.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openMigratorModal();
+      }
+    });
+    menu.appendChild(item);
+  }
+
+  function bindHostEntries() {
+    ensureExtensionsMenuEntry();
+    var doc = getHostDocument();
+    if (doc && typeof MutationObserver === 'function') {
+      try {
+        var obs = new MutationObserver(function () {
+          if (!runtime.destroyed) ensureExtensionsMenuEntry();
+        });
+        obs.observe(doc.body || doc.documentElement, { childList: true, subtree: true });
+        runtime.observers.push(obs);
+      } catch (e) {}
+    }
+
+    try {
+      var evOn = (typeof eventOn === 'function' ? eventOn : null) || (hostWindow && hostWindow.eventOn);
+      var btnEvFn = (typeof getButtonEvent === 'function' ? getButtonEvent : null) || (hostWindow && hostWindow.getButtonEvent);
+      if (typeof evOn === 'function' && typeof btnEvFn === 'function') {
+        var evName = btnEvFn(BUTTON_LABEL);
+        var unsub = evOn(evName, function () { openMigratorModal(); });
+        if (typeof unsub === 'function') runtime.disposers.push(unsub);
+        else if (unsub && typeof unsub.stop === 'function') runtime.disposers.push(function () { unsub.stop(); });
+      }
+    } catch (e2) {}
+  }
+
+  function destroy() {
+    if (runtime.destroyed) return;
+    runtime.destroyed = true;
+    runtime.timers.splice(0).forEach(function (t) { try { clearTimeout(t); } catch (e) {} });
+    runtime.observers.splice(0).forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+    runtime.disposers.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
+    try {
+      var doc = getHostDocument();
+      if (doc) {
+        var m = doc.getElementById(MENU_ITEM_ID);
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+        var st = doc.getElementById(STYLE_ID);
+        if (st && st.parentNode) st.parentNode.removeChild(st);
+        var md = doc.getElementById(MODAL_ID);
+        if (md && md.parentNode) md.parentNode.removeChild(md);
+      }
+    } catch (e) {}
+    try { if (helperWindow && helperWindow[RUNTIME_KEY] === runtime) delete helperWindow[RUNTIME_KEY]; } catch (e) {}
+    try { if (hostWindow && hostWindow[RUNTIME_KEY] === runtime) delete hostWindow[RUNTIME_KEY]; } catch (e) {}
+  }
+
+  runtime._internals = {
+    parseCardVersionMeta: parseCardVersionMeta,
+    classifyAndSortCharacters: classifyAndSortCharacters,
+    resolveUniqueFileId: resolveUniqueFileId,
+    inspectChatPayloadStats: inspectChatPayloadStats,
+    cleanOldLorebookRefs: cleanOldLorebookRefs,
+    unbindOrDeleteOldWorldbook: unbindOrDeleteOldWorldbook,
+    extractMergedAcuFromRawChat: extractMergedAcuFromRawChat,
+    sliceChatFloors: sliceChatFloors,
+    transformChatForTarget: transformChatForTarget,
+    cloneChatLocalStorage: cloneChatLocalStorage,
+    syncAcuExternalWorldbook: syncAcuExternalWorldbook,
+    runMigrationPipeline: runMigrationPipeline,
+    normalizeModelBaseUrl: normalizeModelBaseUrl,
+    buildApiCandidateUrls: buildApiCandidateUrls,
+    applyMvuTextToStatData: applyMvuTextToStatData
+  };
+
+  bindHostEntries();
+})();

@@ -1,4 +1,4 @@
-// shenhaojiaoben/ancient-atlas v1.7.37 | 万界神豪v1.7.37 盛唐天下舆图古卷3.4（纯GPU硬件合成拖拽0 Reflow + 去实时滤镜 + 手机双指中心捏合缩放 + 双击放大）
+// shenhaojiaoben/ancient-atlas v1.7.38 | 万界神豪v1.7.38 盛唐天下舆图古卷3.5（详情弹窗联动V3所选城镇/国家 + 启程按钮统一走dispatchPalaceStoryAction注入输入框）
 // 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.31/ancient-atlas/index.js';
 (function () {
   'use strict';
@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.37/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.37/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.38/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.38/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {
@@ -1846,13 +1846,37 @@
     };
     var trBtn = doc.getElementById('amV3TravelBtn');
     if (trBtn && p && cur) trBtn.onclick = function () {
-      var cmd = '动身自' + cur.name + '前往' + p.name + (route ? '（水陆行程约' + route.li + '里，需' + route.minDays + '~' + route.maxDays + '日，备盘缠约' + route.silver + '两官银）' : '') + '。';
-      var filler = (typeof hostWindow.__shnFillInputForAtlas === 'function') ? hostWindow.__shnFillInputForAtlas : (typeof window.__shnFillInputForAtlas === 'function' ? window.__shnFillInputForAtlas : null);
-      if (filler) { filler(cmd); showDrawerToast('已填入启程文书：' + p.name); }
-      else { showDrawerToast(cmd); }
+      v3DispatchTravel(p, route);
     };
     var clBtn = doc.getElementById('amV3CloseRec');
-    if (clBtn) clBtn.onclick = function () { v3.selected = null; v3RenderRecord(); v3Paint(); };
+    if (clBtn) clBtn.onclick = function () { v3.selected = null; v3RenderRecord(); renderDrawer(); v3Paint(); };
+  }
+  function v3FindLegacyNode(p) {
+    if (!p) return null;
+    var names = [p.name, p.original].filter(Boolean);
+    for (var i = 0; i < NODES.length; i++) {
+      var nd = NODES[i];
+      for (var j = 0; j < names.length; j++) {
+        if (nd.short === names[j] || nd.name === names[j] || (nd.modern && nd.modern.indexOf(names[j]) >= 0) || (names[j].indexOf(nd.short) >= 0 && nd.short.length >= 2)) return nd;
+      }
+    }
+    return null;
+  }
+  function v3DispatchTravel(destPlace, route) {
+    var cur = v3.currentPlace;
+    if (!destPlace || !cur || destPlace.id === cur.id) return;
+    var rt = route || v3CalcShortest(cur.id, destPlace.id);
+    var isOverseas = destPlace.country && destPlace.country !== '大晟';
+    var modTxt = (destPlace.original && destPlace.name.indexOf(destPlace.original) < 0) ? ('（今' + destPlace.original + '）') : '';
+    var routeNames = rt ? rt.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).join(' → ') : (cur.name + ' → ' + destPlace.name);
+    var goCmd = '我决定整顿行装自【' + cur.name + '】' + (isOverseas ? '遣商舶/启程远行前往域外【' : '启程前往【') + destPlace.name + modTxt + '】'
+      + (rt ? ('，沿「' + routeNames + '」而行（全程约 ' + rt.li + ' 里，常规需 ' + rt.minDays + '~' + rt.maxDays + ' 日，备盘缠约 ' + rt.silver + ' 两官银，请按古朝实际水陆与海贸时差推进，勿瞬移抵达）。') : '，请按古朝实际水陆时差推进。');
+    var leg = v3FindLegacyNode(destPlace);
+    var trInj = '<atlas_travel_inject depth="D2">\n出发地: ' + cur.name + '\n目的地: ' + destPlace.name + modTxt + ' · ' + [destPlace.country, destPlace.region].filter(Boolean).join(' · ') + '\n'
+      + (rt ? ('路线与耗时: ' + routeNames + '（约 ' + rt.li + ' 里 · 轻骑快船 ' + rt.minDays + ' 日 / 寻常商旅 ' + rt.maxDays + ' 日 · 旅费 ' + rt.silver + ' 两官银）\n') : '')
+      + (leg && leg.specialty ? ('当地特产与风物: ' + leg.specialty + '\n') : '')
+      + '要求: 请先写整顿车马/登舟启行与沿途水陆风物，严禁一笔瞬移抵达。\n</atlas_travel_inject>';
+    dispatchPalaceStoryAction({ title: '启程前往【' + destPlace.name + '】', userInput: goCmd, storyInject: trInj });
   }
   function v3SyncTiles(srcList, grid, minZoom, layer, mounted) {
     var s = v3.extent / grid;
@@ -1966,6 +1990,7 @@
     if (inp) inp.value = '';
     if (res) res.innerHTML = '';
     v3RenderRecord();
+    renderDrawer();
     if (row.position) {
       var xy = v3Project(row.position);
       v3.cx = xy[0]; v3.cy = xy[1];
@@ -2099,7 +2124,7 @@ function readAtlasPaths(map) {
             v3.antiqueG = v3Svg('g', { class: 'v3-antique-layer' });
             v3.tilesG = v3Svg('g'); v3.reliefG = v3Svg('g', { class: 'v3-hillshade' });
             v3.areasG = v3Svg('g', { class: 'v3-countries', 'fill-rule': 'evenodd' });
-            map.borders.forEach(function (r) { v3.areasG.appendChild(v3Svg('path', { d: r.path, fill: v3AntiqueColor(r.color) })); });
+            map.borders.forEach(function (r) { v3.areasG.appendChild(v3Svg('path', { d: r.path, fill: v3AntiqueColor(r.color), 'data-country': r.country || '', 'data-region': r.name || '' })); });
             v3.occupiedG = v3Svg('g', { class: 'v3-occupied', 'fill-rule': 'evenodd', 'fill-opacity': 0.72 });
             var gridD = '';
             for (var gx = 256; gx < v3.extent; gx += 256) gridD += 'M' + gx + ' 0V' + v3.extent;
@@ -2169,6 +2194,15 @@ function readAtlasPaths(map) {
                   v3Choose(v3.catalogue.find(function (r) { return r.place && r.place.id === g.place; }));
                   return;
                 }
+                if (g.region || g.country) {
+                  var hitRow = (g.region && v3.catalogue.find(function (r) { return r.group === '道州地区' && r.name === g.region; }))
+                    || (g.country && v3.catalogue.find(function (r) { return r.group === '万邦国度' && r.name === g.country; }));
+                  if (hitRow) {
+                    v3ClearPreviewTransform();
+                    v3Choose(hitRow, Math.max(v3.scale, hitRow.group === '万邦国度' ? 4 : 7));
+                    return;
+                  }
+                }
                 var now = Date.now();
                 var dt = now - (v3.lastTapAt || 0);
                 var dp = Math.hypot((e.clientX || 0) - (v3.lastTapX || 0), (e.clientY || 0) - (v3.lastTapY || 0));
@@ -2199,6 +2233,7 @@ function readAtlasPaths(map) {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
               if (v3.commitTimer) v3CommitPreview(false);
               var pl = e.target.closest('[data-place]');
+              var rgEl = !pl && e.target.closest('[data-region]');
               v3.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
               try { v3.chart.setPointerCapture(e.pointerId); } catch (_ec) {}
               if (v3.pointers.size >= 2) {
@@ -2207,7 +2242,7 @@ function readAtlasPaths(map) {
               } else {
                 var cr = v3.chart.getBoundingClientRect();
                 if (cr.width && cr.height) { v3.rect = cr; v3.size = { w: cr.width, h: cr.height }; }
-                v3.gesture = { mode: 'pan', x0: e.clientX, y0: e.clientY, moved: false, place: pl ? pl.getAttribute('data-place') : '' };
+                v3.gesture = { mode: 'pan', x0: e.clientX, y0: e.clientY, moved: false, place: pl ? pl.getAttribute('data-place') : '', region: rgEl ? rgEl.getAttribute('data-region') : '', country: rgEl ? rgEl.getAttribute('data-country') : '' };
               }
             });
             v3.chart.addEventListener('pointermove', function (e) {
@@ -4075,6 +4110,64 @@ function readAtlasPaths(map) {
 
     if (state.view === 'palace' && state.palaceData && state.palaceData.emperorUnlocked) {
       renderPalaceDrawer(drawer, fsCloseBtn);
+      return;
+    }
+
+    if (v3 && v3.ready && (v3.selected || v3.currentPlace)) {
+      var v3Sel = v3.selected || { name: v3.currentPlace.name, group: v3.currentPlace.kind || '城池', place: v3.currentPlace };
+      var vpObj = v3Sel.place || null;
+      var vCur = v3.currentPlace;
+      var vHere = !!(vpObj && vCur && vpObj.id === vCur.id);
+      var vRoute = (vpObj && vCur && !vHere) ? v3CalcShortest(vCur.id, vpObj.id) : null;
+      var vLeg = v3FindLegacyNode(vpObj);
+      var vAssets = vLeg ? (state.simAssets[vLeg.id] || []) : [];
+      var vEvt = vLeg ? (state.simEvents[vLeg.id] || '') : '';
+      var vUnlocked = !!(state.palaceData && state.palaceData.emperorUnlocked);
+      var vLKey = v3GetLandKey(v3Sel);
+      var vOwned = !!(vLKey && v3.occupiedLands.get(vLKey) === v3.factionName);
+      var vMod = vpObj ? ((vpObj.original && vpObj.name.indexOf(vpObj.original) < 0) ? vpObj.original : (V3_CITY_MODERN[vpObj.name] || vpObj.original || '')) : (V3_COUNTRY_MODERN[v3Sel.name] || '');
+      var vHeadBtns = ((vpObj && vpObj.name === '西京长安' && vUnlocked) ? '<button type="button" class="am-btn is-primary" id="btnEnterPalace">' + ico('palace') + '进入皇城后宫</button>' : '')
+        + (vLKey ? '<button type="button" class="am-btn ' + (vOwned ? '' : 'is-primary') + '" id="btnDrawerV3Occupy">' + (vOwned ? '× 撤出辖地' : '⚑ 占领变色') + '</button>' : '')
+        + fsCloseBtn;
+      var vRouteHtml = '';
+      if (vHere) {
+        vRouteHtml = '<div class="am-route-bar"><span><b>吾身当前所在（' + escHtml(vpObj.name) + (vMod ? ' · 今' + escHtml(vMod) : '') + '）</b>。可点选任意大晟州府或域外万邦测算水陆丝路行程。</span></div>';
+      } else if (vpObj && vRoute) {
+        var vOverseas = vpObj.country && vpObj.country !== '大晟';
+        var vRouteStr = vRoute.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).join(' → ');
+        vRouteHtml = '<div class="am-route-bar">'
+          + '<div style="flex:1;min-width:220px">'
+          + '<div><b>' + (vOverseas ? '丝路海贸路引：' : '水陆路引：') + '</b>' + escHtml(vRouteStr) + '</div>'
+          + '<div style="margin-top:3px;opacity:.88">全程约 <b>' + vRoute.li + '</b> 里 · 轻骑快船 <b>' + vRoute.minDays + '</b> 日 / 寻常舟车商队 <b>' + vRoute.maxDays + '</b> 日 · 预估旅费盘缠 <b>' + vRoute.silver + ' 两官银</b></div>'
+          + '</div>'
+          + '<button type="button" class="am-btn is-primary" id="btnDrawerV3Depart">' + ico('compass') + (vOverseas ? '启程远行' : '启程前往') + '</button>'
+          + '</div>';
+      } else if (!vpObj && v3Sel.places && v3Sel.places.length) {
+        vRouteHtml = '<div class="am-route-bar"><span>境内重镇：' + escHtml(v3Sel.places.slice(0, 8).map(function (x) { return x.name; }).join('、')) + (v3Sel.places.length > 8 ? ' 等 ' + v3Sel.places.length + ' 城' : '') + '</span></div>';
+      }
+      var vDesc = vLeg ? vLeg.desc : (vpObj ? ([vpObj.country, vpObj.region, vpObj.kind, vpObj.port ? '海贸大港' : ''].filter(Boolean).join(' · ') + (vpObj.seas && vpObj.seas.length ? ('，临近' + vpObj.seas.join('、')) : '') + '。') : (v3Sel.name + ' · ' + (v3Sel.group || '天下疆域') + '。'));
+      var vSpec = vLeg ? vLeg.specialty : (vpObj && vpObj.port ? '海陆商舶转运、地方织造与土产互市' : '地方粮盐、手工业与商旅驿站');
+      var vPrice = vLeg ? vLeg.price : ('当前归属：' + (v3.occupiedLands.get(vLKey) || (vpObj && vpObj.country) || v3Sel.name || '未定'));
+      drawer.innerHTML = '<div class="am-drawer-head">'
+        + '<div class="am-drawer-title"><span>' + escHtml(v3Sel.name) + (vMod ? '（今 ' + escHtml(vMod) + '）' : '') + '</span>'
+        + (vpObj && vpObj.country ? '<span class="am-tag">' + escHtml(vpObj.country) + '</span>' : '')
+        + (vpObj && vpObj.region ? '<span class="am-tag">' + escHtml(vpObj.region) + '</span>' : '<span class="am-tag">' + escHtml(v3Sel.group || '疆域') + '</span>')
+        + '</div><div class="bar-grp">' + vHeadBtns + '</div></div>'
+        + '<div class="am-grid">'
+        + '<div class="am-box"><div class="am-box-k">形胜与风物</div>' + escHtml(vDesc) + '<br><span style="opacity:.86">特产：' + escHtml(vSpec) + '</span></div>'
+        + '<div class="am-box"><div class="am-box-k">行市物价与本城动态</div>' + escHtml(vPrice)
+        + (vAssets.length ? '<br><b style="color:var(--am-gold)">◆ 名下本城产业：</b>' + escHtml(vAssets.join('、')) : '')
+        + (vEvt ? '<br><b style="color:var(--am-canal)">◉ 天下风闻：</b>' + escHtml(vEvt) : '')
+        + '</div></div>' + vRouteHtml + '<div class="am-toast" id="amToast"></div>';
+      var dOccBtn = doc.getElementById('btnDrawerV3Occupy');
+      if (dOccBtn && vLKey) dOccBtn.onclick = function () {
+        if (v3.occupiedLands.get(vLKey) === v3.factionName) v3.occupiedLands.delete(vLKey);
+        else v3.occupiedLands.set(vLKey, v3.factionName);
+        v3RenderOccupied(); v3RenderRecord(); renderDrawer(); v3Paint();
+      };
+      var dGoBtn = doc.getElementById('btnDrawerV3Depart');
+      if (dGoBtn && vpObj) dGoBtn.onclick = function () { v3DispatchTravel(vpObj, vRoute); };
+      syncFsDrawerVis();
       return;
     }
 

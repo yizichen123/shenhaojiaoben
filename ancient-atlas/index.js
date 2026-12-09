@@ -1,4 +1,4 @@
-// shenhaojiaoben/ancient-atlas v1.7.40 | 万界神豪v1.7.40 盛唐天下舆图古卷3.7（五档可选出行等级：简行/轻骑/香车护院/急驿换马/豪奢仪仗 + 考据花销明细拆解）
+// shenhaojiaoben/ancient-atlas v1.7.41 | 万界神豪v1.7.41 盛唐天下舆图古卷3.7（14大世界观正式版：五档出行+MVU占领变色+GPU双指捏合+无限翻页皇城后宫）
 // 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.31/ancient-atlas/index.js';
 (function () {
   'use strict';
@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.40/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.40/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.41/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.41/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {

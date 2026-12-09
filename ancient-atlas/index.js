@@ -1,4 +1,4 @@
-// shenhaojiaoben/ancient-atlas v1.7.38 | 万界神豪v1.7.38 盛唐天下舆图古卷3.5（详情弹窗联动V3所选城镇/国家 + 启程按钮统一走dispatchPalaceStoryAction注入输入框）
+// shenhaojiaoben/ancient-atlas v1.7.39 | 万界神豪v1.7.39 盛唐天下舆图古卷3.6（MVU疆域占领自动变色：正文称帝自动点亮整国版图+攻占东瀛/万邦/道州/府州实时变色+楼层回溯）
 // 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.31/ancient-atlas/index.js';
 (function () {
   'use strict';
@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.38/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.38/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.39/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.39/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {
@@ -1770,21 +1770,127 @@
     }
     return null;
   }
+  var V3_TERRITORY_ALIASES = {
+    '大晟':'大晟','大唐':'大晟','中原':'大晟','大晟天朝':'大晟','中国':'大晟',
+    '东瀛':'东瀛（扶桑）','日本':'东瀛（扶桑）','扶桑':'东瀛（扶桑）','倭国':'东瀛（扶桑）',
+    '新罗':'新罗','朝鲜':'新罗','高丽':'新罗','半岛':'新罗',
+    '吐蕃':'吐蕃帝国','西藏':'吐蕃帝国','乌思藏':'吐蕃帝国',
+    '拂菻':'拂菻（东罗马）','东罗马':'拂菻（东罗马）','拜占庭':'拂菻（东罗马）','奥斯曼':'拂菻（东罗马）',
+    '波斯':'大食 · 波斯','大食':'大食 · 波斯','阿拉伯':'大食 · 波斯',
+    '法兰克':'法兰克帝国','西欧':'法兰克帝国','法国':'法兰克王国','德国':'法兰克帝国',
+    '北欧':'北欧维京（北海）','维京':'北欧维京（北海）','瑞典':'北欧维京（东海）',
+    '英国':'盎格鲁诸邦','不列颠':'盎格鲁诸邦','西班牙':'白衣大食 · 伊比利亚',
+    '天竺':'天竺诸邦','印度':'天竺诸邦','回纥':'回纥汗国','回鹘':'回纥汗国','漠北':'回纥汗国',
+    '安西':'安西四镇','西域':'安西四镇','北庭':'北庭 · 葛逻禄','突厥':'突厥 · 阴山',
+    '安南':'安南都护府','交趾':'安南都护府','越南':'安南都护府',
+    '流求':'流求','琉球':'流求','室利佛逝':'室利佛逝','南洋':'室利佛逝','真腊':'真腊','高棉':'真腊',
+    '靺鞨':'靺鞨 · 渤海','渤海':'靺鞨 · 渤海','契丹':'契丹诸部','南诏':'南诏 · 剑南'
+  };
+  function v3ResolveTerritoryPaths(rawKey, prefSegs) {
+    var out = [];
+    if (!rawKey || !v3.map) return out;
+    var k = String(rawKey).trim();
+    if (!k) return out;
+    var canonCountry = V3_TERRITORY_ALIASES[k] || k;
+    // 1) 优先整国匹配（如“大晟”“东瀛”“新罗”“吐蕃”“拂菻”→展开该国全部多边形）
+    var countryRows = v3.map.borders.filter(function (r) {
+      return r.country && (r.country === canonCountry || r.country === k || r.country.indexOf(k) === 0);
+    });
+    if (countryRows.length) {
+      countryRows.forEach(function (r) { if (r.path) out.push({ label: r.country + ' · ' + r.name, d: r.path }); });
+      return out;
+    }
+    // 2) 精确府州匹配（234府州）
+    var span = v3.prefPaths[k];
+    if (span) {
+      var dPref = prefSegs.slice(span[0], span[0] + span[1]).join('');
+      if (dPref) return [{ label: k, d: dPref }];
+    }
+    // 3) 单个道州/地区匹配（194地区）
+    var bRow = v3.map.borders.find(function (r) { return r.name === k || r.name === canonCountry || (k.length >= 2 && r.name && r.name.indexOf(k) >= 0); });
+    if (bRow && bRow.path) return [{ label: bRow.name, d: bRow.path }];
+    // 4) 按247城反查所属府州或道州
+    var pl = v3.places.find(function (p) { return p.name === k || p.original === k || (k.length >= 2 && p.name.indexOf(k) >= 0); });
+    if (pl) {
+      var lk = v3GetLandKey({ place: pl });
+      if (lk && lk !== k) return v3ResolveTerritoryPaths(lk, prefSegs);
+    }
+    return out;
+  }
+  function v3ApplyTerritoryFromStat(stat) {
+    if (!stat || typeof stat !== 'object') return;
+    v3._pendingStat = stat;
+    var pal = (stat.皇城后宫 && typeof stat.皇城后宫 === 'object') ? stat.皇城后宫 : {};
+    var dynName = String(pal.国号帝号 || '').trim();
+    v3.factionName = dynName || '大晟天朝';
+    v3.occupiedLands.clear();
+    var addEntries = function (src) {
+      if (!src) return;
+      if (typeof src === 'string') {
+        src.split(/[、,，;；\n]+/).forEach(function (t) { var c = t.trim(); if (c) v3.occupiedLands.set(c, v3.factionName); });
+      } else if (Array.isArray(src)) {
+        src.forEach(function (it) {
+          if (typeof it === 'string' && it.trim()) v3.occupiedLands.set(it.trim(), v3.factionName);
+          else if (it && typeof it === 'object') {
+            var nm = String(it.地名 || it.国名 || it.名称 || it.name || '').trim();
+            if (nm) v3.occupiedLands.set(nm, String(it.归属 || it.势力 || v3.factionName).trim() || v3.factionName);
+          }
+        });
+      } else if (typeof src === 'object') {
+        Object.keys(src).forEach(function (lk) {
+          var val = src[lk];
+          if (!lk || val === false || val == null || val === '') return;
+          v3.occupiedLands.set(lk.trim(), val === true ? v3.factionName : String(val).trim() || v3.factionName);
+        });
+      }
+    };
+    addEntries(stat.占领辖地);
+    if (stat.自立势力 && stat.自立势力.辖地) addEntries(stat.自立势力.辖地);
+    if (pal.辖地 || pal.占领辖地 || pal.版图 || pal.领土) addEntries(pal.辖地 || pal.占领辖地 || pal.版图 || pal.领土);
+
+    // 正文称帝自动兜底：主角为皇帝/天子/女帝或已称帝时，自动点亮当前所属国家全境版图
+    var uObj = (stat.user && typeof stat.user === 'object') ? stat.user : {};
+    var uRoleTxt = [uObj.身份, uObj.称号, uObj.职业, uObj.官职, uObj.头衔, dynName].filter(Boolean).join(' ');
+    var isEmperor = !!(pal.已称帝 || (state.palaceData && state.palaceData.emperorUnlocked) || /皇帝|天子|女帝|圣上|陛下|大晟帝|开国君主|太上皇|登基/.test(uRoleTxt));
+    if (isEmperor) {
+      var homeCountry = (v3.currentPlace && v3.currentPlace.country) ? v3.currentPlace.country : '大晟';
+      var hasHome = false;
+      v3.occupiedLands.forEach(function (_, k) {
+        if ((V3_TERRITORY_ALIASES[k] || k) === homeCountry) hasHome = true;
+      });
+      if (!hasHome) v3.occupiedLands.set(homeCountry, v3.factionName);
+    }
+
+    if (!state.manualCityPicked && v3.ready && v3.places.length) {
+      var ls = String(uObj.位置 || uObj.location || stat.地点 || stat.location || '');
+      if (ls) {
+        var bp = null, bl = 0;
+        v3.places.forEach(function (p) {
+          [p.name, p.original].forEach(function (nm) { if (nm && ls.indexOf(nm) >= 0 && nm.length > bl) { bp = p; bl = nm.length; } });
+        });
+        if (bp) { v3.currentPlace = bp; if (simSelect) simSelect.value = bp.id; }
+      }
+    }
+    if (v3.ready) { v3RenderOccupied(); v3RenderRecord(); }
+  }
   function v3RenderOccupied() {
     if (!v3.occupiedG || !v3.map) return;
     while (v3.occupiedG.firstChild) v3.occupiedG.removeChild(v3.occupiedG.firstChild);
     var banner = doc.getElementById('amV3FactionBanner');
     var prefSegs = (v3.map.prefectureBorders && v3.map.prefectureBorders.match(/M[^M]*/g)) || [];
     var ownNames = [];
+    var seenD = Object.create(null);
     v3.occupiedLands.forEach(function (owner, land) {
-      var span = v3.prefPaths[land];
-      var bRow = v3.map.borders.find(function (r) { return r.name === land; });
-      var pathD = span ? prefSegs.slice(span[0], span[0] + span[1]).join('') : (bRow ? bRow.path : '');
-      if (!pathD) return;
+      var items = v3ResolveTerritoryPaths(land, prefSegs);
+      if (!items.length) return;
       var fill = owner === v3.factionName ? '#a6261c' : ((v3.map.borders.find(function (r) { return r.country === owner; }) || {}).color || '#8a7a60');
-      var ttl = v3Svg('title'); ttl.textContent = land + ' · 归属：' + owner;
-      v3.occupiedG.appendChild(v3Svg('path', { d: pathD, fill: fill, stroke: '#6e140e', 'stroke-width': '0.8', 'vector-effect': 'non-scaling-stroke', 'data-territory': land }, ttl));
-      if (owner === v3.factionName) ownNames.push(land);
+      items.forEach(function (it) {
+        if (!it.d || seenD[it.d]) return;
+        seenD[it.d] = 1;
+        var ttl = v3Svg('title'); ttl.textContent = it.label + ' · 归属：' + owner;
+        v3.occupiedG.appendChild(v3Svg('path', { d: it.d, fill: fill, stroke: '#6e140e', 'stroke-width': '0.8', 'vector-effect': 'non-scaling-stroke', 'data-territory': land }, ttl));
+      });
+      if (owner === v3.factionName) ownNames.push(land + (items.length > 1 ? '（全境）' : ''));
     });
     if (banner) {
       if (ownNames.length > 0 && state.view === 'world') {
@@ -1792,7 +1898,7 @@
           + '<button type="button" class="am-btn" style="min-height:24px;padding:1px 8px;font-size:11px" id="amV3ClearOcc">清空占领</button>';
         banner.hidden = false;
         var clBtn = doc.getElementById('amV3ClearOcc');
-        if (clBtn) clBtn.onclick = function () { v3.occupiedLands.clear(); v3RenderOccupied(); v3RenderRecord(); v3Paint(); };
+        if (clBtn) clBtn.onclick = function () { v3.occupiedLands.clear(); v3RenderOccupied(); v3RenderRecord(); renderDrawer(); v3Paint(); };
       } else {
         banner.hidden = true;
       }
@@ -2295,6 +2401,7 @@ function readAtlasPaths(map) {
 
           v3.ready = true; v3.loading = false;
           if (stEl) stEl.textContent = '绢本古卷就绪 · 247城 / 64国 / 483路网';
+          if (v3._pendingStat) v3ApplyTerritoryFromStat(v3._pendingStat);
           if (typeof renderAll === 'function' && state.view === 'world') renderAll(false);
           else { v3RenderOccupied(); v3Paint(); }
         })
@@ -5688,6 +5795,7 @@ function readAtlasPaths(map) {
         }
       }
     }
+    try { v3ApplyTerritoryFromStat(stat); } catch (_eV3St) {}
     syncPinnedNotesInject();
     if (atlasBooted) {
       if (isAtlasTabVisible()) {

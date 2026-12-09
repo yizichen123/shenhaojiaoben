@@ -1,14 +1,15 @@
-// shenhaojiaoben/chat-migrator v1.2.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
+// shenhaojiaoben/chat-migrator v1.3.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
 // 功能：
-//   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)及外部导入世界书、9组本地状态无损迁至新版卡；
-//   2. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件）；
-//   3. 高楼层减负不伤记忆：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案；
-//   4. 同卡瘦身新会话：一键将当前高楼层卡顿会话精简开新（原旧会话 100% 保留不伤）；
-//   5. 末楼 MVU 重处理 + 可拉取模型的配置插头：支持自配 OpenAI 兼容端点拉取模型列表或走酒馆模型，对最后一楼重新执行 MVU 变量结算（支持一键撤销回退）。
+//   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
+//   2. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体并改写 kdn_media_v2 角色归属，非破坏合并 ph-media-library / kaidan-note-bridge 双写媒体库；
+//   3. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件）；
+//   4. 高楼层减负不伤记忆：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案及聊天配图；
+//   5. 同卡瘦身新会话：一键将当前高楼层卡顿会话精简开新（原旧会话 100% 保留不伤）；
+//   6. 末楼 MVU 重处理 + 可拉取模型的配置插头：支持自配 OpenAI 兼容端点拉取模型列表或走酒馆模型，对最后一楼重新执行 MVU 变量结算（支持一键撤销回退）。
 (function () {
   'use strict';
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -671,6 +672,7 @@
       'shn_ancient_palace_v1::',
       'shenhao-archive-bonds::',
       'shenhao-mingqi-v71::',
+      'shenhao-sensual-v1::',
       'shn_wardrobe_state_v1::',
       'shenhao-wardrobe-chat-v1::',
       'shenhao-pose-overrides::',
@@ -718,6 +720,417 @@
       }
     }
     return { copied: copied, inherited: 0 };
+  }
+
+  // ==================== 立绘与媒体库无损迁移（IndexedDB + kdn_media_v2 + 双写脚本媒体库） ====================
+
+  function resolveIndexedDbApi() {
+    var wins = [hostWindow, helperWindow];
+    for (var i = 0; i < wins.length; i++) {
+      try {
+        if (wins[i] && wins[i].indexedDB && typeof wins[i].indexedDB.open === 'function') {
+          return wins[i].indexedDB;
+        }
+      } catch (e) {}
+    }
+    try {
+      if (typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.open === 'function') return indexedDB;
+    } catch (e2) {}
+    return null;
+  }
+
+  function openMediaIdb() {
+    var idb = resolveIndexedDbApi();
+    if (!idb) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      try {
+        var req = idb.open('shn_phone_images', 1);
+        req.onupgradeneeded = function () {
+          try {
+            if (!req.result.objectStoreNames.contains('images')) {
+              req.result.createObjectStore('images');
+            }
+          } catch (e) {}
+        };
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function idbGetRecord(db, key) {
+    if (!db || !key) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      try {
+        if (!db.objectStoreNames.contains('images')) return resolve(null);
+        var tx = db.transaction('images', 'readonly');
+        var store = tx.objectStore('images');
+        var req = store.get(key);
+        var val = null;
+        req.onsuccess = function () { val = req.result || null; };
+        tx.oncomplete = function () { resolve(val); };
+        tx.onerror = tx.onabort = function () { resolve(null); };
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function idbPutRecord(db, key, record) {
+    if (!db || !key || !record) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      try {
+        if (!db.objectStoreNames.contains('images')) return resolve(false);
+        var tx = db.transaction('images', 'readwrite');
+        var store = tx.objectStore('images');
+        store.put(record, key);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = tx.onabort = function () { resolve(false); };
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  function cloneIdbPayloadWithOwner(rec, newOwnerId) {
+    if (!rec || typeof rec !== 'object') return null;
+    var out = Object.assign({}, rec);
+    out.ownerId = newOwnerId;
+    if (!out.ts) out.ts = Date.now();
+    return out;
+  }
+
+  function normalizeTavernHelperObj(rawTh) {
+    var base = { scripts: [], variables: {} };
+    if (!rawTh) return { norm: base, wasArray: false };
+    if (Array.isArray(rawTh)) {
+      var obj = {};
+      for (var i = 0; i < rawTh.length; i++) {
+        var pair = rawTh[i];
+        if (Array.isArray(pair) && pair.length >= 2) obj[String(pair[0])] = pair[1];
+      }
+      base.scripts = Array.isArray(obj.scripts) ? cloneDeep(obj.scripts) : [];
+      base.variables = (obj.variables && typeof obj.variables === 'object' && !Array.isArray(obj.variables)) ? cloneDeep(obj.variables) : {};
+      return { norm: base, wasArray: true };
+    }
+    if (typeof rawTh === 'object') {
+      base.scripts = Array.isArray(rawTh.scripts) ? cloneDeep(rawTh.scripts) : [];
+      base.variables = (rawTh.variables && typeof rawTh.variables === 'object' && !Array.isArray(rawTh.variables)) ? cloneDeep(rawTh.variables) : {};
+    }
+    return { norm: base, wasArray: false };
+  }
+
+  function findScriptNodesByIds(treeNodes, targetIdsMap, out) {
+    out = out || [];
+    if (!Array.isArray(treeNodes)) return out;
+    for (var i = 0; i < treeNodes.length; i++) {
+      var node = treeNodes[i];
+      if (!node || typeof node !== 'object') continue;
+      if (node.type === 'folder' && Array.isArray(node.scripts)) {
+        findScriptNodesByIds(node.scripts, targetIdsMap, out);
+      } else if (node.id && targetIdsMap[String(node.id)]) {
+        out.push(node);
+      }
+    }
+    return out;
+  }
+
+  async function loadFullCharacterTavernHelper(ctx, item) {
+    if (!item || !item.char) return normalizeTavernHelperObj(null);
+    var chid = Number(item.chid);
+    try {
+      if (ctx && typeof ctx.unshallowCharacter === 'function' && item.char.shallow) {
+        await ctx.unshallowCharacter(String(chid));
+      }
+    } catch (eUn) {}
+    var ch = (ctx && Array.isArray(ctx.characters) && ctx.characters[chid]) ? ctx.characters[chid] : item.char;
+    var rawTh = ch && ch.data && ch.data.extensions && ch.data.extensions.tavern_helper;
+    if (!rawTh && ch && ch.json_data) {
+      try {
+        var parsedJson = JSON.parse(ch.json_data);
+        rawTh = parsedJson && parsedJson.data && parsedJson.data.extensions && parsedJson.data.extensions.tavern_helper;
+      } catch (eJ) {}
+    }
+    if (!rawTh) {
+      try {
+        var fetched = await apiPostJson(ctx, '/api/characters/get', { avatar_url: item.avatar });
+        var fExt = fetched && ((fetched.data && fetched.data.extensions) || fetched.extensions);
+        if (fExt && fExt.tavern_helper) rawTh = fExt.tavern_helper;
+      } catch (eGet) {}
+    }
+    var res = normalizeTavernHelperObj(rawTh);
+
+    // 若该角色正好是当前打开的活跃卡，融合内存中可能尚未落盘的 character / script 变量
+    var activeChid = ctx && (ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid));
+    var th = getTavernHelperApi();
+    if (th && typeof th.getVariables === 'function' && Number.isFinite(activeChid) && activeChid === chid) {
+      try {
+        var liveCharVars = th.getVariables({ type: 'character' });
+        if (liveCharVars && liveCharVars.kdn_media_v2 && typeof liveCharVars.kdn_media_v2 === 'object') {
+          var liveKdn = liveCharVars.kdn_media_v2;
+          var diskKdn = res.norm.variables.kdn_media_v2;
+          if (!diskKdn || !diskKdn.assets || Object.keys(liveKdn.assets || {}).length >= Object.keys(diskKdn.assets || {}).length) {
+            res.norm.variables.kdn_media_v2 = cloneDeep(liveKdn);
+          }
+        }
+      } catch (eCv) {}
+      var ids = ['ph-media-library', 'kaidan-note-bridge'];
+      var idMap = { 'ph-media-library': true, 'kaidan-note-bridge': true };
+      var nodes = findScriptNodesByIds(res.norm.scripts, idMap, []);
+      for (var ii = 0; ii < ids.length; ii++) {
+        var sid = ids[ii];
+        try {
+          var liveSv = th.getVariables({ type: 'script', script_id: sid });
+          if (liveSv && liveSv.assets && typeof liveSv.assets === 'object' && Object.keys(liveSv.assets).length) {
+            var node = nodes.find(function (n) { return String(n.id) === sid; });
+            if (node) {
+              node.data = (node.data && typeof node.data === 'object' && !Array.isArray(node.data)) ? node.data : {};
+              node.data.assets = Object.assign({}, cloneDeep(liveSv.assets), node.data.assets || {});
+            }
+          }
+        } catch (eSv) {}
+      }
+    }
+    return res;
+  }
+
+  async function saveCharacterTavernHelper(ctx, item, thObj) {
+    if (!item || !item.char) return false;
+    var chid = Number(item.chid);
+    var ch = (ctx && Array.isArray(ctx.characters) && ctx.characters[chid]) ? ctx.characters[chid] : item.char;
+    if (ctx && typeof ctx.writeExtensionField === 'function') {
+      try {
+        await ctx.writeExtensionField(chid, 'tavern_helper', thObj);
+        return true;
+      } catch (eWef) {}
+    }
+    if (!ch.data) ch.data = {};
+    if (!ch.data.extensions) ch.data.extensions = {};
+    ch.data.extensions.tavern_helper = thObj;
+    if (ch.json_data) {
+      try {
+        var jd = JSON.parse(ch.json_data);
+        if (!jd.data) jd.data = {};
+        if (!jd.data.extensions) jd.data.extensions = {};
+        jd.data.extensions.tavern_helper = thObj;
+        ch.json_data = JSON.stringify(jd);
+      } catch (eJd) {}
+    }
+    await apiPostJson(ctx, '/api/characters/merge-attributes', {
+      avatar: item.avatar,
+      data: { extensions: { tavern_helper: thObj } }
+    });
+    return true;
+  }
+
+  async function migratePortraitAndMediaLibrary(ctx, srcItem, dstItem, chatIdPairs) {
+    var stats = {
+      roleAssetsMigrated: 0,
+      bindingsMerged: 0,
+      idbCloned: 0,
+      idbMissing: 0,
+      chatAssetsMigrated: 0,
+      legacyScriptMerged: 0,
+      savedToCard: false,
+      warnings: []
+    };
+    if (!srcItem || !dstItem) return { stats: stats, dstKdn: null, scriptAssets: {} };
+
+    var isSameCard = srcItem.avatar === dstItem.avatar;
+    var srcLoaded = await loadFullCharacterTavernHelper(ctx, srcItem);
+    var dstLoaded = isSameCard ? srcLoaded : await loadFullCharacterTavernHelper(ctx, dstItem);
+    var srcTh = srcLoaded.norm;
+    var dstTh = dstLoaded.norm;
+
+    var srcKdn = (srcTh.variables && srcTh.variables.kdn_media_v2 && typeof srcTh.variables.kdn_media_v2 === 'object')
+      ? srcTh.variables.kdn_media_v2
+      : null;
+    var dstKdnPrev = (dstTh.variables && dstTh.variables.kdn_media_v2 && typeof dstTh.variables.kdn_media_v2 === 'object')
+      ? dstTh.variables.kdn_media_v2
+      : {};
+
+    var dstKdn = {
+      version: 2,
+      ownerId: dstItem.avatar,
+      assets: (dstKdnPrev.assets && typeof dstKdnPrev.assets === 'object') ? cloneDeep(dstKdnPrev.assets) : {},
+      bindings: (dstKdnPrev.bindings && typeof dstKdnPrev.bindings === 'object') ? cloneDeep(dstKdnPrev.bindings) : {},
+      migrated: (dstKdnPrev.migrated && typeof dstKdnPrev.migrated === 'object') ? cloneDeep(dstKdnPrev.migrated) : {}
+    };
+
+    var chatPairMap = Object.create(null);
+    (Array.isArray(chatIdPairs) ? chatIdPairs : []).forEach(function (pair) {
+      if (pair && pair.oldFileId && pair.newFileId) {
+        chatPairMap[String(pair.oldFileId)] = String(pair.newFileId);
+      }
+    });
+
+    var db = await openMediaIdb();
+    var touchedKdn = false;
+
+    if (srcKdn && srcKdn.assets && typeof srcKdn.assets === 'object') {
+      var assetIds = Object.keys(srcKdn.assets);
+      for (var i = 0; i < assetIds.length; i++) {
+        var aid = assetIds[i];
+        var asset = srcKdn.assets[aid];
+        if (!asset || typeof asset !== 'object' || asset.status === 'deleted') continue;
+
+        var isChatScoped = !!asset.chatId;
+        if (!isChatScoped) {
+          if (isSameCard) continue;
+          var srcKey = asset.key || ('thomas-media:v2:' + encodeURIComponent(srcItem.avatar) + ':roles:' + aid);
+          var dstKey = 'thomas-media:v2:' + encodeURIComponent(dstItem.avatar) + ':roles:' + aid;
+          var existedOnDst = !!dstKdn.assets[aid];
+          if (!existedOnDst) {
+            if (db) {
+              var oldRec = await idbGetRecord(db, srcKey);
+              if (oldRec) {
+                var putOk = await idbPutRecord(db, dstKey, cloneIdbPayloadWithOwner(oldRec, dstItem.avatar));
+                if (putOk) stats.idbCloned++;
+              } else {
+                stats.idbMissing++;
+              }
+            }
+            var newRoleAsset = cloneDeep(asset);
+            newRoleAsset.ownerId = dstItem.avatar;
+            newRoleAsset.key = dstKey;
+            dstKdn.assets[aid] = newRoleAsset;
+            stats.roleAssetsMigrated++;
+            touchedKdn = true;
+          }
+        } else {
+          var mappedChatId = chatPairMap[String(asset.chatId)];
+          if (!mappedChatId) continue;
+          if (isSameCard && mappedChatId === String(asset.chatId)) continue;
+          var newChatAssetId = aid + '-m' + Math.random().toString(36).slice(2, 6);
+          while (dstKdn.assets[newChatAssetId]) {
+            newChatAssetId = aid + '-m' + Math.random().toString(36).slice(2, 7);
+          }
+          var srcChatKey = asset.key || ('thomas-media:v2:' + encodeURIComponent(srcItem.avatar) + ':' + encodeURIComponent(asset.chatId) + ':' + aid);
+          var dstChatKey = 'thomas-media:v2:' + encodeURIComponent(dstItem.avatar) + ':' + encodeURIComponent(mappedChatId) + ':' + newChatAssetId;
+          if (db) {
+            var oldChatRec = await idbGetRecord(db, srcChatKey);
+            if (oldChatRec) {
+              var chatPutOk = await idbPutRecord(db, dstChatKey, cloneIdbPayloadWithOwner(oldChatRec, dstItem.avatar));
+              if (chatPutOk) stats.idbCloned++;
+            } else {
+              stats.idbMissing++;
+            }
+          }
+          var newChatAsset = cloneDeep(asset);
+          newChatAsset.id = newChatAssetId;
+          newChatAsset.ownerId = dstItem.avatar;
+          newChatAsset.chatId = mappedChatId;
+          newChatAsset.key = dstChatKey;
+          dstKdn.assets[newChatAssetId] = newChatAsset;
+          stats.chatAssetsMigrated++;
+          touchedKdn = true;
+        }
+      }
+    }
+
+    if (!isSameCard && srcKdn && srcKdn.bindings && typeof srcKdn.bindings === 'object') {
+      Object.keys(srcKdn.bindings).forEach(function (bk) {
+        var boundAssetId = srcKdn.bindings[bk];
+        if (!boundAssetId) return;
+        if (!dstKdn.bindings[bk]) {
+          dstKdn.bindings[bk] = boundAssetId;
+          stats.bindingsMerged++;
+          touchedKdn = true;
+        }
+        if (!Object.prototype.hasOwnProperty.call(dstKdn.migrated, bk)) {
+          dstKdn.migrated[bk] = true;
+        }
+      });
+    }
+
+    var mergedScriptAssets = {};
+    if (!isSameCard) {
+      var scriptIdMap = { 'ph-media-library': true, 'kaidan-note-bridge': true };
+      var srcNodes = findScriptNodesByIds(srcTh.scripts, scriptIdMap, []);
+      var dstNodes = findScriptNodesByIds(dstTh.scripts, scriptIdMap, []);
+      ['ph-media-library', 'kaidan-note-bridge'].forEach(function (sid) {
+        var sNode = srcNodes.find(function (n) { return String(n.id) === sid; });
+        var dNode = dstNodes.find(function (n) { return String(n.id) === sid; });
+        var sAssets = sNode && sNode.data && sNode.data.assets && typeof sNode.data.assets === 'object' ? sNode.data.assets : null;
+        if (!sAssets || !Object.keys(sAssets).length) return;
+        var baseDstAssets = (dNode && dNode.data && dNode.data.assets && typeof dNode.data.assets === 'object')
+          ? cloneDeep(dNode.data.assets)
+          : {};
+        var mergedHere = 0;
+        Object.keys(sAssets).forEach(function (ak) {
+          if (!baseDstAssets[ak] && sAssets[ak]) {
+            baseDstAssets[ak] = cloneDeep(sAssets[ak]);
+            mergedHere++;
+          }
+        });
+        if (mergedHere > 0) {
+          stats.legacyScriptMerged += mergedHere;
+          mergedScriptAssets[sid] = baseDstAssets;
+          if (dNode) {
+            dNode.data = (dNode.data && typeof dNode.data === 'object' && !Array.isArray(dNode.data)) ? dNode.data : {};
+            dNode.data.assets = baseDstAssets;
+          }
+        }
+      });
+    }
+
+    try { if (db && typeof db.close === 'function') db.close(); } catch (eClose) {}
+
+    if (touchedKdn) {
+      if (!dstTh.variables || typeof dstTh.variables !== 'object') dstTh.variables = {};
+      dstTh.variables.kdn_media_v2 = dstKdn;
+    }
+
+    if (touchedKdn || stats.legacyScriptMerged > 0) {
+      try {
+        stats.savedToCard = await saveCharacterTavernHelper(ctx, dstItem, dstTh);
+      } catch (eSaveCard) {
+        stats.warnings.push('写入目标角色卡媒体索引失败：' + (eSaveCard && eSaveCard.message ? eSaveCard.message : String(eSaveCard)));
+      }
+    }
+
+    return {
+      stats: stats,
+      dstKdn: touchedKdn ? dstKdn : null,
+      scriptAssets: mergedScriptAssets
+    };
+  }
+
+  async function applyMigratedMediaLive(dstAvatar, mediaResult) {
+    if (!mediaResult || (!mediaResult.dstKdn && !Object.keys(mediaResult.scriptAssets || {}).length)) return false;
+    var th = getTavernHelperApi();
+    if (!th || typeof th.replaceVariables !== 'function') return false;
+    await new Promise(function (r) { setTimeout(r, 420); });
+    var updated = false;
+    try {
+      if (mediaResult.dstKdn && typeof th.getVariables === 'function') {
+        var curVars = Object.assign({}, th.getVariables({ type: 'character' }) || {});
+        curVars.kdn_media_v2 = cloneDeep(mediaResult.dstKdn);
+        th.replaceVariables(curVars, { type: 'character' });
+        updated = true;
+      }
+    } catch (e1) {}
+    var scriptAssets = mediaResult.scriptAssets || {};
+    Object.keys(scriptAssets).forEach(function (sid) {
+      try {
+        var opt = { type: 'script', script_id: sid };
+        var curSv = (typeof th.getVariables === 'function' ? th.getVariables(opt) : null) || {};
+        curSv = (curSv && typeof curSv === 'object' && !Array.isArray(curSv)) ? Object.assign({}, curSv) : {};
+        curSv.assets = Object.assign({}, cloneDeep(scriptAssets[sid]), curSv.assets || {});
+        th.replaceVariables(curSv, opt);
+        updated = true;
+      } catch (e2) {}
+    });
+    if (updated) {
+      try {
+        var emit = (typeof eventEmit === 'function' ? eventEmit : null) || (hostWindow && hostWindow.eventEmit);
+        if (typeof emit === 'function') emit('VARIABLE_CHANGED');
+        if (hostWindow && typeof hostWindow.__shnForceRender === 'function') hostWindow.__shnForceRender();
+      } catch (eEv) {}
+    }
+    return updated;
   }
 
   function isAcuExternalImportedEntry(entry) {
@@ -904,6 +1317,18 @@
       });
     }
 
+    // 跨卡迁移/同卡瘦身：保留已生成的角色立绘、头像、聊天配图（IndexedDB + kdn_media_v2 + 双写媒体库）
+    var mediaSyncRes = { stats: { roleAssetsMigrated: 0, bindingsMerged: 0, idbCloned: 0, idbMissing: 0, chatAssetsMigrated: 0, legacyScriptMerged: 0, savedToCard: false, warnings: [] }, dstKdn: null, scriptAssets: {} };
+    if (params.preserveMedia !== false) {
+      onProgress(isSameCardSlim ? '正在克隆当前会话配图到瘦身新会话...' : '正在克隆已生成立绘、头像与图册媒体（原卡完好保留）...');
+      var chatPairs = results.map(function (r) { return { oldFileId: r.oldFileId, newFileId: r.newFileId }; });
+      try {
+        mediaSyncRes = await migratePortraitAndMediaLibrary(ctx, srcItem, dstItem, chatPairs);
+      } catch (eMed) {
+        mediaSyncRes.stats.warnings.push('立绘媒体迁移异常：' + (eMed && eMed.message ? eMed.message : String(eMed)));
+      }
+    }
+
     // 跨卡迁移时搬运 ACU 外部导入条目 + 清理全局/旧世界书
     var wbResult = { copied: 0, skipped: 0, reason: '同卡无需合并' };
     var oldWbCleanup = { globalUnbound: false, fileDeleted: false, reason: '同卡保留原世界书' };
@@ -922,6 +1347,7 @@
     var openTargetFileId = results[results.length - 1].newFileId;
     var switched = false;
     var acuSync = { triggered: false, imported: false, reason: '未触发' };
+    var mediaLiveApplied = false;
     if (params.autoOpen !== false) {
       onProgress('切换到目标新会话「' + openTargetFileId + '」...');
       try {
@@ -936,6 +1362,12 @@
         switched = false;
       }
       if (switched) {
+        if (params.preserveMedia !== false && (mediaSyncRes.dstKdn || Object.keys(mediaSyncRes.scriptAssets || {}).length)) {
+          onProgress('正在同步已迁入的角色立绘与媒体索引...');
+          try {
+            mediaLiveApplied = await applyMigratedMediaLive(dstItem.avatar, mediaSyncRes);
+          } catch (eLiveM) {}
+        }
         onProgress(lastTrimmed ? '正在把全量 ACU 数据库灌回新会话并重建 SQLite...' : '正在触发 ACU 世界书与 SQLite 同步...');
         acuSync = await hydrateAcuInNewChat(openTargetFileId, lastAcuSnapshot, lastTrimmed);
       }
@@ -946,6 +1378,8 @@
       dstName: dstItem.name,
       isSameCardSlim: isSameCardSlim,
       migrated: results,
+      media: mediaSyncRes.stats,
+      mediaLiveApplied: mediaLiveApplied,
       worldbook: wbResult,
       oldWbCleanup: oldWbCleanup,
       switched: switched,
@@ -1440,6 +1874,7 @@
       floorModeSlim: 'last20',
       customStart: 0,
       customEnd: 20,
+      preserveMedia: true,
       deleteOldWorldbook: false,
       loadingChats: false,
       fetchingModels: false,
@@ -1612,7 +2047,8 @@
           + '</div>'
           + '<div class="shn-mig-chats">' + chatsHtml + '</div>'
           + renderFloorChipsHtml(false)
-          + '<div class="shn-mig-box" style="gap:4px;">'
+          + '<div class="shn-mig-box" style="gap:5px;">'
+          + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-media"' + (state.preserveMedia ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并迁移已生成的立绘 / 头像与图册媒体（原卡完好保留，不覆盖新卡已有图）</span></label>'
           + '<div style="font-size:11.5px;opacity:.88;">✓ 自动清理新会话每楼 <code>initialized_lorebooks</code> 中的旧版世界书残键，并自动取消全局世界书勾选旧版书。</div>'
           + (canDelWb
             ? '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:#e58a8a;"><input type="checkbox" id="shn-mig-delwb"' + (state.deleteOldWorldbook ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>同时从世界书库彻底删除旧版主世界书「' + escHtml(srcItem.worldName) + '」（慎选）</span></label>'
@@ -1913,6 +2349,9 @@
       var fEnd = doc.getElementById('shn-mig-fend');
       if (fEnd) fEnd.onchange = function () { state.customEnd = Math.max(0, parseInt(fEnd.value, 10) || 0); };
 
+      var mediaChk = doc.getElementById('shn-mig-media');
+      if (mediaChk) mediaChk.onchange = function () { state.preserveMedia = !!mediaChk.checked; };
+
       var delWbChk = doc.getElementById('shn-mig-delwb');
       if (delWbChk) delWbChk.onchange = function () { state.deleteOldWorldbook = !!delWbChk.checked; };
 
@@ -1969,6 +2408,7 @@
               dstItem: dstItem,
               fileIds: fileIds,
               floorSpec: floorSpec,
+              preserveMedia: isSlim ? true : !!state.preserveMedia,
               deleteOldWorldbook: !isSlim && !!state.deleteOldWorldbook,
               autoOpen: true
             },
@@ -1996,6 +2436,24 @@
           });
           if (!report.isSameCardSlim && report.worldbook && (report.worldbook.copied > 0 || report.worldbook.skipped > 0)) {
             lines.push('• 外部导入世界书：复制 ' + report.worldbook.copied + ' 条，跳过同名 ' + report.worldbook.skipped + ' 条');
+          }
+          if (report.media) {
+            var m = report.media;
+            var totalMed = m.roleAssetsMigrated + m.chatAssetsMigrated + m.legacyScriptMerged;
+            if (totalMed > 0) {
+              var mParts = [];
+              if (m.roleAssetsMigrated > 0) mParts.push('角色立绘/头像 ' + m.roleAssetsMigrated + ' 张');
+              if (m.idbCloned > 0) mParts.push('IndexedDB 实体克隆 ' + m.idbCloned + ' 条');
+              if (m.chatAssetsMigrated > 0) mParts.push('聊天配图 ' + m.chatAssetsMigrated + ' 张');
+              if (m.legacyScriptMerged > 0) mParts.push('双写媒体库合并 ' + m.legacyScriptMerged + ' 条');
+              lines.push('• 立绘与媒体：已保留迁入 ' + mParts.join('、') + '（原卡立绘完好保留）');
+            }
+            if (m.idbMissing > 0) {
+              lines.push('  （提示：有 ' + m.idbMissing + ' 条本地图片实体在当前浏览器 IndexedDB 中未找到，仅保留了链接/索引）');
+            }
+            if (m.warnings && m.warnings.length) {
+              lines.push('  （⚠ ' + m.warnings.join('；') + '）');
+            }
           }
           if (!report.isSameCardSlim && report.oldWbCleanup) {
             if (report.oldWbCleanup.globalUnbound) lines.push('• 全局世界书：已自动取消勾选旧版世界书');
@@ -2104,6 +2562,7 @@
     sliceChatFloors: sliceChatFloors,
     transformChatForTarget: transformChatForTarget,
     cloneChatLocalStorage: cloneChatLocalStorage,
+    migratePortraitAndMediaLibrary: migratePortraitAndMediaLibrary,
     syncAcuExternalWorldbook: syncAcuExternalWorldbook,
     runMigrationPipeline: runMigrationPipeline,
     normalizeModelBaseUrl: normalizeModelBaseUrl,

@@ -1,4 +1,4 @@
-// shenhaojiaoben/ancient-atlas v1.7.35 | 万界神豪v1.7.35 盛唐天下舆图古卷3.3（247城/64国/234府州/483路网/64×矢量缩放/绢本古卷/古今对照/陆海丝路/占领变色+无限翻页皇城后宫）
+// shenhaojiaoben/ancient-atlas v1.7.36 | 万界神豪v1.7.36 盛唐天下舆图古卷3.3（247城/64国/234府州/483路网/64×矢量缩放/绢本古卷/古今对照/陆海丝路/占领变色+无限翻页皇城后宫）
 // 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.31/ancient-atlas/index.js';
 (function () {
   'use strict';
@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.35/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.35/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.36/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.36/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {
@@ -2104,7 +2104,8 @@ function readAtlasPaths(map) {
 
           v3.ready = true; v3.loading = false;
           if (stEl) stEl.textContent = '绢本古卷就绪 · 247城 / 64国 / 483路网';
-          v3RenderOccupied(); v3Paint();
+          if (typeof renderAll === 'function' && state.view === 'world') renderAll(false);
+          else { v3RenderOccupied(); v3Paint(); }
         })
         .catch(function () { tryBase(idx + 1); });
     }

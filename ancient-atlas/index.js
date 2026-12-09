@@ -1,4 +1,4 @@
-// shenhaojiaoben/ancient-atlas v1.7.39 | 万界神豪v1.7.39 盛唐天下舆图古卷3.6（MVU疆域占领自动变色：正文称帝自动点亮整国版图+攻占东瀛/万邦/道州/府州实时变色+楼层回溯）
+// shenhaojiaoben/ancient-atlas v1.7.40 | 万界神豪v1.7.40 盛唐天下舆图古卷3.7（五档可选出行等级：简行/轻骑/香车护院/急驿换马/豪奢仪仗 + 考据花销明细拆解）
 // 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.31/ancient-atlas/index.js';
 (function () {
   'use strict';
@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.39/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.39/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.40/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.7.40/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {
@@ -1598,7 +1598,7 @@
     selected: null, currentPlace: null,
     places: [], byId: new Map(), adj: new Map(), prefPaths: {}, regionMap: {},
     map: null, relief: [], catalogue: [], overviewLabels: [], neutralRegions: new Set(),
-    occupiedLands: new Map(), occupiedG: null, factionName: '大晟天朝',
+    occupiedLands: new Map(), occupiedG: null, factionName: '大晟天朝', travelTier: 'carriage',
     mountedTiles: new Map(), mountedRelief: new Map(), iconNodes: new Map(),
     chart: null, defs: null, antiqueG: null, canalEl: null, silkLandEl: null, silkSeaEl: null,
     roadsG: null, prefEl: null, riversEl: null, areasG: null, routeHiEl: null, marksG: null, ringEl: null, labelsG: null,
@@ -1904,6 +1904,64 @@
       }
     }
   }
+  var V3_TRAVEL_TIERS = [
+    { id: 'frugal',   name: '简行搭船', minSpd: 60,  maxSpd: 75,  ratePer100Li: 0.03, dailyPerDay: 0.04, desc: '孤身微服、拼客船驴车、宿通铺食粗粮' },
+    { id: 'rider',    name: '轻骑疾行', minSpd: 120, maxSpd: 160, ratePer100Li: 0.16, dailyPerDay: 0.16, desc: '租乘良马轻装赶路、宿独间食酒肉' },
+    { id: 'carriage', name: '香车护院', minSpd: 80,  maxSpd: 100, ratePer100Li: 0.45, dailyPerDay: 1.80, desc: '华盖香车/包舱楼船、4~6名镖师侍从、上房体面席' },
+    { id: 'relay',    name: '急驿换马', minSpd: 260, maxSpd: 360, ratePer100Li: 1.80, dailyPerDay: 2.50, desc: '凭勘合或重金雇私驿接力良马、昼夜换马疾驰' },
+    { id: 'imperial', name: '豪奢仪仗', empName: '帝王巡幸', minSpd: 75, maxSpd: 95, ratePer100Li: 3.20, dailyPerDay: 18.0, desc: '雕金六马御辇/三层画舫、亲卫乐伎随行、包场豪宴' }
+  ];
+  function v3FormatSilver(val) {
+    var v = Number(val) || 0;
+    if (v < 1) return Math.max(10, Math.round(v * 1000)) + ' 文';
+    if (v < 10) return (Math.round(v * 10) / 10) + ' 两官银';
+    return Math.round(v) + ' 两官银';
+  }
+  function v3EstimateTravel(route, destPlace, tierId) {
+    if (!route) return null;
+    var tid = tierId || v3.travelTier || 'carriage';
+    var tier = V3_TRAVEL_TIERS.find(function (t) { return t.id === tid; }) || V3_TRAVEL_TIERS[2];
+    var isEmperor = !!(v3.occupiedLands.size && /帝|圣上|陛下|天朝|贞观|开元/.test(v3.factionName));
+    var tierLabel = (tier.id === 'imperial' && isEmperor && tier.empName) ? tier.empName : tier.name;
+    var li = route.li || 100;
+    var minDays = Math.max(1, Math.round(li / tier.maxSpd));
+    var maxDays = Math.max(minDays + 1, Math.round(li / tier.minSpd));
+    var avgDays = (minDays + maxDays) / 2;
+    var isForeign = !!(destPlace && destPlace.country && destPlace.country !== '大晟');
+    var isCanalEast = !!(destPlace && destPlace.country === '大晟' && /江南|淮南|浙江|福建|岭南|山南东/.test(String(destPlace.region || '')));
+    var transportFactor = isCanalEast ? 0.85 : 1.0;
+    var fare = (li / 100) * tier.ratePer100Li * transportFactor;
+    var dailyCost = avgDays * tier.dailyPerDay;
+    var riskCost = isForeign ? (fare + dailyCost) * 0.35 : (destPlace && destPlace.port ? fare * 0.12 : 0);
+    var total = fare + dailyCost + riskCost;
+    return {
+      tier: tier,
+      tierLabel: tierLabel,
+      li: li,
+      minDays: minDays,
+      maxDays: maxDays,
+      fare: fare,
+      dailyCost: dailyCost,
+      riskCost: riskCost,
+      total: total,
+      totalText: v3FormatSilver(total),
+      fareText: v3FormatSilver(fare),
+      dailyText: v3FormatSilver(dailyCost),
+      riskText: riskCost > 0 ? v3FormatSilver(riskCost) : '无',
+      isForeign: isForeign,
+      isCanalEast: isCanalEast
+    };
+  }
+  function v3BuildTierPillsHtml() {
+    var curTier = v3.travelTier || 'carriage';
+    var isEmperor = !!(v3.occupiedLands.size && /帝|圣上|陛下|天朝|贞观|开元/.test(v3.factionName));
+    return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:5px"><span style="font-size:11px;color:var(--am-ink-sec);font-weight:700">出行规格：</span>'
+      + V3_TRAVEL_TIERS.map(function (t) {
+        var nm = (t.id === 'imperial' && isEmperor && t.empName) ? t.empName : t.name;
+        var on = t.id === curTier;
+        return '<button type="button" class="am-btn ' + (on ? 'is-primary' : '') + '" style="min-height:24px;padding:1px 8px;font-size:11px" data-v3tier="' + t.id + '" title="' + escHtml(t.desc) + '">' + escHtml(nm) + '</button>';
+      }).join('') + '</div>';
+  }
   function v3RenderRecord() {
     var bar = doc.getElementById('amV3RecordBar');
     if (!bar) return;
@@ -1914,6 +1972,7 @@
     }
     var sel = v3.selected, p = sel.place, cur = v3.currentPlace;
     var route = (p && cur && p.id !== cur.id) ? v3CalcShortest(cur.id, p.id) : null;
+    var est = route ? v3EstimateTravel(route, p, v3.travelTier) : null;
     if (v3.routeHiEl) v3.routeHiEl.setAttribute('d', route ? route.paths.join('') : '');
     var lKey = v3GetLandKey(sel);
     var isOwned = !!(lKey && v3.occupiedLands.get(lKey) === v3.factionName);
@@ -1921,8 +1980,12 @@
     var meta = p
       ? [p.country, p.region, p.kind, p.port ? '海贸大港' : '', (p.original && p.name.indexOf(p.original) < 0) ? ('今' + p.original) : ''].filter(Boolean).join(' · ')
       : [sel.group, sel.region].filter(Boolean).join(' · ');
-    var routeHtml = route
-      ? '<div style="font-size:12px;padding:5px 9px;border-radius:3px;background:var(--am-card);border:1px solid var(--am-border-soft)"><b>御批行迹（自 ' + escHtml(cur.name) + ' 启程）：</b>约 <b>' + route.li + '</b> 里 · 预计 <b>' + route.minDays + '~' + route.maxDays + ' 日</b> · 盘缠约 <b>' + route.silver + ' 两官银</b>（途经 ' + escHtml(route.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).slice(0, 7).join(' → ')) + (route.ids.length > 7 ? ' …' : '') + '）</div>'
+    var routeHtml = est
+      ? '<div style="font-size:12px;padding:6px 9px;border-radius:3px;background:var(--am-card);border:1px solid var(--am-border-soft)">'
+        + v3BuildTierPillsHtml()
+        + '<div><b>御批行迹（' + escHtml(est.tierLabel) + ' · 自 ' + escHtml(cur.name) + '）：</b>约 <b>' + est.li + '</b> 里 · 预计 <b>' + est.minDays + '~' + est.maxDays + ' 日</b> · 总盘缠约 <b style="color:var(--am-accent)">' + escHtml(est.totalText) + '</b></div>'
+        + '<div style="font-size:11px;color:var(--am-ink-sec);margin-top:2px">明细：车马船资 ' + escHtml(est.fareText) + (est.isCanalEast ? '(水运85折)' : '') + ' ＋ 沿途食宿人工 ' + escHtml(est.dailyText) + (est.riskCost > 0 ? (' ＋ 关津险资 ' + escHtml(est.riskText)) : '') + ' · 途经 ' + escHtml(route.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).slice(0, 6).join(' → ')) + (route.ids.length > 6 ? ' …' : '') + '</div>'
+        + '</div>'
       : (p && cur && p.id === cur.id ? '<div style="font-size:12px;padding:5px 9px;border-radius:3px;background:var(--am-card);border:1px solid var(--am-border-soft)">⚑ <b>吾身当前驻跸之地</b></div>' : '');
     var conns = p
       ? (v3.adj.get(p.id) || []).map(function (e) { return { place: v3.byId.get(e.to), km: e.km }; })
@@ -1972,17 +2035,19 @@
     var cur = v3.currentPlace;
     if (!destPlace || !cur || destPlace.id === cur.id) return;
     var rt = route || v3CalcShortest(cur.id, destPlace.id);
+    var est = rt ? v3EstimateTravel(rt, destPlace, v3.travelTier) : null;
     var isOverseas = destPlace.country && destPlace.country !== '大晟';
     var modTxt = (destPlace.original && destPlace.name.indexOf(destPlace.original) < 0) ? ('（今' + destPlace.original + '）') : '';
     var routeNames = rt ? rt.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).join(' → ') : (cur.name + ' → ' + destPlace.name);
-    var goCmd = '我决定整顿行装自【' + cur.name + '】' + (isOverseas ? '遣商舶/启程远行前往域外【' : '启程前往【') + destPlace.name + modTxt + '】'
-      + (rt ? ('，沿「' + routeNames + '」而行（全程约 ' + rt.li + ' 里，常规需 ' + rt.minDays + '~' + rt.maxDays + ' 日，备盘缠约 ' + rt.silver + ' 两官银，请按古朝实际水陆与海贸时差推进，勿瞬移抵达）。') : '，请按古朝实际水陆时差推进。');
+    var tierClause = est ? ('按【' + est.tierLabel + '（' + est.tier.desc + '）】规制') : '';
+    var goCmd = '我决定' + tierClause + '，自【' + cur.name + '】' + (isOverseas ? '启程远行前往域外【' : '启程前往【') + destPlace.name + modTxt + '】'
+      + (est ? ('，沿「' + routeNames + '」而行（全程约 ' + est.li + ' 里，需 ' + est.minDays + '~' + est.maxDays + ' 日，备盘缠约 ' + est.totalText + '，请按此出行规格与古朝实际水陆时差推进，勿瞬移抵达）。') : '，请按古朝实际水陆时差推进。');
     var leg = v3FindLegacyNode(destPlace);
     var trInj = '<atlas_travel_inject depth="D2">\n出发地: ' + cur.name + '\n目的地: ' + destPlace.name + modTxt + ' · ' + [destPlace.country, destPlace.region].filter(Boolean).join(' · ') + '\n'
-      + (rt ? ('路线与耗时: ' + routeNames + '（约 ' + rt.li + ' 里 · 轻骑快船 ' + rt.minDays + ' 日 / 寻常商旅 ' + rt.maxDays + ' 日 · 旅费 ' + rt.silver + ' 两官银）\n') : '')
+      + (est ? ('出行等级: ' + est.tierLabel + '（' + est.tier.desc + '）\n路线与耗时: ' + routeNames + '（约 ' + est.li + ' 里 · 需 ' + est.minDays + '~' + est.maxDays + ' 日）\n旅费盘缠: 总计约 ' + est.totalText + '（车马船资 ' + est.fareText + ' + 沿途食宿人工 ' + est.dailyText + (est.riskCost > 0 ? ' + 关津险资 ' + est.riskText : '') + '）\n') : '')
       + (leg && leg.specialty ? ('当地特产与风物: ' + leg.specialty + '\n') : '')
-      + '要求: 请先写整顿车马/登舟启行与沿途水陆风物，严禁一笔瞬移抵达。\n</atlas_travel_inject>';
-    dispatchPalaceStoryAction({ title: '启程前往【' + destPlace.name + '】', userInput: goCmd, storyInject: trInj });
+      + '要求: 请结合所选出行排场描写整顿车马/登舟启行与沿途水陆风物，严禁一笔瞬移抵达。\n</atlas_travel_inject>';
+    dispatchPalaceStoryAction({ title: est ? (est.tierLabel + ' · 赴【' + destPlace.name + '】') : ('启程前往【' + destPlace.name + '】'), userInput: goCmd, storyInject: trInj });
   }
   function v3SyncTiles(srcList, grid, minZoom, layer, mounted) {
     var s = v3.extent / grid;
@@ -2442,6 +2507,8 @@ function readAtlasPaths(map) {
     });
     var recBar = doc.getElementById('amV3RecordBar');
     if (recBar) recBar.addEventListener('click', function (e) {
+      var tb = e.target.closest('[data-v3tier]');
+      if (tb) { v3.travelTier = tb.getAttribute('data-v3tier'); v3RenderRecord(); renderDrawer(); return; }
       var b = e.target.closest('[data-v3jump-id]');
       if (b && v3.ready) v3Choose(v3.catalogue.find(function (r) { return r.place && r.place.id === b.getAttribute('data-v3jump-id'); }), Math.max(v3.scale, 12));
     });
@@ -4240,12 +4307,15 @@ function readAtlasPaths(map) {
       if (vHere) {
         vRouteHtml = '<div class="am-route-bar"><span><b>吾身当前所在（' + escHtml(vpObj.name) + (vMod ? ' · 今' + escHtml(vMod) : '') + '）</b>。可点选任意大晟州府或域外万邦测算水陆丝路行程。</span></div>';
       } else if (vpObj && vRoute) {
+        var vEst = v3EstimateTravel(vRoute, vpObj, v3.travelTier);
         var vOverseas = vpObj.country && vpObj.country !== '大晟';
         var vRouteStr = vRoute.ids.map(function (id) { return (v3.byId.get(id) || {}).name || id; }).join(' → ');
         vRouteHtml = '<div class="am-route-bar">'
           + '<div style="flex:1;min-width:220px">'
+          + v3BuildTierPillsHtml()
           + '<div><b>' + (vOverseas ? '丝路海贸路引：' : '水陆路引：') + '</b>' + escHtml(vRouteStr) + '</div>'
-          + '<div style="margin-top:3px;opacity:.88">全程约 <b>' + vRoute.li + '</b> 里 · 轻骑快船 <b>' + vRoute.minDays + '</b> 日 / 寻常舟车商队 <b>' + vRoute.maxDays + '</b> 日 · 预估旅费盘缠 <b>' + vRoute.silver + ' 两官银</b></div>'
+          + '<div style="margin-top:3px;opacity:.92">出行方式：<b>' + escHtml(vEst.tierLabel) + '</b>（' + escHtml(vEst.tier.desc) + '）</div>'
+          + '<div style="margin-top:3px;opacity:.88">全程约 <b>' + vEst.li + '</b> 里 · 预计 <b>' + vEst.minDays + '~' + vEst.maxDays + ' 日</b> · 预估总盘缠 <b style="color:var(--am-accent)">' + escHtml(vEst.totalText) + '</b>（车马船资 ' + escHtml(vEst.fareText) + ' ＋ 食宿人工 ' + escHtml(vEst.dailyText) + (vEst.riskCost > 0 ? (' ＋ 关津险资 ' + escHtml(vEst.riskText)) : '') + '）</div>'
           + '</div>'
           + '<button type="button" class="am-btn is-primary" id="btnDrawerV3Depart">' + ico('compass') + (vOverseas ? '启程远行' : '启程前往') + '</button>'
           + '</div>';
@@ -4274,6 +4344,9 @@ function readAtlasPaths(map) {
       };
       var dGoBtn = doc.getElementById('btnDrawerV3Depart');
       if (dGoBtn && vpObj) dGoBtn.onclick = function () { v3DispatchTravel(vpObj, vRoute); };
+      drawer.querySelectorAll('[data-v3tier]').forEach(function (tb) {
+        tb.onclick = function () { v3.travelTier = tb.getAttribute('data-v3tier'); v3RenderRecord(); renderDrawer(); };
+      });
       syncFsDrawerVis();
       return;
     }

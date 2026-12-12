@@ -1,4 +1,4 @@
-// shenhaojiaoben/chat-migrator v1.3.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
+// shenhaojiaoben/chat-migrator v1.3.1 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
 // 功能：
 //   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
 //   2. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体并改写 kdn_media_v2 角色归属，非破坏合并 ph-media-library / kaidan-note-bridge 双写媒体库；
@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -212,11 +212,17 @@
   }
 
   async function fetchCharacterChats(ctx, avatarUrl) {
-    var data = await apiPostJson(ctx, '/api/characters/chats', {
-      avatar_url: avatarUrl,
-      simple: false,
-      metadata: true
-    });
+    var data;
+    try {
+      data = await apiPostJson(ctx, '/api/characters/chats', {
+        avatar_url: avatarUrl,
+        simple: false,
+        metadata: true
+      });
+    } catch (e) {
+      if (e && /\((400|404)\)/.test(String(e.message || ''))) return [];
+      throw e;
+    }
     if (!Array.isArray(data)) return [];
     return data.map(function (row) {
       var fileName = String(row.file_name || '');
@@ -233,20 +239,25 @@
   }
 
   async function fetchRawChatArray(ctx, charObj, fileId) {
+    var cleanFileId = String(fileId || '').replace(/\.jsonl$/i, '').trim();
+    if (!cleanFileId) throw new Error('聊天记录 file_name 为空，无法读取');
     var res = await apiPostJson(ctx, '/api/chats/get', {
       ch_name: charObj.name,
-      file_name: fileId,
+      file_name: cleanFileId,
       avatar_url: charObj.avatar
     });
     return Array.isArray(res) ? res : [];
   }
 
   async function ensureTargetChatDirectory(ctx, targetChar) {
-    await apiPostJson(ctx, '/api/chats/get', {
-      ch_name: targetChar.name,
-      file_name: '',
-      avatar_url: targetChar.avatar
-    });
+    // 新版 SillyTavern / TauriTavern 严禁向 /api/chats/get 传空 file_name（会报 400 Invalid chat payload request）；
+    // /api/chats/save 自身会自动创建目标角色聊天目录，这里仅做温和目录探测，绝不触发空 file_name 报错。
+    try {
+      await apiPostJson(ctx, '/api/characters/chats', {
+        avatar_url: targetChar.avatar,
+        simple: true
+      });
+    } catch (e) {}
   }
 
   function resolveUniqueFileId(desiredFileId, existingIdsSet, suffixTag) {

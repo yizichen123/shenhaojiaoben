@@ -1,16 +1,16 @@
-// shenhaojiaoben/chat-migrator v1.4.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本 · 全面适配 v1.8.0）
+// shenhaojiaoben/chat-migrator v1.4.1 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本 · 全面适配 v1.8.1 + 星探全量迁移）
 // 功能：
-//   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
-//   2. v1.8.0 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
-//   3. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
-//   4. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
-//   5. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
-//   6. 高楼层减负与同卡瘦身：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案及聊天配图；
+//   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、神豪星探全部内容、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
+//   2. 星探全量搬运：无损迁移 kdn_char_agent（人设档案/成长记录/失败与忽略名单/抽样池/开局设定），自动从旧世界书回捞孤儿 [人物] 条目并在切卡后触发 syncWorldbook 立即重建；
+//   3. v1.8.x 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
+//   4. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
+//   5. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
+//   6. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
 //   7. 末楼 MVU 重处理：按当前世界观 stage 精准过滤规则（非斗罗局不再塞 10KB 斗罗规则）、裁剪只读长期档案与空槽位、剥离 <logic_check>，支持一键撤销回退。
 (function () {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -1394,14 +1394,206 @@
     return updated;
   }
 
+  // ==================== 神豪星探内容全量捕获、旧世界书孤儿回捞与切卡热同步 ====================
+
+  function isStarScoutWorldbookEntry(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    var name = String(entry.comment || entry.name || '').trim();
+    if (entry.extra && (entry.extra.source === 'kdn_char_agent' || entry.extra.source === 'kdn_custom_opening')) return true;
+    return name.indexOf('[人物] ') === 0 || name.indexOf('【开局设定】') >= 0;
+  }
+
   function isAcuExternalImportedEntry(entry) {
     if (!entry || typeof entry !== 'object') return false;
     var name = String(entry.comment || entry.name || '').trim();
     if (!name) return false;
-    return name.indexOf('外部导入-') === 0 || name.indexOf('TavernDB-ACU-Imported') >= 0;
+    return name.indexOf('外部导入-') === 0
+      || name.indexOf('TavernDB-ACU-Imported') >= 0
+      || name.indexOf('TavernDB-ACU-CustomExport-') >= 0;
   }
 
-  async function syncAcuExternalWorldbook(ctx, srcWorldName, dstWorldName) {
+  function mergeStarScoutAgentObjects(baseObj, extraObj) {
+    var out = (baseObj && typeof baseObj === 'object' && !Array.isArray(baseObj)) ? cloneDeep(baseObj) : { version: 1, characters: {}, failures: {}, ignored: {} };
+    if (!out.characters || typeof out.characters !== 'object' || Array.isArray(out.characters)) out.characters = {};
+    if (!out.failures || typeof out.failures !== 'object' || Array.isArray(out.failures)) out.failures = {};
+    if (!out.ignored || typeof out.ignored !== 'object' || Array.isArray(out.ignored)) out.ignored = {};
+    if (!extraObj || typeof extraObj !== 'object' || Array.isArray(extraObj)) return out;
+
+    // 合并角色字典（按 updatedAt 或内容完整度择优保留，绝不丢成长记录）
+    if (extraObj.characters && typeof extraObj.characters === 'object') {
+      Object.keys(extraObj.characters).forEach(function (nm) {
+        var inc = extraObj.characters[nm];
+        if (!inc || typeof inc !== 'object') return;
+        var cur = out.characters[nm];
+        if (!cur || typeof cur !== 'object') {
+          out.characters[nm] = cloneDeep(inc);
+          return;
+        }
+        var curLen = String(cur.content || '').trim().length;
+        var incLen = String(inc.content || '').trim().length;
+        var curTs = Number(cur.updatedAt) || 0;
+        var incTs = Number(inc.updatedAt) || 0;
+        if ((incLen > 10 && curLen <= 10) || (incTs > curTs && incLen >= curLen)) {
+          var merged = cloneDeep(inc);
+          if (Array.isArray(cur.growth) && (!Array.isArray(merged.growth) || cur.growth.length > merged.growth.length)) {
+            merged.growth = cloneDeep(cur.growth);
+          }
+          out.characters[nm] = merged;
+        } else if (Array.isArray(inc.growth) && (!Array.isArray(cur.growth) || inc.growth.length > cur.growth.length)) {
+          cur.growth = cloneDeep(inc.growth);
+        }
+      });
+    }
+    ['ignored', 'failures', 'assignedTraits', 'assignedCups'].forEach(function (dictKey) {
+      if (extraObj[dictKey] && typeof extraObj[dictKey] === 'object' && !Array.isArray(extraObj[dictKey])) {
+        if (!out[dictKey] || typeof out[dictKey] !== 'object') out[dictKey] = {};
+        Object.keys(extraObj[dictKey]).forEach(function (k) {
+          if (out[dictKey][k] === undefined) out[dictKey][k] = cloneDeep(extraObj[dictKey][k]);
+        });
+      }
+    });
+    ['traitPool', 'opening', 'worldview', 'races', 'worldRules', 'persona', 'difficulty', 'cashbackMode', 'cashbackRefresh', 'neoStoreTier', 'growthSkip'].forEach(function (k) {
+      if (out[k] === undefined && extraObj[k] !== undefined) out[k] = cloneDeep(extraObj[k]);
+    });
+    return out;
+  }
+
+  function countStarScoutStats(agentObj) {
+    var chars = (agentObj && agentObj.characters && typeof agentObj.characters === 'object') ? Object.keys(agentObj.characters) : [];
+    var growth = 0;
+    chars.forEach(function (nm) {
+      var c = agentObj.characters[nm];
+      if (c && Array.isArray(c.growth)) growth += c.growth.length;
+    });
+    var ignored = (agentObj && agentObj.ignored && typeof agentObj.ignored === 'object') ? Object.keys(agentObj.ignored).length : 0;
+    return { characters: chars.length, growth: growth, ignored: ignored };
+  }
+
+  function captureLiveStarScoutForChat(ctx, oldFileId, chatArr) {
+    var header = (Array.isArray(chatArr) && chatArr[0] && typeof chatArr[0] === 'object') ? chatArr[0] : null;
+    if (!header) return null;
+    if (!header.chat_metadata || typeof header.chat_metadata !== 'object') header.chat_metadata = {};
+    if (!header.chat_metadata.variables || typeof header.chat_metadata.variables !== 'object') header.chat_metadata.variables = {};
+    var existing = header.chat_metadata.variables.kdn_char_agent;
+
+    var curChatId = '';
+    try { curChatId = String((typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) || '').replace(/\.jsonl$/i, ''); } catch (e) {}
+    var liveAgent = null;
+    if (curChatId && curChatId === String(oldFileId || '').replace(/\.jsonl$/i, '')) {
+      try {
+        var th = getTavernHelperApi();
+        if (th && typeof th.getVariables === 'function') {
+          var cv = th.getVariables({ type: 'chat' });
+          if (cv && cv.kdn_char_agent && typeof cv.kdn_char_agent === 'object') liveAgent = cv.kdn_char_agent;
+        }
+      } catch (eLive) {}
+    }
+    var merged = liveAgent ? mergeStarScoutAgentObjects(existing, liveAgent) : (existing && typeof existing === 'object' ? cloneDeep(existing) : null);
+    if (merged) {
+      header.chat_metadata.variables.kdn_char_agent = merged;
+    }
+    return merged;
+  }
+
+  async function harvestStarScoutFromWorldbook(ctx, srcWorldName, chatArr) {
+    var header = (Array.isArray(chatArr) && chatArr[0] && typeof chatArr[0] === 'object') ? chatArr[0] : null;
+    var recovered = 0;
+    if (!header || !srcWorldName) return { recovered: 0 };
+    var srcWorld = null;
+    try { srcWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: srcWorldName }); } catch (e) { return { recovered: 0 }; }
+    if (!srcWorld || !srcWorld.entries) return { recovered: 0 };
+    var list = Array.isArray(srcWorld.entries)
+      ? srcWorld.entries
+      : Object.keys(srcWorld.entries).map(function (k) { return srcWorld.entries[k]; });
+
+    if (!header.chat_metadata || typeof header.chat_metadata !== 'object') header.chat_metadata = {};
+    if (!header.chat_metadata.variables || typeof header.chat_metadata.variables !== 'object') header.chat_metadata.variables = {};
+    var agent = (header.chat_metadata.variables.kdn_char_agent && typeof header.chat_metadata.variables.kdn_char_agent === 'object')
+      ? header.chat_metadata.variables.kdn_char_agent
+      : { version: 1, characters: {}, failures: {}, ignored: {} };
+    if (!agent.characters || typeof agent.characters !== 'object') agent.characters = {};
+
+    list.forEach(function (ent) {
+      if (!ent || typeof ent !== 'object') return;
+      var rawName = String(ent.comment || ent.name || '').trim();
+      var isScoutChar = (rawName.indexOf('[人物] ') === 0) || (ent.extra && ent.extra.source === 'kdn_char_agent');
+      if (!isScoutChar) return;
+      var content = String(ent.content || '').trim();
+      if (!content) return;
+      var cleanName = rawName.replace(/^\[人物\]\s*/, '').trim();
+      if (!cleanName || cleanName.indexOf('【开局设定】') >= 0 || /^\[(?:族裔|世界观|难度\/法则|返现池)\]/.test(cleanName)) return;
+      var existed = agent.characters[cleanName];
+      if (!existed || (!String(existed.content || '').trim() && content.length > 10)) {
+        var gender = /性别[:：]\s*男/.test(content) ? '男' : (/性别[:：]\s*女/.test(content) ? '女' : '女');
+        var kws = Array.isArray(ent.key) ? ent.key.slice() : (Array.isArray(ent.keys) ? ent.keys.slice() : [cleanName]);
+        if (kws.indexOf(cleanName) < 0) kws.unshift(cleanName);
+        agent.characters[cleanName] = {
+          name: cleanName,
+          originalName: cleanName,
+          gender: gender,
+          keywords: kws,
+          content: content,
+          status: 'ready',
+          source: 'migrated_wb',
+          updatedAt: Date.now()
+        };
+        recovered++;
+      }
+    });
+
+    if (recovered > 0) {
+      header.chat_metadata.variables.kdn_char_agent = agent;
+    }
+    return { recovered: recovered };
+  }
+
+  function hasMeaningfulScoutData(agentObj) {
+    if (!agentObj || typeof agentObj !== 'object') return false;
+    if (agentObj.characters && Object.keys(agentObj.characters).length > 0) return true;
+    if (agentObj.ignored && Object.keys(agentObj.ignored).length > 0) return true;
+    if (agentObj.failures && Object.keys(agentObj.failures).length > 0) return true;
+    if (agentObj.assignedTraits && Object.keys(agentObj.assignedTraits).length > 0) return true;
+    if (agentObj.assignedCups && Object.keys(agentObj.assignedCups).length > 0) return true;
+    if (agentObj.opening && typeof agentObj.opening === 'object' && agentObj.opening.content) return true;
+    if (agentObj.worldview && typeof agentObj.worldview === 'object' && agentObj.worldview.stage) return true;
+    return false;
+  }
+
+  async function hydrateStarScoutInNewChat(agentSnapshot) {
+    if (!hasMeaningfulScoutData(agentSnapshot)) {
+      return { synced: false, reason: '无星探数据' };
+    }
+    var th = getTavernHelperApi();
+    if (th && typeof th.getVariables === 'function' && typeof th.replaceVariables === 'function') {
+      try {
+        var curVars = th.getVariables({ type: 'chat' }) || {};
+        if (typeof curVars !== 'object' || Array.isArray(curVars)) curVars = {};
+        curVars.kdn_char_agent = mergeStarScoutAgentObjects(curVars.kdn_char_agent, agentSnapshot);
+        await th.replaceVariables(curVars, { type: 'chat' });
+      } catch (eVar) {}
+    }
+    // 等待目标卡的小手机 __kdnCharAgent 挂载并触发 syncWorldbook() 重建 [人物] 条目
+    var bridge = null;
+    for (var i = 0; i < 10; i++) {
+      bridge = (hostWindow && hostWindow.__kdnCharAgent) || (helperWindow && helperWindow.__kdnCharAgent) || null;
+      if (bridge && typeof bridge.syncWorldbook === 'function') break;
+      await new Promise(function (r) { setTimeout(r, 150); });
+    }
+    if (bridge) {
+      try { if (typeof bridge.invalidateProfileCache === 'function') bridge.invalidateProfileCache(); } catch (e0) {}
+      if (typeof bridge.syncWorldbook === 'function') {
+        try {
+          await bridge.syncWorldbook();
+          return { synced: true, method: 'replaceVariables + __kdnCharAgent.syncWorldbook' };
+        } catch (eSync) {
+          return { synced: false, reason: 'syncWorldbook 异常：' + (eSync && eSync.message ? eSync.message : String(eSync)) };
+        }
+      }
+    }
+    return { synced: false, reason: '已写入会话变量 kdn_char_agent（待小手机就绪后自动同步世界书）' };
+  }
+
+  async function syncAcuExternalWorldbook(ctx, srcWorldName, dstWorldName, includeStarScout) {
     if (!srcWorldName || !dstWorldName || srcWorldName === dstWorldName) {
       return { copied: 0, skipped: 0, reason: !srcWorldName || !dstWorldName ? '未绑定主世界书' : '同世界书无需合并' };
     }
@@ -1416,9 +1608,11 @@
       ? srcEntriesObj
       : Object.keys(srcEntriesObj).map(function (k) { return srcEntriesObj[k]; });
 
-    var importables = srcList.filter(isAcuExternalImportedEntry);
+    var importables = srcList.filter(function (ent) {
+      return isAcuExternalImportedEntry(ent) || (includeStarScout !== false && isStarScoutWorldbookEntry(ent));
+    });
     if (!importables.length) {
-      return { copied: 0, skipped: 0, reason: '旧卡无外部导入条目' };
+      return { copied: 0, skipped: 0, reason: '旧卡无外部导入或星探条目' };
     }
 
     var dstIsArray = Array.isArray(dstWorld.entries);
@@ -1515,6 +1709,7 @@
 
     var results = [];
     var lastAcuSnapshot = null;
+    var lastScoutSnapshot = null;
     var lastTrimmed = false;
 
     for (var idx = 0; idx < selectedFileIds.length; idx++) {
@@ -1537,6 +1732,22 @@
         pruneOldFloorVars: params.pruneOldFloorVars === true,
         keepVarFloors: params.keepVarFloors != null ? params.keepVarFloors : 10
       });
+
+      var scoutRecovered = 0;
+      var scoutStats = { characters: 0, growth: 0, ignored: 0 };
+      if (params.preserveScout !== false) {
+        onProgress('迁移 (' + (idx + 1) + '/' + selectedFileIds.length + ')：捕获神豪星探生成内容与旧世界书 [人物] 条目...');
+        captureLiveStarScoutForChat(ctx, oldFileId, xform.chatArr);
+        if (!isSameCardSlim && srcItem.worldName) {
+          var hvRes = await harvestStarScoutFromWorldbook(ctx, srcItem.worldName, xform.chatArr);
+          scoutRecovered = hvRes.recovered || 0;
+        }
+        var scoutObj = xform.chatArr[0] && xform.chatArr[0].chat_metadata && xform.chatArr[0].chat_metadata.variables && xform.chatArr[0].chat_metadata.variables.kdn_char_agent;
+        if (hasMeaningfulScoutData(scoutObj)) {
+          scoutStats = countStarScoutStats(scoutObj);
+          lastScoutSnapshot = cloneDeep(scoutObj);
+        }
+      }
 
       var dNow = new Date();
       var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1581,6 +1792,10 @@
         v180UpgradedFloors: xform.v180UpgradedFloors || 0,
         prunedVarFloors: xform.prunedVarFloors || 0,
         prunedVarBytes: xform.prunedVarBytes || 0,
+        scoutCharacters: scoutStats.characters,
+        scoutGrowth: scoutStats.growth,
+        scoutIgnored: scoutStats.ignored,
+        scoutRecovered: scoutRecovered,
         lsCopied: lsRes.copied,
         lsInherited: lsRes.inherited,
         sensualMigrated: lsRes.sensualMigrated || 0
@@ -1603,9 +1818,9 @@
     var wbResult = { copied: 0, skipped: 0, reason: '同卡无需合并' };
     var oldWbCleanup = { globalUnbound: false, fileDeleted: false, reason: '同卡保留原世界书' };
     if (!isSameCardSlim) {
-      onProgress('同步旧卡主世界书的 ACU 外部导入条目...');
+      onProgress('同步旧卡主世界书的 ACU 外部导入与星探条目...');
       try {
-        wbResult = await syncAcuExternalWorldbook(ctx, srcItem.worldName, dstItem.worldName);
+        wbResult = await syncAcuExternalWorldbook(ctx, srcItem.worldName, dstItem.worldName, params.preserveScout !== false);
       } catch (eWb) {
         wbResult = { copied: 0, skipped: 0, reason: '世界书同步异常：' + (eWb && eWb.message ? eWb.message : String(eWb)) };
       }
@@ -1617,6 +1832,7 @@
     var openTargetFileId = results[results.length - 1].newFileId;
     var switched = false;
     var acuSync = { triggered: false, imported: false, reason: '未触发' };
+    var scoutSync = { synced: false, reason: '未触发' };
     var mediaLiveApplied = false;
     if (params.autoOpen !== false) {
       onProgress('切换到目标新会话「' + openTargetFileId + '」...');
@@ -1632,6 +1848,14 @@
         switched = false;
       }
       if (switched) {
+        if (params.preserveScout !== false && lastScoutSnapshot) {
+          onProgress('正在将神豪星探档案与 [人物] 条目同步进新卡世界书...');
+          try {
+            scoutSync = await hydrateStarScoutInNewChat(lastScoutSnapshot);
+          } catch (eSc) {
+            scoutSync = { synced: false, reason: String((eSc && eSc.message) || eSc) };
+          }
+        }
         if (params.preserveMedia !== false && (mediaSyncRes.dstKdn || Object.keys(mediaSyncRes.scriptAssets || {}).length)) {
           onProgress('正在同步已迁入的角色立绘与媒体索引...');
           try {
@@ -1654,7 +1878,8 @@
       oldWbCleanup: oldWbCleanup,
       switched: switched,
       openedFileId: openTargetFileId,
-      acuSync: acuSync
+      acuSync: acuSync,
+      scoutSync: scoutSync
     };
   }
 
@@ -2179,6 +2404,7 @@
       customStart: 0,
       customEnd: 20,
       preserveMedia: true,
+      preserveScout: true,
       pruneOldFloorVars: true,
       deleteOldWorldbook: false,
       loadingChats: false,
@@ -2353,6 +2579,7 @@
           + '<div class="shn-mig-chats">' + chatsHtml + '</div>'
           + renderFloorChipsHtml(false)
           + '<div class="shn-mig-box" style="gap:5px;">'
+          + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-scout"' + (state.preserveScout ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并同步神豪星探生成内容（人设档案 / 成长记录 / 忽略名单 / 世界书 [人物] 条目）</span></label>'
           + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-media"' + (state.preserveMedia ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并迁移已生成的立绘 / 头像与图册媒体（含软删历史，原卡完好保留）</span></label>'
           + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;"><input type="checkbox" id="shn-mig-prunevars"' + (state.pruneOldFloorVars ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>顺带瘦身更早楼层的冗余变量快照（保留 0 楼与近 10 楼并限窗旧账本，防大存档卡顿）</span></label>'
           + '<div style="font-size:11.5px;opacity:.88;">✓ 自动完成 v1.8.0 字段自愈（婚恋状态/防护6字段/历史最高身价/斗罗武魂/美臀缓存）并清理旧世界书残键。</div>'
@@ -2655,6 +2882,9 @@
       var fEnd = doc.getElementById('shn-mig-fend');
       if (fEnd) fEnd.onchange = function () { state.customEnd = Math.max(0, parseInt(fEnd.value, 10) || 0); };
 
+      var scoutChk = doc.getElementById('shn-mig-scout');
+      if (scoutChk) scoutChk.onchange = function () { state.preserveScout = !!scoutChk.checked; };
+
       var mediaChk = doc.getElementById('shn-mig-media');
       if (mediaChk) mediaChk.onchange = function () { state.preserveMedia = !!mediaChk.checked; };
 
@@ -2718,6 +2948,7 @@
               fileIds: fileIds,
               floorSpec: floorSpec,
               preserveMedia: isSlim ? true : !!state.preserveMedia,
+              preserveScout: isSlim ? true : !!state.preserveScout,
               pruneOldFloorVars: isSlim ? true : !!state.pruneOldFloorVars,
               deleteOldWorldbook: !isSlim && !!state.deleteOldWorldbook,
               autoOpen: true
@@ -2738,7 +2969,8 @@
               ? ('全量 ACU ' + r.acuSnapshotSheets + ' 表已保真')
               : ('ACU表 ' + r.acuMsgCount + ' 楼');
             var v180Part = (r.prunedVarFloors ? (' | 预瘦身旧变量 ' + r.prunedVarFloors + ' 楼') : '')
-              + (r.v180UpgradedFloors ? (' | v1.8.0自愈 ' + r.v180UpgradedFloors + ' 楼') : '');
+              + (r.v180UpgradedFloors ? (' | v1.8.x自愈 ' + r.v180UpgradedFloors + ' 楼') : '')
+              + (r.scoutCharacters ? (' | 星探档案 ' + r.scoutCharacters + ' 位' + (r.scoutGrowth ? ('(成长' + r.scoutGrowth + ')') : '') + (r.scoutRecovered ? ('(世界书回捞' + r.scoutRecovered + ')') : '')) : '');
             lines.push(
               '• 「' + r.oldFileId + '」➔「' + r.newFileId + '」：' +
               floorPart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote + v180Part +
@@ -2884,7 +3116,11 @@
     pruneOldFloorVariablesInChat: pruneOldFloorVariablesInChat,
     upgradeSensualCacheJson: upgradeSensualCacheJson,
     collectActiveMvuRulesText: collectActiveMvuRulesText,
-    pruneStatForMvuPrompt: pruneStatForMvuPrompt
+    pruneStatForMvuPrompt: pruneStatForMvuPrompt,
+    mergeStarScoutAgentObjects: mergeStarScoutAgentObjects,
+    harvestStarScoutFromWorldbook: harvestStarScoutFromWorldbook,
+    hydrateStarScoutInNewChat: hydrateStarScoutInNewChat,
+    isStarScoutWorldbookEntry: isStarScoutWorldbookEntry
   };
 
   bindHostEntries();

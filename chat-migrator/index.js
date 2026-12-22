@@ -1,15 +1,16 @@
-// shenhaojiaoben/chat-migrator v1.3.1 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本）
+// shenhaojiaoben/chat-migrator v1.4.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本 · 全面适配 v1.8.0）
 // 功能：
 //   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
-//   2. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体并改写 kdn_media_v2 角色归属，非破坏合并 ph-media-library / kaidan-note-bridge 双写媒体库；
-//   3. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件）；
-//   4. 高楼层减负不伤记忆：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案及聊天配图；
-//   5. 同卡瘦身新会话：一键将当前高楼层卡顿会话精简开新（原旧会话 100% 保留不伤）；
-//   6. 末楼 MVU 重处理 + 可拉取模型的配置插头：支持自配 OpenAI 兼容端点拉取模型列表或走酒馆模型，对最后一楼重新执行 MVU 变量结算（支持一键撤销回退）。
+//   2. v1.8.0 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
+//   3. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
+//   4. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
+//   5. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
+//   6. 高楼层减负与同卡瘦身：支持自选最近 N 楼 / 自定义区间 + 历史废稿 Swipe 瘦身，同时全量搬运完整 ACU 数据库与 MVU 档案及聊天配图；
+//   7. 末楼 MVU 重处理：按当前世界观 stage 精准过滤规则（非斗罗局不再塞 10KB 斗罗规则）、裁剪只读长期档案与空槽位、剥离 <logic_check>，支持一键撤销回退。
 (function () {
   'use strict';
 
-  var VERSION = '1.3.1';
+  var VERSION = '1.4.0';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -637,6 +638,222 @@
     };
   }
 
+  // ==================== v1.8.0 旧档自愈升级 & 旧楼层冗余变量预瘦身 ====================
+
+  function upgradeRolePrivForV180(role) {
+    if (!role || typeof role !== 'object') return false;
+    var changed = false;
+    var p = role.私密档案;
+    if (p && typeof p === 'object') {
+      if (p.婚恋状态 === '交往中') {
+        p.婚恋状态 = '有伴侣';
+        changed = true;
+      } else if (p.婚恋状态 === '分居中') {
+        p.婚恋状态 = '已婚';
+        var sp = String(p.配偶 || '').trim();
+        if (!sp || sp === '无' || sp === '未知') p.配偶 = '分居中';
+        else if (sp.indexOf('分居') < 0) p.配偶 = sp + '（分居中）';
+        changed = true;
+      }
+      if (p.防护方法与现状 && typeof p.防护方法与现状 === 'object') {
+        var pf = p.防护方法与现状;
+        var pfKeys = ['避孕手段', '套子态度', '最近防护事件', '阴道健康隐患', '肛门健康隐患', '无套阴道交风险', '无套肛交风险'];
+        for (var i = 0; i < pfKeys.length; i++) {
+          var k = pfKeys[i];
+          var pv = pf[k];
+          if (pv !== undefined && pv !== null) {
+            var ps = String(pv).trim();
+            if (ps && ps !== '待AI判定' && ps !== '未知') {
+              var cur = String(p[k] || '').trim();
+              if (!cur || cur === '未知' || cur === '无' || cur === '健康无异常' || cur === '无风险' || cur === '视对象而定') {
+                p[k] = ps;
+                changed = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  function healDouluoSpiritsInCfg(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    var raw = cfg.武魂配置 || cfg.武魂列表 || cfg.武魂;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    var keys = Object.keys(raw);
+    if (!keys.length) return false;
+    function unwrapDegen(v) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.品质 === 'string' && v.品质.trim()) {
+        var emptyOthers = Object.keys(v).every(function (k) {
+          if (k === '品质') return true;
+          var val = v[k];
+          if (val === '' || val === null || val === undefined) return true;
+          if (typeof val === 'string') return !val.trim();
+          if (Array.isArray(val)) return val.length === 0;
+          if (typeof val === 'object') return Object.keys(val).length === 0;
+          return false;
+        });
+        if (emptyOthers) return v.品质.trim();
+      }
+      return v;
+    }
+    var nameCand = raw.名称 || raw.武魂名 || raw.武魂名称 || raw.name;
+    var unwrappedName = nameCand ? unwrapDegen(nameCand) : '';
+    if (typeof unwrappedName === 'string' && unwrappedName.trim()) {
+      var flat = {};
+      for (var i = 0; i < keys.length; i++) flat[keys[i]] = unwrapDegen(raw[keys[i]]);
+      var nm = unwrappedName.trim();
+      var fixed = {};
+      fixed[nm] = flat;
+      if (cfg.武魂配置) cfg.武魂配置 = fixed;
+      else if (cfg.武魂列表) cfg.武魂列表 = fixed;
+      else cfg.武魂 = fixed;
+      return true;
+    }
+    return false;
+  }
+
+  function upgradeStatDataForV180(stat) {
+    if (!stat || typeof stat !== 'object') return false;
+    var changed = false;
+    var groups = ['当前在场互动女性', '女性角色档案', '当前在场互动男性', '男性角色档案'];
+    for (var gi = 0; gi < groups.length; gi++) {
+      var grp = stat[groups[gi]];
+      if (!grp || typeof grp !== 'object') continue;
+      Object.keys(grp).forEach(function (nm) {
+        var role = grp[nm];
+        if (!role || typeof role !== 'object') return;
+        if (upgradeRolePrivForV180(role)) changed = true;
+        if (role.斗罗配置 && healDouluoSpiritsInCfg(role.斗罗配置)) changed = true;
+      });
+    }
+    if (stat.斗罗修炼 && stat.斗罗修炼.魂力信息 && healDouluoSpiritsInCfg(stat.斗罗修炼.魂力信息)) {
+      changed = true;
+    }
+    if (stat.user && typeof stat.user === 'object') {
+      var u = stat.user;
+      var curPeak = Number(u.历史最高身价);
+      if (!Number.isFinite(curPeak) || curPeak <= 0) {
+        var cash = Math.max(0, Number(u.现金余额 != null ? u.现金余额 : u.现金) || 0);
+        var assetSum = 0;
+        if (u.名下资产 && typeof u.名下资产 === 'object') {
+          Object.keys(u.名下资产).forEach(function (ak) {
+            var a = u.名下资产[ak];
+            if (a && typeof a === 'object') assetSum += Math.max(0, Number(a.估值 || a.当前估值 || 0) || 0);
+          });
+        }
+        var est = Math.round(cash + assetSum);
+        if (est > 0) {
+          u.历史最高身价 = est;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  function pruneLedgersInStat(stat) {
+    if (!stat || typeof stat !== 'object') return 0;
+    var pruned = 0;
+    var ledgerKeys = ['购买回执', '收支记录', '收款记录', '结算记录', '处理回执', '处理记录', '生效记录', '认知记录'];
+    var protectedMap = { 女性角色档案: 1, 男性角色档案: 1, 后宫状态: 1, 名下资产: 1 };
+    var seen = [];
+    function walk(node, depth) {
+      if (!node || typeof node !== 'object' || Array.isArray(node) || depth > 5 || seen.indexOf(node) >= 0) return;
+      seen.push(node);
+      Object.keys(node).forEach(function (k) {
+        var val = node[k];
+        if (ledgerKeys.indexOf(k) >= 0) {
+          if (Array.isArray(val) && val.length > 18) {
+            pruned += val.length - 18;
+            val.splice(0, val.length - 18);
+          } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+            var ks = Object.keys(val);
+            if (ks.length > 18) {
+              for (var i = 0; i < ks.length - 18; i++) { delete val[ks[i]]; pruned++; }
+            }
+          }
+        } else if (k === '债务记录' && val && typeof val === 'object' && !Array.isArray(val)) {
+          var settled = Object.keys(val).filter(function (id) {
+            var r = val[id];
+            var st = String((r && (r.状态 || r.结清状态)) || '');
+            return !/未结清|未还|待还|逾期|违约/.test(st) && /已结清|结清|已还|完成|撤销/.test(st);
+          });
+          if (settled.length > 10) {
+            for (var j = 0; j < settled.length - 10; j++) { delete val[settled[j]]; pruned++; }
+          }
+        } else if (val && typeof val === 'object' && !Array.isArray(val) && !protectedMap[k]) {
+          walk(val, depth + 1);
+        }
+      });
+    }
+    walk(stat, 0);
+    return pruned;
+  }
+
+  function pruneOldFloorVariablesInChat(chatArr, keepLast) {
+    var keep = (typeof keepLast === 'number' && keepLast >= 0) ? keepLast : 10;
+    if (!Array.isArray(chatArr) || keep === 0 || chatArr.length <= keep + 1) {
+      return { prunedFloors: 0, freedBytes: 0 };
+    }
+    var cutoff = chatArr.length - keep;
+    var prunedFloors = 0;
+    var freedBytes = 0;
+    for (var i = 1; i < cutoff; i++) {
+      var msg = chatArr[i];
+      if (!msg || !Array.isArray(msg.variables) || !msg.variables.length) continue;
+      var hasData = msg.variables.some(function (v) { return v && typeof v === 'object' && Object.keys(v).length > 0; });
+      if (hasData) {
+        try { freedBytes += JSON.stringify(msg.variables).length; } catch (e) {}
+        msg.variables = [{}];
+        prunedFloors++;
+      }
+    }
+    return { prunedFloors: prunedFloors, freedBytes: freedBytes };
+  }
+
+  function upgradeSensualCacheJson(rawJson) {
+    if (typeof rawJson !== 'string' || !rawJson) return rawJson;
+    try {
+      var obj = JSON.parse(rawJson);
+      if (!obj || typeof obj !== 'object') return rawJson;
+      var mutated = false;
+      function migrateRoleRec(rec) {
+        if (!rec || typeof rec !== 'object') return;
+        if (rec.dev && typeof rec.dev === 'object' && Object.prototype.hasOwnProperty.call(rec.dev, '心智')) {
+          if (rec.dev.美臀 === undefined) rec.dev.美臀 = rec.dev.心智;
+          delete rec.dev.心智;
+          mutated = true;
+        }
+        if (rec.devStages && typeof rec.devStages === 'object' && Object.prototype.hasOwnProperty.call(rec.devStages, '心智')) {
+          if (rec.devStages.美臀 === undefined) rec.devStages.美臀 = rec.devStages.心智;
+          delete rec.devStages.心智;
+          mutated = true;
+        }
+        if ((rec.dev || rec.devStages || rec.seedVer !== undefined) && rec.seedVer !== 2) {
+          rec.seedVer = 2;
+          mutated = true;
+        }
+      }
+      var rolesMap = (obj.roles && typeof obj.roles === 'object') ? obj.roles : obj;
+      Object.keys(rolesMap).forEach(function (k) {
+        if (k === 'snapshots' || k === 'version') return;
+        migrateRoleRec(rolesMap[k]);
+      });
+      if (Array.isArray(obj.snapshots)) {
+        obj.snapshots.forEach(function (snap) {
+          if (snap && snap.roles && typeof snap.roles === 'object') {
+            Object.keys(snap.roles).forEach(function (rk) { migrateRoleRec(snap.roles[rk]); });
+          }
+        });
+      }
+      return mutated ? JSON.stringify(obj) : rawJson;
+    } catch (e) {
+      return rawJson;
+    }
+  }
+
   function transformChatForTarget(rawChatArr, srcChar, targetChar, options) {
     if (!Array.isArray(rawChatArr) || !rawChatArr.length) {
       throw new Error('来源聊天为空或格式无效，无法迁移');
@@ -652,6 +869,7 @@
     }
     header.chat_metadata.integrity = generateUuid();
 
+    var v180UpgradedFloors = 0;
     for (var i = 1; i < cloned.length; i++) {
       var msg = cloned[i];
       if (!msg || typeof msg !== 'object') continue;
@@ -671,14 +889,32 @@
           }
         }
       }
+      if (Array.isArray(msg.variables)) {
+        var floorUp = false;
+        for (var vi = 0; vi < msg.variables.length; vi++) {
+          var vv = msg.variables[vi];
+          if (vv && vv.stat_data && typeof vv.stat_data === 'object') {
+            if (upgradeStatDataForV180(vv.stat_data)) floorUp = true;
+            if (opts.pruneOldFloorVars) pruneLedgersInStat(vv.stat_data);
+          }
+        }
+        if (floorUp) v180UpgradedFloors++;
+      }
     }
 
+    var pruneRes = opts.pruneOldFloorVars ? pruneOldFloorVariablesInChat(cloned, opts.keepVarFloors != null ? opts.keepVarFloors : 10) : { prunedFloors: 0, freedBytes: 0 };
     var removedLorebooks = cleanOldLorebookRefs(cloned, opts.srcWorldName, opts.dstWorldName);
-    return { chatArr: cloned, removedLorebooks: removedLorebooks };
+    return {
+      chatArr: cloned,
+      removedLorebooks: removedLorebooks,
+      v180UpgradedFloors: v180UpgradedFloors,
+      prunedVarFloors: pruneRes.prunedFloors,
+      prunedVarBytes: pruneRes.freedBytes
+    };
   }
 
   function cloneChatLocalStorage(oldChatId, newChatId) {
-    if (!oldChatId || !newChatId) return { copied: 0, inherited: 0 };
+    if (!oldChatId || !newChatId) return { copied: 0, inherited: 0, sensualMigrated: 0 };
     var prefixes = [
       'shn_ancient_palace_v1::',
       'shenhao-archive-bonds::',
@@ -697,6 +933,7 @@
 
     if (oldChatId === newChatId) {
       var inherited = 0;
+      var sensualMigSame = 0;
       var seenSame = Object.create(null);
       for (var si0 = 0; si0 < stores.length; si0++) {
         var ls0 = stores[si0];
@@ -705,14 +942,22 @@
           if (seenSame[k0]) continue;
           try {
             var v0 = ls0.getItem(k0);
-            if (v0 !== null && v0 !== undefined) { seenSame[k0] = true; inherited++; }
+            if (v0 !== null && v0 !== undefined) {
+              if (prefixes[pi0] === 'shenhao-sensual-v1::') {
+                var up0 = upgradeSensualCacheJson(v0);
+                if (up0 !== v0) { ls0.setItem(k0, up0); sensualMigSame++; }
+              }
+              seenSame[k0] = true;
+              inherited++;
+            }
           } catch (e0) {}
         }
       }
-      return { copied: 0, inherited: inherited };
+      return { copied: 0, inherited: inherited, sensualMigrated: sensualMigSame };
     }
 
     var copied = 0;
+    var sensualMig = 0;
     var seenKeys = Object.create(null);
     for (var si = 0; si < stores.length; si++) {
       var ls = stores[si];
@@ -723,14 +968,19 @@
         try {
           var val = ls.getItem(srcKey);
           if (val !== null && val !== undefined) {
-            ls.setItem(dstKey, val);
+            var outVal = val;
+            if (prefixes[pi] === 'shenhao-sensual-v1::') {
+              outVal = upgradeSensualCacheJson(val);
+              if (outVal !== val) sensualMig++;
+            }
+            ls.setItem(dstKey, outVal);
             seenKeys[dstKey] = true;
             copied++;
           }
         } catch (e2) {}
       }
     }
-    return { copied: copied, inherited: 0 };
+    return { copied: copied, inherited: 0, sensualMigrated: sensualMig };
   }
 
   // ==================== 立绘与媒体库无损迁移（IndexedDB + kdn_media_v2 + 双写脚本媒体库） ====================
@@ -1176,11 +1426,14 @@
       ? dstWorld.entries
       : Object.keys(dstWorld.entries).map(function (k) { return dstWorld.entries[k]; });
 
+    var normComment = function (s) {
+      return String(s || '').replace(/^\[mvu_(?:plot|update)\]\s*/i, '').trim();
+    };
     var existingComments = Object.create(null);
     var maxUid = 0;
     dstList.forEach(function (e) {
       if (!e || typeof e !== 'object') return;
-      var c = String(e.comment || e.name || '').trim();
+      var c = normComment(e.comment || e.name);
       if (c) existingComments[c] = true;
       var u = Number(e.uid);
       if (Number.isFinite(u) && u > maxUid) maxUid = u;
@@ -1189,7 +1442,7 @@
     var copied = 0;
     var skipped = 0;
     importables.forEach(function (entry) {
-      var c = String(entry.comment || entry.name || '').trim();
+      var c = normComment(entry.comment || entry.name);
       if (!c || existingComments[c]) {
         skipped++;
         return;
@@ -1280,7 +1533,9 @@
       var sliceRes = sliceChatFloors(rawArr, floorSpec, acuSnapshot);
       var xform = transformChatForTarget(sliceRes.chatArr, srcItem.char, dstItem.char, {
         srcWorldName: srcItem.worldName,
-        dstWorldName: dstItem.worldName
+        dstWorldName: dstItem.worldName,
+        pruneOldFloorVars: params.pruneOldFloorVars === true,
+        keepVarFloors: params.keepVarFloors != null ? params.keepVarFloors : 10
       });
 
       var dNow = new Date();
@@ -1323,8 +1578,12 @@
         acuSnapshotSheets: acuSnapshot && acuSnapshot.data ? Object.keys(acuSnapshot.data).filter(function (k) { return k.indexOf('sheet_') === 0; }).length : 0,
         mvuFloorCount: inspectChatPayloadStats(xform.chatArr).mvuFloorCount,
         removedLorebooks: xform.removedLorebooks,
+        v180UpgradedFloors: xform.v180UpgradedFloors || 0,
+        prunedVarFloors: xform.prunedVarFloors || 0,
+        prunedVarBytes: xform.prunedVarBytes || 0,
         lsCopied: lsRes.copied,
-        lsInherited: lsRes.inherited
+        lsInherited: lsRes.inherited,
+        sensualMigrated: lsRes.sensualMigrated || 0
       });
     }
 
@@ -1735,13 +1994,41 @@
   function cleanFloorStoryText(rawMes) {
     return String(rawMes || '')
       .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<(UpdateVariable|Analysis|Thought|think|thinking|cot|douluo_state|douluo_choices|parallel_world|style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<(UpdateVariable(?:variable)?|JSONPatch|Analysis|Thought|think|thinking|cot|logic_check|douluo_state|douluo_choices|parallel_world|style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
       .replace(/<StatusPlaceHolderImpl\s*\/?>/gi, '')
       .trim();
   }
 
-  function collectActiveMvuRulesText(ctx) {
+  function detectActiveStageForMvu(ctx) {
     try {
+      var th = getTavernHelperApi();
+      if (th && typeof th.getVariables === 'function') {
+        var cv = th.getVariables({ type: 'chat' });
+        var st = cv && cv.kdn_char_agent && cv.kdn_char_agent.worldview && cv.kdn_char_agent.worldview.stage;
+        if (st && typeof st === 'string') return st.trim();
+      }
+      var header = ctx && Array.isArray(ctx.chat) && ctx.chat[0];
+      var hv = header && header.chat_metadata && header.chat_metadata.variables;
+      var hst = hv && hv.kdn_char_agent && hv.kdn_char_agent.worldview && hv.kdn_char_agent.worldview.stage;
+      if (hst && typeof hst === 'string') return hst.trim();
+    } catch (e) {}
+    return 'modern';
+  }
+
+  function pruneStatForMvuPrompt(baseStat, stage) {
+    var out = cloneDeep(baseStat || {});
+    delete out.女性角色档案;
+    delete out.男性角色档案;
+    var isEmptyObj = function (v) { return !v || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0); };
+    if (stage !== 'ancient' && isEmptyObj(out.皇城后宫)) delete out.皇城后宫;
+    if (stage !== 'douluo' && isEmptyObj(out.斗罗修炼)) delete out.斗罗修炼;
+    if (isEmptyObj(out.调教室)) delete out.调教室;
+    return out;
+  }
+
+  function collectActiveMvuRulesText(ctx, stage) {
+    try {
+      var activeStage = stage || detectActiveStageForMvu(ctx);
       var chid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
       var ch = Array.isArray(ctx.characters) ? ctx.characters[chid] : null;
       var entries = (ch && ch.data && ch.data.character_book && Array.isArray(ch.data.character_book.entries)) ? ch.data.character_book.entries : [];
@@ -1751,7 +2038,11 @@
         var e = entries[i];
         var cm = String((e && e.comment) || '');
         if (!/\[mvu_update\]|MVU更新规则|修炼体系/i.test(cm)) continue;
-        if (!e.enabled && !/^斗罗 · /.test(cm)) continue;
+        var isDouluoEntry = /^斗罗 · /.test(cm);
+        var isAncientEntry = /^古朝 · /.test(cm);
+        if (isDouluoEntry && activeStage !== 'douluo') continue;
+        if (isAncientEntry && activeStage !== 'ancient') continue;
+        if (!e.enabled && !(isDouluoEntry && activeStage === 'douluo') && !(isAncientEntry && activeStage === 'ancient')) continue;
         var chunk = '### ' + cm + '\n' + String(e.content || '').trim();
         if (totalLen + chunk.length > 26000) continue;
         picks.push(chunk);
@@ -1804,14 +2095,16 @@
     var backup = { idx: targetIdx, swipeId: swipeId, prevVars: cloneDeep(curMvu) };
 
     reportStep('正在收集本卡 MVU 规则与第 #' + targetIdx + ' 楼正文...');
-    var rulesText = collectActiveMvuRulesText(ctx);
+    var activeStage = detectActiveStageForMvu(ctx);
+    var rulesText = collectActiveMvuRulesText(ctx, activeStage);
+    var promptStat = pruneStatForMvuPrompt(baseStat, activeStage);
     var sysPrompt = '你是 SillyTavern MVU（MagVarUpdate）变量结算引擎。请严格根据【上一状态 stat_data】、【本楼剧情正文】以及【变量更新规则】，生成精确的 RFC-6902 JSONPatch 变量更新指令。\n'
       + '硬要求：\n'
       + '1. 仅输出 <UpdateVariable><JSONPatch>[...]</JSONPatch></UpdateVariable>，禁止输出任何剧情续写或多余闲聊。\n'
       + '2. 每条补丁格式：{ "op": "replace" | "add" | "remove", "path": "/JsonPointer路径", "value": ... }。\n'
       + '3. 只更新正文实际发生或明确应该初始化/变更的变量字段，严禁无端清空已有档案。';
     var userPrompt = (rulesText ? ('【变量更新规则】\n' + rulesText + '\n\n') : '')
-      + '【当前基准 stat_data】\n' + JSON.stringify(baseStat) + '\n\n'
+      + '【当前基准 stat_data】\n' + JSON.stringify(promptStat) + '\n\n'
       + '【第 #' + targetIdx + ' 楼剧情正文】\n' + storyText;
 
     var rawOut = '';
@@ -1886,6 +2179,7 @@
       customStart: 0,
       customEnd: 20,
       preserveMedia: true,
+      pruneOldFloorVars: true,
       deleteOldWorldbook: false,
       loadingChats: false,
       fetchingModels: false,
@@ -2059,8 +2353,9 @@
           + '<div class="shn-mig-chats">' + chatsHtml + '</div>'
           + renderFloorChipsHtml(false)
           + '<div class="shn-mig-box" style="gap:5px;">'
-          + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-media"' + (state.preserveMedia ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并迁移已生成的立绘 / 头像与图册媒体（原卡完好保留，不覆盖新卡已有图）</span></label>'
-          + '<div style="font-size:11.5px;opacity:.88;">✓ 自动清理新会话每楼 <code>initialized_lorebooks</code> 中的旧版世界书残键，并自动取消全局世界书勾选旧版书。</div>'
+          + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-media"' + (state.preserveMedia ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并迁移已生成的立绘 / 头像与图册媒体（含软删历史，原卡完好保留）</span></label>'
+          + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;"><input type="checkbox" id="shn-mig-prunevars"' + (state.pruneOldFloorVars ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>顺带瘦身更早楼层的冗余变量快照（保留 0 楼与近 10 楼并限窗旧账本，防大存档卡顿）</span></label>'
+          + '<div style="font-size:11.5px;opacity:.88;">✓ 自动完成 v1.8.0 字段自愈（婚恋状态/防护6字段/历史最高身价/斗罗武魂/美臀缓存）并清理旧世界书残键。</div>'
           + (canDelWb
             ? '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:#e58a8a;"><input type="checkbox" id="shn-mig-delwb"' + (state.deleteOldWorldbook ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>同时从世界书库彻底删除旧版主世界书「' + escHtml(srcItem.worldName) + '」（慎选）</span></label>'
             : '')
@@ -2363,6 +2658,9 @@
       var mediaChk = doc.getElementById('shn-mig-media');
       if (mediaChk) mediaChk.onchange = function () { state.preserveMedia = !!mediaChk.checked; };
 
+      var pruneChk = doc.getElementById('shn-mig-prunevars');
+      if (pruneChk) pruneChk.onchange = function () { state.pruneOldFloorVars = !!pruneChk.checked; };
+
       var delWbChk = doc.getElementById('shn-mig-delwb');
       if (delWbChk) delWbChk.onchange = function () { state.deleteOldWorldbook = !!delWbChk.checked; };
 
@@ -2420,6 +2718,7 @@
               fileIds: fileIds,
               floorSpec: floorSpec,
               preserveMedia: isSlim ? true : !!state.preserveMedia,
+              pruneOldFloorVars: isSlim ? true : !!state.pruneOldFloorVars,
               deleteOldWorldbook: !isSlim && !!state.deleteOldWorldbook,
               autoOpen: true
             },
@@ -2438,9 +2737,11 @@
             var acuPart = r.trimmed && r.acuSnapshotSheets
               ? ('全量 ACU ' + r.acuSnapshotSheets + ' 表已保真')
               : ('ACU表 ' + r.acuMsgCount + ' 楼');
+            var v180Part = (r.prunedVarFloors ? (' | 预瘦身旧变量 ' + r.prunedVarFloors + ' 楼') : '')
+              + (r.v180UpgradedFloors ? (' | v1.8.0自愈 ' + r.v180UpgradedFloors + ' 楼') : '');
             lines.push(
               '• 「' + r.oldFileId + '」➔「' + r.newFileId + '」：' +
-              floorPart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote +
+              floorPart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote + v180Part +
               (r.removedLorebooks && r.removedLorebooks.length ? (' | 已清旧世界书残键：' + r.removedLorebooks.join('、')) : '') +
               (r.acuVectorEnabled ? '（⚠ 旧聊启用过向量索引，请在新聊中点一次 ACU 重建向量）' : '')
             );
@@ -2578,7 +2879,12 @@
     runMigrationPipeline: runMigrationPipeline,
     normalizeModelBaseUrl: normalizeModelBaseUrl,
     buildApiCandidateUrls: buildApiCandidateUrls,
-    applyMvuTextToStatData: applyMvuTextToStatData
+    applyMvuTextToStatData: applyMvuTextToStatData,
+    upgradeStatDataForV180: upgradeStatDataForV180,
+    pruneOldFloorVariablesInChat: pruneOldFloorVariablesInChat,
+    upgradeSensualCacheJson: upgradeSensualCacheJson,
+    collectActiveMvuRulesText: collectActiveMvuRulesText,
+    pruneStatForMvuPrompt: pruneStatForMvuPrompt
   };
 
   bindHostEntries();

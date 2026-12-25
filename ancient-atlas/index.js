@@ -1588,8 +1588,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.2/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.2/ancient-atlas/assets/',
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.6/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.6/ancient-atlas/assets/',
     'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
   ];
   var v3 = {

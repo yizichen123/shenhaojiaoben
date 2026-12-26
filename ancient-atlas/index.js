@@ -1,5 +1,5 @@
-// shenhaojiaoben/ancient-atlas v1.8.2 | 万界神豪v1.8.2 盛唐天下舆图古卷3.7（15大世界观正式版：五档出行+MVU占领变色+GPU双指捏合+无限翻页皇城后宫）
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.2/ancient-atlas/index.js';
+// shenhaojiaoben/ancient-atlas v1.8.8 | 万界神豪v1.8.8 盛唐天下舆图古卷3.8（25城活商机与本地参考行情 + 宫闱生态 + MVU数据保全）
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.8/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -67,7 +67,7 @@
   }
 
   var bridgeApi = {
-    version: 'v1.7.15',
+    version: 'v1.8.8',
     isStageAncient: shnPalaceIsAncient,
     setActionInject: function (text) {
       var clean = String(text || '').trim();
@@ -115,7 +115,7 @@
     helperWindow.addEventListener('pagehide', shnClearAncientPalaceAll);
   } catch (eEv) {}
 
-  var ATLAS_CSS = "\n  #shn-ancient-atlas-mount {\n    --font-serif: \"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", serif;\n    --font-ui: \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n    --ease: cubic-bezier(0.22, 1, 0.36, 1);\n    --am-bg: #e7d7b6;\n    --am-panel: #f6ebd3;\n    --am-panel-2: #ebd9b4;\n    --am-raised: #fbf3e2;\n    --am-ink: #2a1c10;\n    --am-ink-sec: #56412b;\n    --am-ink-muted: #765d41;\n    --am-accent: #9c241d;\n    --am-accent-hover: #831d17;\n    --am-gold: #8c6216;\n    --am-canal: #156760;\n    --am-silk: #9a4a0c;\n    --am-sea-route: #1e4b8f;\n    --am-border: rgba(44, 28, 15, 0.14);\n    --am-border-strong: rgba(44, 28, 15, 0.24);\n    --am-chip-bg: rgba(44, 28, 15, 0.05);\n    --am-shadow: 0 8px 24px rgba(44, 28, 15, 0.10);\n    --am-shadow-sm: 0 1px 2px rgba(44, 28, 15, 0.06);\n  }\n  #shenhao-status-root[data-wv-tone=\"dark\"] #shn-ancient-atlas-mount, #shn-ancient-atlas-mount#shn-ancient-atlas-mount[data-tone=\"dark\"] {\n    --am-bg: #13100d;\n    --am-panel: #1c1712;\n    --am-panel-2: #241d16;\n    --am-raised: #2b231b;\n    --am-ink: #f0e5d1;\n    --am-ink-sec: #c3b196;\n    --am-ink-muted: #96836a;\n    --am-accent: #c94c42;\n    --am-accent-hover: #d85c52;\n    --am-gold: #d4a63a;\n    --am-canal: #38b2a6;\n    --am-silk: #d99130;\n    --am-sea-route: #689be8;\n    --am-border: rgba(240, 229, 209, 0.12);\n    --am-border-strong: rgba(240, 229, 209, 0.22);\n    --am-chip-bg: rgba(240, 229, 209, 0.06);\n    --am-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);\n  }\n  #shn-ancient-atlas-mount, #shn-ancient-atlas-mount * { box-sizing: border-box; }\n  #shn-ancient-atlas-mount {\n    margin: 0 0 12px 0;\n    padding: 0;\n    color: var(--am-ink);\n    font-family: var(--font-ui);\n    font-size: 13px;\n    line-height: 1.5;\n    -webkit-font-smoothing: antialiased;\n  }\n  .am-ico {\n    width: 15px;\n    height: 15px;\n    flex-shrink: 0;\n    fill: none;\n    stroke: currentColor;\n    stroke-width: 1.5;\n    stroke-linecap: round;\n    stroke-linejoin: round;\n    display: inline-block;\n    vertical-align: -2px;\n  }\n  #shn-ancient-atlas-mount :is(button, input, select, textarea):focus-visible {\n    outline: 2px solid var(--am-accent);\n    outline-offset: 1px;\n  }\n  .atlas-shell {\n    position: relative;\n    max-width: 1440px;\n    margin: 0 auto;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n    overflow: hidden;\n  }\n  .atlas-shell.is-expanded {\n    position: fixed;\n    inset: 0;\n    z-index: 99999;\n    max-width: none;\n    width: 100vw;\n    height: 100dvh;\n    margin: 0;\n    border-radius: 0;\n    border: none;\n    display: flex;\n    flex-direction: column;\n  }\n  .atlas-shell.is-expanded .atlas-header { display: none; }\n\n  .atlas-header {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-title {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    font-family: var(--font-serif);\n    font-weight: 600;\n    font-size: 16px;\n    letter-spacing: 0.5px;\n    color: var(--am-ink);\n  }\n  .seal-tag {\n    display: inline-flex;\n    align-items: center;\n    padding: 2px 8px;\n    background: var(--am-accent);\n    color: #fffaf2;\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 500;\n    border-radius: 4px;\n    letter-spacing: 1.5px;\n    border: 1px solid rgba(255, 245, 230, 0.28);\n  }\n  .atlas-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-shell.is-expanded .atlas-bar {\n    position: absolute;\n    top: 12px;\n    left: 12px;\n    right: 12px;\n    z-index: 25;\n    padding: 8px 12px;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .bar-grp {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-main-menu-row {\n    flex-wrap: nowrap;\n    gap: 6px;\n    overflow-x: auto;\n    scrollbar-width: none;\n    max-width: 100%;\n  }\n  .am-main-menu-row::-webkit-scrollbar { display: none; }\n  .am-main-menu-row > * { white-space: nowrap; flex-shrink: 0; }\n  .am-lbl-short { display: none; }\n\n  /* 控件统一 4px 栅格与克制配色（告别满排大红块） */\n  .am-btn, .am-chip, .am-select {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n    border-radius: 6px;\n    padding: 4px 10px;\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);\n  }\n  .am-btn:hover, .am-chip:hover {\n    color: var(--am-ink);\n    border-color: var(--am-border-strong);\n    background: var(--am-panel-2);\n  }\n  .am-btn:active, .am-chip:active { transform: scale(0.98); }\n\n  /* 图层与视图页签选中态：安静抬起底色＋细朱砂圆点，绝不整排红屏抢戏 */\n  .am-chip.is-on {\n    color: var(--am-ink);\n    background: var(--am-panel-2);\n    border-color: var(--am-border-strong);\n  }\n  .am-chip[data-layer]::before, #btnModernToggle::before {\n    content: \"\";\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    background: var(--am-border-strong);\n    transition: background-color 140ms var(--ease);\n  }\n  .am-chip[data-layer].is-on::before, #btnModernToggle.is-on::before {\n    background: var(--am-accent);\n  }\n  #viewSwitchBar .am-chip.is-on, .am-page-tabs .am-chip.is-on {\n    color: var(--am-accent);\n    border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] #viewSwitchBar .am-chip.is-on, #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-page-tabs .am-chip.is-on {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised));\n  }\n\n  /* 全屏唯一主操作强调色：朱砂印泥红（暗色为暖白/金底深墨字） */\n  .am-btn.is-primary {\n    background: var(--am-accent);\n    color: #fffaf2;\n    border-color: var(--am-accent);\n    font-weight: 500;\n  }\n  .am-btn.is-primary:hover {\n    background: var(--am-accent-hover);\n    border-color: var(--am-accent-hover);\n    color: #fffaf2;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary {\n    background: #efe5d1;\n    color: #1c150e;\n    border-color: #efe5d1;\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary:hover {\n    background: #f8f0df;\n  }\n  .am-btn.am-crown-btn {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border));\n    font-weight: 600;\n  }\n  .am-btn.is-confirm {\n    background: #b91c1c !important;\n    border-color: #b91c1c !important;\n    color: #fffaf2 !important;\n  }\n\n  .am-zoom-box {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n    padding: 0 6px;\n    min-height: 32px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n  }\n  .am-zoom-box .am-btn {\n    min-height: 24px;\n    padding: 0 6px;\n    border: none;\n    background: transparent;\n    box-shadow: none;\n  }\n  .am-zoom-slider {\n    width: 84px;\n    accent-color: var(--am-accent);\n    cursor: pointer;\n    margin: 0 4px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-zoom-slider { accent-color: var(--am-gold); }\n  .am-zoom-val {\n    min-width: 36px;\n    text-align: right;\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 地图画布主角区 */\n  .am-viewport {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 1200 / 820;\n    min-height: 400px;\n    max-height: 78vh;\n    overflow: hidden;\n    background: #d8caa8;\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n  .atlas-shell.is-expanded .am-viewport {\n    flex: 1;\n    aspect-ratio: auto;\n    min-height: 0;\n    max-height: none;\n    height: 100%;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-viewport { background: #14110e; }\n  .am-viewport.is-dragging { cursor: grabbing; }\n  .am-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }\n  .am-canvas, .am-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n  .am-canvas { transform-origin: 0 0; }\n  .am-svg { pointer-events: auto; font-family: var(--font-serif); }\n\n  /* 地图本体宋体排版（保留考据舆图韵味） */\n  .am-node { cursor: pointer; }\n  .am-realm-title {\n    font-family: var(--font-serif);\n    font-weight: 700;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.85);\n    stroke-width: 3.5px;\n    stroke-linejoin: round;\n    letter-spacing: 3px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-title { fill: #f7e6c4; stroke: rgba(24, 17, 11, 0.88); }\n  .am-realm-sub {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c4024;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.88);\n    stroke-width: 2.6px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-sub { fill: #d6bc90; stroke: rgba(24, 17, 11, 0.88); }\n  .am-ocean-lbl {\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 600;\n    fill: #4f5d5e;\n    letter-spacing: 3px;\n    opacity: 0.72;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-ocean-lbl { fill: #7ca3a8; opacity: 0.68; }\n  .am-city-lbl {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.95);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-city-lbl.is-capital { font-size: 12.5px; font-weight: 700; fill: #1b0d04; stroke-width: 3.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-lbl { fill: #faf0da; stroke: rgba(20, 14, 9, 0.94); }\n  .am-city-mod {\n    font-family: var(--font-ui);\n    font-size: 9.5px;\n    font-weight: 400;\n    fill: #6e5235;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.94);\n    stroke-width: 2.2px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-mod { fill: #cdb68c; stroke: rgba(20, 14, 9, 0.92); }\n  .am-geo-mt {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #6e4522;\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.92);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-mt { fill: #d8b580; stroke: rgba(18, 13, 8, 0.90); }\n  .am-prov-lbl {\n    font-family: var(--font-serif);\n    font-size: 10.5px;\n    font-weight: 500;\n    fill: rgba(114, 50, 24, 0.64);\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.86);\n    stroke-width: 2.3px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-prov-lbl.is-z1 { font-size: 9.2px; letter-spacing: 1px; fill: rgba(108, 46, 22, 0.78); stroke-width: 2.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl { fill: rgba(232, 196, 124, 0.64); stroke: rgba(22, 16, 10, 0.84); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl.is-z1 { fill: rgba(238, 204, 134, 0.78); }\n  .am-geo-rv {\n    font-family: var(--font-serif);\n    font-size: 11px;\n    font-weight: 500;\n    fill: #1a5c6b;\n    letter-spacing: 1.8px;\n    paint-order: stroke;\n    stroke: rgba(250, 242, 222, 0.92);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-rv { fill: #78cadb; stroke: rgba(14, 18, 20, 0.90); }\n  .am-route-lbl {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c3a1a;\n    paint-order: stroke;\n    stroke: rgba(251, 244, 226, 0.94);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-route-lbl.is-canal { fill: var(--am-canal); }\n  .am-route-lbl.is-silk { fill: var(--am-silk); }\n  .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl { fill: #edd6a8; stroke: rgba(18, 13, 8, 0.94); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-canal { fill: var(--am-canal); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-silk { fill: var(--am-silk); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n\n  .am-tooltip {\n    position: absolute;\n    z-index: 30;\n    pointer-events: none;\n    display: none;\n    padding: 4px 10px;\n    border-radius: 6px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    font-size: 12px;\n    font-weight: 500;\n    box-shadow: var(--am-shadow);\n    white-space: nowrap;\n  }\n\n  /* 仅保留真实实时动态（吾身坐标与已选行进轨迹） */\n  .am-here-ring { fill: none; stroke: #b91c1c; stroke-width: 1.8; opacity: 0.78; }\n  .am-active-path { fill: none; stroke: #9c241d; stroke-width: 2.8; stroke-dasharray: 8 6; stroke-linecap: round; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-active-path { stroke: #e06c64; }\n  .am-canal-path { fill: none; stroke: var(--am-canal); stroke-width: 1.85; stroke-dasharray: 5 4; opacity: 0.85; }\n  .am-silk-path { fill: none; stroke: var(--am-silk); stroke-width: 1.65; stroke-dasharray: 5 4; opacity: 0.82; }\n  .am-sea-path { fill: none; stroke: var(--am-sea-route); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.78; }\n  .am-road-path { fill: none; stroke: rgba(110, 72, 34, 0.34); stroke-width: 1.0; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-road-path { stroke: rgba(212, 175, 55, 0.26); }\n\n  /* 暗道连线：考据赭墨细虚线（去掉荧光紫发光） */\n  .am-tunnel-line {\n    fill: none;\n    stroke: #7c2d12;\n    stroke-width: 2.4;\n    stroke-dasharray: 6 5;\n    stroke-linecap: round;\n    opacity: 0.82;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-tunnel-line { stroke: #d4a63a; }\n\n  .am-zoom-hint {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    padding: 6px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    font-size: 12px;\n    color: var(--am-ink-sec);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    pointer-events: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .am-zoom-hint i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 4px; }\n\n  /* 城池与宫殿详情统一弹窗（默认收起，点节点/宫殿弹出，节省垂直空间） */\n  .am-drawer-modal {\n    position: absolute;\n    inset: 0;\n    z-index: 40;\n    display: none;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n  }\n  .am-drawer-modal.is-open { display: flex; }\n  .am-drawer-backdrop {\n    position: absolute;\n    inset: 0;\n    background: rgba(24, 16, 8, 0.42);\n      }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-drawer-backdrop { background: rgba(0, 0, 0, 0.58); }\n  .am-drawer {\n    position: relative;\n    z-index: 1;\n    width: min(760px, 100%);\n    max-height: min(88%, 620px);\n    overflow-y: auto;\n    padding: 16px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n  }\n  .am-fs-reopen {\n    display: none;\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 25;\n  }\n  .am-fs-reopen.is-visible { display: inline-flex; }\n  .am-fs-close-drawer { display: inline-flex; }\n\n  .am-drawer-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n  .am-drawer-title {\n    font-family: var(--font-serif);\n    font-size: 17px;\n    font-weight: 600;\n    color: var(--am-ink);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-tag {\n    display: inline-flex;\n    align-items: center;\n    font-family: var(--font-ui);\n    font-size: 11px;\n    font-weight: 400;\n    padding: 2px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-chip-bg);\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n    gap: 12px;\n    font-size: 13px;\n    line-height: 1.6;\n  }\n  .am-box {\n    padding: 12px 16px;\n    border-radius: 10px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n  }\n  .am-box-k {\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-weight: 500;\n    margin-bottom: 8px;\n  }\n  .am-route-bar {\n    margin-top: 12px;\n    padding: 12px 16px;\n    border-radius: 10px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-panel-2);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    font-size: 13px;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 后宫顶部页签与按妃寻宫栏 */\n  .am-harem-bar {\n    display: none;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-harem-bar.is-show { display: flex; }\n  .atlas-shell.is-expanded .am-harem-bar.is-show {\n    position: absolute;\n    top: 64px;\n    left: 12px;\n    right: 12px;\n    z-index: 24;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .am-harem-roster {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 240px;\n  }\n  .am-harem-roster-toggle {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 2px 6px;\n    border: 0;\n    border-radius: 6px;\n    background: transparent;\n    color: var(--am-accent);\n    font-family: var(--font-ui);\n    font-size: 11.5px;\n    font-weight: 700;\n    cursor: pointer;\n  }\n  .am-harem-roster-toggle:hover { background: var(--am-raised); }\n  .am-harem-roster-hint { font-weight: 500; font-size: 11px; color: var(--am-ink-muted); }\n  .am-harem-roster-list {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    width: 100%;\n    max-height: 188px;\n    overflow-y: auto;\n    padding-top: 2px;\n  }\n  .am-harem-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);\n  }\n  .am-harem-pill:hover, .am-harem-pill.is-active {\n    border-color: var(--am-accent);\n    color: var(--am-ink);\n  }\n  .am-rank-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }\n  .am-page-tabs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n\n  .am-more-wrap { position: relative; display: inline-block; }\n  .am-more-menu {\n    display: none;\n    position: absolute;\n    right: 0;\n    top: calc(100% + 4px);\n    z-index: 40;\n    min-width: 164px;\n    padding: 4px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    flex-direction: column;\n    gap: 2px;\n  }\n  .am-more-menu.is-open { display: flex; }\n  .am-more-item {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    text-align: left;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: none;\n    background: transparent;\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-more-item:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-more-item.is-danger { color: #a6221c; }\n\n  .am-newpage-panel, .am-draw-panel {\n    display: none;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 13px;\n  }\n  .am-newpage-panel.is-show, .am-draw-panel.is-show { display: block; }\n\n  /* 3D 立体翻牌（纯朱砂平色＋细金线，去渐变与循环扫光） */\n  .am-flip-scene { margin-top: 12px; perspective: 920px; display: flex; justify-content: center; }\n  .am-flip-card {\n    position: relative;\n    width: min(460px, 100%);\n    min-height: 96px;\n    transform-style: preserve-3d;\n    transition: transform 480ms var(--ease);\n  }\n  @media (max-width: 640px) { .am-flip-card { min-height: 128px; } }\n  .am-flip-card.is-flipped { transform: rotateY(180deg); }\n  .am-flip-face {\n    position: absolute;\n    inset: 0;\n    backface-visibility: hidden;\n    -webkit-backface-visibility: hidden;\n    border-radius: 10px;\n    padding: 12px 16px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n  }\n  .am-flip-front {\n    background: #8c1d18;\n    border: 1px solid rgba(245, 192, 78, 0.55);\n    color: #fff8eb;\n    box-shadow: var(--am-shadow-sm);\n  }\n  .am-flip-back {\n    transform: rotateY(180deg);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    box-shadow: var(--am-shadow-sm);\n    flex-wrap: wrap;\n  }\n  .am-green-cap {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: #1f5c3a;\n    color: #f3faf5;\n    font-size: 11px;\n    font-weight: 500;\n    letter-spacing: 1px;\n  }\n\n  /* 翻页过渡与底部页码圆点 */\n  @keyframes amSlideRight { 0% { opacity: 0.35; transform: translateX(28px); } 100% { opacity: 1; transform: translateX(0); } }\n  @keyframes amSlideLeft { 0% { opacity: 0.35; transform: translateX(-28px); } 100% { opacity: 1; transform: translateX(0); } }\n  .am-stage.is-slide-next { animation: amSlideRight 240ms var(--ease); }\n  .am-stage.is-slide-prev { animation: amSlideLeft 240ms var(--ease); }\n\n  .am-page-arrow {\n    display: none;\n    position: absolute;\n    top: 50%;\n    transform: translateY(-50%);\n    z-index: 22;\n    width: 32px;\n    height: 48px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    justify-content: center;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-page-arrow:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-page-arrow.is-show { display: flex; }\n  .am-page-arrow.is-prev { left: 12px; }\n  .am-page-arrow.is-next { right: 12px; }\n\n  .am-page-dots {\n    display: none;\n    position: absolute;\n    left: 50%;\n    bottom: 12px;\n    transform: translateX(-50%);\n    z-index: 22;\n    padding: 4px 12px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    gap: 8px;\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-page-dots.is-show { display: inline-flex; }\n  .am-pdot {\n    width: 8px;\n    height: 8px;\n    border-radius: 4px;\n    border: none;\n    padding: 0;\n    background: var(--am-border-strong);\n    cursor: pointer;\n    transition: background-color 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-pdot.is-on { background: var(--am-accent); transform: scale(1.2); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-pdot.is-on { background: var(--am-gold); }\n\n  /* 4 段现代分段页签 */\n  .am-seg-bar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 4px;\n    padding: 4px;\n    margin: 0 0 12px;\n    border-radius: 8px;\n    background: var(--am-panel-2);\n    border: 1px solid var(--am-border);\n  }\n  .am-seg-btn {\n    flex: 1;\n    min-width: 96px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    padding: 4px 12px;\n    border-radius: 6px;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--am-ink-muted);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);\n  }\n  .am-seg-btn:hover { color: var(--am-ink); }\n  .am-seg-btn.is-on {\n    background: var(--am-raised);\n    color: var(--am-ink);\n    border-color: var(--am-border);\n    box-shadow: var(--am-shadow-sm);\n  }\n\n  .am-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n  .am-input {\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 4px 10px;\n    min-width: 120px;\n  }\n  .am-res-row, .am-tunnel-row {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 12px;\n    margin-top: 8px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-rank-badge {\n    display: inline-block;\n    padding: 2px 6px;\n    border-radius: 4px;\n    color: #fffaf0;\n    font-size: 11px;\n    font-weight: 500;\n  }\n  .am-note-hero {\n    padding: 10px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    border-left: 3px solid var(--am-accent);\n    font-size: 13px;\n    line-height: 1.6;\n    color: var(--am-ink);\n  }\n  .am-scene-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-top: 8px; }\n  .am-scene-card {\n    padding: 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    text-align: center;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-scene-card:hover { border-color: var(--am-border-strong); color: var(--am-ink); }\n  .am-scene-card.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 7%, var(--am-raised));\n  }\n  .am-pill-sel {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 10px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    user-select: none;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-pill-sel.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-tag-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n  .am-tag-opt {\n    font-size: 12px;\n    padding: 3px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    user-select: none;\n  }\n  .am-tag-opt.is-picked {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-textarea {\n    width: 100%;\n    min-height: 64px;\n    font-family: var(--font-ui);\n    font-size: 13px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 8px 10px;\n    resize: vertical;\n  }\n  .am-timeline {\n    list-style: none;\n    margin: 8px 0 0;\n    padding: 0 0 0 16px;\n    border-left: 1px solid var(--am-border-strong);\n    max-height: 140px;\n    overflow-y: auto;\n    font-size: 12px;\n    line-height: 1.6;\n  }\n  .am-timeline li { position: relative; padding: 2px 0 6px 8px; color: var(--am-ink-sec); }\n  .am-timeline li::before {\n    content: \"\";\n    position: absolute;\n    left: -20px;\n    top: 8px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--am-accent);\n  }\n  .am-inject-sheet {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100008;\n    width: min(700px, calc(100vw - 24px));\n    max-height: 56vh;\n    overflow-y: auto;\n    padding: 16px;\n    border-radius: 12px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    display: none;\n    opacity: 0;\n    transition: opacity 180ms var(--ease), transform 180ms var(--ease);\n  }\n  .am-inject-sheet.is-show { display: block; opacity: 1; transform: translate(-50%, 0); }\n  .am-inject-pre {\n    margin: 6px 0 0;\n    padding: 8px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    white-space: pre-wrap;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 11.5px;\n    line-height: 1.55;\n    color: var(--am-ink);\n  }\n  .am-float-toast {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100005;\n    max-width: min(640px, calc(100vw - 24px));\n    padding: 10px 14px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink);\n    font-size: 12.5px;\n    line-height: 1.5;\n    box-shadow: var(--am-shadow);\n    display: none;\n    align-items: center;\n    gap: 12px;\n    opacity: 0;\n    transition: opacity 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-float-toast.is-show { display: flex; opacity: 1; transform: translate(-50%, 0); }\n\n  .am-layer-chips { display: contents; }\n  .am-mobile-layers-btn { display: none; }\n  @media (max-width: 640px) {\n    body { padding: 8px; }\n    .atlas-header { padding: 8px 12px; gap: 8px; }\n    .atlas-title { font-size: 14px; gap: 8px; }\n    .atlas-bar, .am-harem-bar { padding: 8px 10px; gap: 6px; }\n    .bar-grp { gap: 6px; }\n    .am-main-menu-row { width: 100%; gap: 4px; }\n    .am-main-menu-row .am-btn, .am-main-menu-row .am-chip { padding: 2px 7px; gap: 4px; font-size: 11.5px; }\n    .am-lbl-full { display: none; }\n    .am-lbl-short { display: inline; }\n    .am-btn, .am-chip, .am-select { min-height: 28px; font-size: 12px; padding: 2px 8px; }\n    .am-mobile-layers-btn { display: inline-flex; }\n    .am-layer-chips { display: none; }\n    .am-layer-chips.is-open {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 6px;\n      width: 100%;\n      padding-top: 8px;\n      border-top: 1px solid var(--am-border);\n    }\n    .am-viewport { aspect-ratio: 4 / 4.25; min-height: 360px; max-height: 76vh; }\n    .am-zoom-box { min-height: 28px; gap: 2px; padding: 0 4px; }\n    .am-zoom-slider { width: 44px; }\n    .am-zoom-val { min-width: 32px; font-size: 11px; }\n    .am-zoom-hint { left: 8px; bottom: 8px; padding: 4px 8px; gap: 0; font-size: 11px; }\n    .am-zoom-hint .am-lg-item { display: none; }\n    .atlas-shell.is-expanded .atlas-bar { top: 8px; left: 8px; right: 8px; }\n    .atlas-shell.is-expanded .am-harem-bar.is-show { top: 92px; left: 8px; right: 8px; }\n    .am-drawer-modal { align-items: flex-end; padding: 8px; }\n    .am-drawer { width: 100%; max-height: 86%; padding: 12px; border-radius: 12px; }\n    .am-fs-reopen { right: 8px; bottom: 8px; }\n  }\n\n  #shn-ancient-atlas-mount[hidden] { display: none !important; }\n  #shn-ancient-atlas-mount .atlas-shell.is-expanded { max-width: none; border-radius: 0; margin: 0; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount :is(.am-btn, .am-chip, .am-select, .am-input, .am-textarea) { background: var(--am-raised) !important; color: var(--am-ink-sec) !important; border: 1px solid var(--am-border) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-chip.is-on { background: var(--am-panel-2) !important; color: var(--am-ink) !important; border-color: var(--am-border-strong) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-accent) !important; border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: var(--am-accent) !important; color: #fffaf2 !important; border-color: var(--am-accent) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: #efe5d1 !important; color: #1c150e !important; border-color: #efe5d1 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.am-crown-btn { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-confirm { background: #b91c1c !important; border-color: #b91c1c !important; color: #fffaf2 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-zoom-box .am-btn { background: transparent !important; border: 0 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn { background: transparent !important; border: 1px solid transparent !important; color: var(--am-ink-sec) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn.is-on { background: var(--am-raised) !important; border-color: var(--am-border) !important; color: var(--am-ink) !important; }\n\n  #shn-ancient-atlas-mount .am-viewport { contain: layout style paint; touch-action: none; }\n  #shn-ancient-atlas-mount .am-stage { transform-origin: 0 0; }\n#shn-ancient-atlas-mount .am-stage.is-interacting { will-change: transform; }\n  #shn-ancient-atlas-mount .am-canvas, #shn-ancient-atlas-mount .am-svg { transform-origin: 0 0; }\n  #shn-ancient-atlas-mount .am-tooltip { left: 0; top: 0; will-change: transform; }\n\n  /* ===== V1.7.34 盛唐古卷 3.3（零无限动画，兼容全部门禁） ===== */\n  #shn-ancient-atlas-mount .am-v3-faction {\n    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;\n    padding: 6px 14px; background: linear-gradient(90deg, rgba(143,29,20,0.14) 0%, rgba(154,110,28,0.10) 100%);\n    border-bottom: 1px solid var(--am-border); font-family: var(--font-serif); font-size: 12.5px; color: var(--am-ink);\n  }\n  #shn-ancient-atlas-mount .am-v3-faction[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-search {\n    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;\n    padding: 7px 14px; background: var(--am-bg-soft); border-bottom: 1px solid var(--am-border);\n  }\n  #shn-ancient-atlas-mount .am-v3-search[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-input {\n    flex: 1 1 200px; max-width: 360px; height: 30px; padding: 0 10px; border-radius: 3px;\n    border: 1px solid var(--am-border); background: var(--am-card); color: var(--am-ink);\n    font-size: 12.5px; outline: none; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-input:focus { border-color: var(--am-accent); }\n  #shn-ancient-atlas-mount .am-v3-jumps { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }\n  #shn-ancient-atlas-mount .am-v3-results { display: flex; flex-wrap: wrap; gap: 5px; flex-basis: 100%; }\n  #shn-ancient-atlas-mount .am-v3-results:empty { display: none; }\n  #shn-ancient-atlas-mount .am-v3-stage {\n    position: relative; width: 100%; height: 100%; padding: 10px; box-sizing: border-box;\n    background: var(--am-bg-soft); display: flex; flex-direction: column;\n  }\n  #shn-ancient-atlas-mount .am-v3-stage[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frame {\n    position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #9db0a6;\n    border: 2px solid #6b4e29; box-shadow: inset 0 0 0 2px #d7be8a, 0 4px 16px rgba(34,20,6,0.22);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-v3-frame { background: #142022; border-color: #7c6238; box-shadow: inset 0 0 0 2px #362918; }\n  #shn-ancient-atlas-mount .am-v3-chart { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; will-change: transform; transform-origin: 0 0; backface-visibility: hidden; shape-rendering: optimizeSpeed; }\n  #shn-ancient-atlas-mount .am-v3-chart:active { cursor: grabbing; }\n  #shn-ancient-atlas-mount .am-v3-chart [data-place] { cursor: pointer; }\n  #shn-ancient-atlas-mount .v3-antique-layer { opacity: 1; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-antique-layer { opacity: 0.62; }\n  #shn-ancient-atlas-mount .v3-parchment-overlay {\n    position: absolute; inset: 0; pointer-events: none; z-index: 3;\n    background: radial-gradient(ellipse at center, rgba(244,230,196,0.03) 48%, rgba(86,58,24,0.34) 100%);\n    box-shadow: inset 0 0 36px rgba(68,42,16,0.35);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-parchment-overlay {\n    background: radial-gradient(ellipse at center, rgba(212,174,96,0.02) 45%, rgba(6,4,2,0.58) 100%);\n    box-shadow: inset 0 0 44px rgba(0,0,0,0.65);\n  }\n  #shn-ancient-atlas-mount .v3-compass {\n    position: absolute; pointer-events: none; z-index: 4; font-family: var(--font-serif);\n    font-weight: 800; font-size: 12px; color: #3a2410; padding: 1px 5px;\n    background: rgba(242,229,198,0.86); border: 1px solid #967746; border-radius: 2px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-compass { color: #ebd5a4; background: rgba(26,20,14,0.85); border-color: #7d6236; }\n  #shn-ancient-atlas-mount .v3-compass.c-n { top: 6px; left: 50%; transform: translateX(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-s { bottom: 6px; left: 50%; transform: translateX(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-w { left: 6px; top: 50%; transform: translateY(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-e { right: 6px; top: 50%; transform: translateY(-50%); }\n  #shn-ancient-atlas-mount .v3-stamp {\n    position: absolute; pointer-events: none; z-index: 4; writing-mode: vertical-rl;\n    font-family: var(--font-serif); font-weight: 900; font-size: 12px; letter-spacing: 2px;\n    padding: 4px 3px; border-radius: 2px; line-height: 1.05; opacity: 0.86;\n  }\n  #shn-ancient-atlas-mount .v3-stamp.is-tr { top: 8px; right: 10px; background: #961e16; color: #f8ecd0; border: 1.5px solid #e6c684; }\n  #shn-ancient-atlas-mount .v3-stamp.is-bl { bottom: 34px; left: 10px; color: #961e16; background: rgba(247,237,210,0.78); border: 1.5px solid #961e16; }\n  #shn-ancient-atlas-mount .v3-labels { pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #f5ead0; stroke-linejoin: round; fill: #2c1e12; font-family: var(--font-serif); font-weight: 700; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels { stroke: #1a140d; fill: #f2e2be; }\n  #shn-ancient-atlas-mount .v3-labels [data-rank=\"0\"], #shn-ancient-atlas-mount .v3-labels [data-rank=\"1\"] { fill: #8f1d14; font-weight: 900; stroke: #fff4d6; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels [data-rank=\"0\"], #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels [data-rank=\"1\"] { fill: #ff9c7a; stroke: #1b110c; }\n  #shn-ancient-atlas-mount .v3-labels [data-rank=\"5\"] { fill: #355052; font-style: italic; }\n  #shn-ancient-atlas-mount .v3-labels .v3-sub-lbl { font-family: var(--font-sans); font-weight: 600; fill: #5c4427; opacity: 0.92; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels .v3-sub-lbl { fill: #d5c195; }\n  #shn-ancient-atlas-mount .v3-countries { opacity: .88; stroke: #5a462c; stroke-opacity: .56; stroke-linejoin: round; }\n  #shn-ancient-atlas-mount .v3-hillshade { opacity: .28; pointer-events: none; }\n  #shn-ancient-atlas-mount .v3-lakes { fill: #7a9ea3; pointer-events: none; }\n  #shn-ancient-atlas-mount .v3-divisions, #shn-ancient-atlas-mount .v3-rivers, #shn-ancient-atlas-mount .v3-roads path,\n  #shn-ancient-atlas-mount .v3-silk-land, #shn-ancient-atlas-mount .v3-silk-sea, #shn-ancient-atlas-mount .v3-canal-line,\n  #shn-ancient-atlas-mount .v3-route-hi, #shn-ancient-atlas-mount .v3-current-pin, #shn-ancient-atlas-mount .v3-grid {\n    vector-effect: non-scaling-stroke; fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round;\n  }\n  #shn-ancient-atlas-mount .v3-grid { stroke: rgba(94,68,34,0.16); stroke-width: .5; }\n  #shn-ancient-atlas-mount .v3-divisions { stroke: #6a4d2b; stroke-width: .55; stroke-dasharray: 4 2.5; opacity: .55; }\n  #shn-ancient-atlas-mount .v3-rivers { stroke: #4b7d89; stroke-width: .9; opacity: .82; }\n  #shn-ancient-atlas-mount .v3-roads path { stroke: #7b532f; stroke-width: 1.2; }\n  #shn-ancient-atlas-mount .v3-silk-land { stroke: #b87314; stroke-width: 2.2; stroke-dasharray: 7 4; opacity: .90; }\n  #shn-ancient-atlas-mount .v3-silk-sea { stroke: #1d6478; stroke-width: 2.0; stroke-dasharray: 4 5; opacity: .88; }\n  #shn-ancient-atlas-mount .v3-canal-line { stroke: #257a8a; stroke-width: 2.4; opacity: .88; }\n  #shn-ancient-atlas-mount .v3-route-hi { stroke: #9e1b14; stroke-width: 3.4; stroke-dasharray: 9 5; }\n  #shn-ancient-atlas-mount .v3-current-pin { stroke: #9e1b14; stroke-width: 2.8; fill: #ffe59e; fill-opacity: .26; }\n  #shn-ancient-atlas-mount .v3-badge {\n    position: absolute; left: 8px; bottom: 6px; z-index: 4; padding: 2px 8px; border-radius: 2px;\n    background: rgba(38,26,15,0.82); color: #f5e2b6; border: 1px solid #9e7e49;\n    font-size: 11px; font-family: var(--font-serif); pointer-events: none;\n  }\n  #shn-ancient-atlas-mount .v3-legend {\n    position: absolute; right: 8px; bottom: 6px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;\n    padding: 2px 8px; border-radius: 2px; background: rgba(38,26,15,0.82); color: #f5e2b6;\n    border: 1px solid #9e7e49; font-size: 10.5px; font-family: var(--font-serif); pointer-events: none;\n  }\n  #shn-ancient-atlas-mount .v3-legend span { display: inline-flex; align-items: center; gap: 3px; }\n  #shn-ancient-atlas-mount .v3-legend i { display: inline-block; width: 12px; height: 0; border-top: 2px solid #fff; }\n  #shn-ancient-atlas-mount .am-v3-record {\n    display: flex; flex-direction: column; gap: 6px; padding: 9px 14px;\n    background: var(--am-bg-soft); border-top: 1px solid var(--am-border);\n    border-left: 4px solid var(--am-accent); font-size: 12.5px; color: var(--am-ink);\n  }\n  #shn-ancient-atlas-mount .am-v3-record[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frontier {\n    padding: 7px 14px 10px; background: var(--am-bg); border-top: 1px solid var(--am-border-soft);\n    font-size: 12px; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-frontier[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frontier summary { cursor: pointer; font-weight: 700; color: var(--am-ink-sec); }\n  #shn-ancient-atlas-mount .am-v3-fgrid {\n    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));\n    gap: 6px; margin-top: 7px;\n  }\n  #shn-ancient-atlas-mount .am-v3-fcard {\n    padding: 6px 9px; border-radius: 3px; border: 1px solid var(--am-border);\n    background: var(--am-card); color: var(--am-ink); text-align: left; cursor: pointer; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-fcard:hover { border-color: var(--am-accent); }\n  #shn-ancient-atlas-mount .am-v3-fcard b { display: block; color: var(--am-accent); font-size: 12px; margin-bottom: 2px; }\n  #shn-ancient-atlas-mount .am-v3-fcard span { display: block; color: var(--am-ink-sec); font-size: 11px; line-height: 1.4; }\n  @media (max-width: 600px) {\n    #shn-ancient-atlas-mount .am-v3-stage { padding: 5px; }\n    #shn-ancient-atlas-mount .v3-legend { display: none; }\n  }\n";
+  var ATLAS_CSS = "\n  #shn-ancient-atlas-mount {\n    --font-serif: \"Noto Serif SC\", \"Songti SC\", \"STSong\", \"SimSun\", serif;\n    --font-ui: \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n    --ease: cubic-bezier(0.22, 1, 0.36, 1);\n    --am-bg: #e7d7b6;\n    --am-panel: #f6ebd3;\n    --am-panel-2: #ebd9b4;\n    --am-raised: #fbf3e2;\n    --am-ink: #2a1c10;\n    --am-ink-sec: #56412b;\n    --am-ink-muted: #765d41;\n    --am-accent: #9c241d;\n    --am-accent-hover: #831d17;\n    --am-gold: #8c6216;\n    --am-canal: #156760;\n    --am-silk: #9a4a0c;\n    --am-sea-route: #1e4b8f;\n    --am-border: rgba(44, 28, 15, 0.14);\n    --am-border-strong: rgba(44, 28, 15, 0.24);\n    --am-chip-bg: rgba(44, 28, 15, 0.05);\n    --am-shadow: 0 8px 24px rgba(44, 28, 15, 0.10);\n    --am-shadow-sm: 0 1px 2px rgba(44, 28, 15, 0.06);\n  }\n  #shenhao-status-root[data-wv-tone=\"dark\"] #shn-ancient-atlas-mount, #shn-ancient-atlas-mount#shn-ancient-atlas-mount[data-tone=\"dark\"] {\n    --am-bg: #13100d;\n    --am-panel: #1c1712;\n    --am-panel-2: #241d16;\n    --am-raised: #2b231b;\n    --am-ink: #f0e5d1;\n    --am-ink-sec: #c3b196;\n    --am-ink-muted: #96836a;\n    --am-accent: #c94c42;\n    --am-accent-hover: #d85c52;\n    --am-gold: #d4a63a;\n    --am-canal: #38b2a6;\n    --am-silk: #d99130;\n    --am-sea-route: #689be8;\n    --am-border: rgba(240, 229, 209, 0.12);\n    --am-border-strong: rgba(240, 229, 209, 0.22);\n    --am-chip-bg: rgba(240, 229, 209, 0.06);\n    --am-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    --am-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);\n  }\n  #shn-ancient-atlas-mount, #shn-ancient-atlas-mount * { box-sizing: border-box; }\n  #shn-ancient-atlas-mount {\n    margin: 0 0 12px 0;\n    padding: 0;\n    color: var(--am-ink);\n    font-family: var(--font-ui);\n    font-size: 13px;\n    line-height: 1.5;\n    -webkit-font-smoothing: antialiased;\n  }\n  .am-ico {\n    width: 15px;\n    height: 15px;\n    flex-shrink: 0;\n    fill: none;\n    stroke: currentColor;\n    stroke-width: 1.5;\n    stroke-linecap: round;\n    stroke-linejoin: round;\n    display: inline-block;\n    vertical-align: -2px;\n  }\n  #shn-ancient-atlas-mount :is(button, input, select, textarea):focus-visible {\n    outline: 2px solid var(--am-accent);\n    outline-offset: 1px;\n  }\n  .atlas-shell {\n    position: relative;\n    max-width: 1440px;\n    margin: 0 auto;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n    overflow: hidden;\n  }\n  .atlas-shell.is-expanded {\n    position: fixed;\n    inset: 0;\n    z-index: 99999;\n    max-width: none;\n    width: 100vw;\n    height: 100dvh;\n    margin: 0;\n    border-radius: 0;\n    border: none;\n    display: flex;\n    flex-direction: column;\n  }\n  .atlas-shell.is-expanded .atlas-header { display: none; }\n\n  .atlas-header {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-title {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    font-family: var(--font-serif);\n    font-weight: 600;\n    font-size: 16px;\n    letter-spacing: 0.5px;\n    color: var(--am-ink);\n  }\n  .seal-tag {\n    display: inline-flex;\n    align-items: center;\n    padding: 2px 8px;\n    background: var(--am-accent);\n    color: #fffaf2;\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 500;\n    border-radius: 4px;\n    letter-spacing: 1.5px;\n    border: 1px solid rgba(255, 245, 230, 0.28);\n  }\n  .atlas-bar {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel);\n    border-bottom: 1px solid var(--am-border);\n  }\n  .atlas-shell.is-expanded .atlas-bar {\n    position: absolute;\n    top: 12px;\n    left: 12px;\n    right: 12px;\n    z-index: 25;\n    padding: 8px 12px;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .bar-grp {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-main-menu-row {\n    flex-wrap: nowrap;\n    gap: 6px;\n    overflow-x: auto;\n    scrollbar-width: none;\n    max-width: 100%;\n  }\n  .am-main-menu-row::-webkit-scrollbar { display: none; }\n  .am-main-menu-row > * { white-space: nowrap; flex-shrink: 0; }\n  .am-lbl-short { display: none; }\n\n  /* 控件统一 4px 栅格与克制配色（告别满排大红块） */\n  .am-btn, .am-chip, .am-select {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n    border-radius: 6px;\n    padding: 4px 10px;\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);\n  }\n  .am-btn:hover, .am-chip:hover {\n    color: var(--am-ink);\n    border-color: var(--am-border-strong);\n    background: var(--am-panel-2);\n  }\n  .am-btn:active, .am-chip:active { transform: scale(0.98); }\n\n  /* 图层与视图页签选中态：安静抬起底色＋细朱砂圆点，绝不整排红屏抢戏 */\n  .am-chip.is-on {\n    color: var(--am-ink);\n    background: var(--am-panel-2);\n    border-color: var(--am-border-strong);\n  }\n  .am-chip[data-layer]::before, #btnModernToggle::before {\n    content: \"\";\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    background: var(--am-border-strong);\n    transition: background-color 140ms var(--ease);\n  }\n  .am-chip[data-layer].is-on::before, #btnModernToggle.is-on::before {\n    background: var(--am-accent);\n  }\n  #viewSwitchBar .am-chip.is-on, .am-page-tabs .am-chip.is-on {\n    color: var(--am-accent);\n    border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] #viewSwitchBar .am-chip.is-on, #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-page-tabs .am-chip.is-on {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border));\n    background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised));\n  }\n\n  /* 全屏唯一主操作强调色：朱砂印泥红（暗色为暖白/金底深墨字） */\n  .am-btn.is-primary {\n    background: var(--am-accent);\n    color: #fffaf2;\n    border-color: var(--am-accent);\n    font-weight: 500;\n  }\n  .am-btn.is-primary:hover {\n    background: var(--am-accent-hover);\n    border-color: var(--am-accent-hover);\n    color: #fffaf2;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary {\n    background: #efe5d1;\n    color: #1c150e;\n    border-color: #efe5d1;\n    font-weight: 600;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-btn.is-primary:hover {\n    background: #f8f0df;\n  }\n  .am-btn.am-crown-btn {\n    color: var(--am-gold);\n    border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border));\n    font-weight: 600;\n  }\n  .am-btn.is-confirm {\n    background: #b91c1c !important;\n    border-color: #b91c1c !important;\n    color: #fffaf2 !important;\n  }\n\n  .am-zoom-box {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n    padding: 0 6px;\n    min-height: 32px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n  }\n  .am-zoom-box .am-btn {\n    min-height: 24px;\n    padding: 0 6px;\n    border: none;\n    background: transparent;\n    box-shadow: none;\n  }\n  .am-zoom-slider {\n    width: 84px;\n    accent-color: var(--am-accent);\n    cursor: pointer;\n    margin: 0 4px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-zoom-slider { accent-color: var(--am-gold); }\n  .am-zoom-val {\n    min-width: 36px;\n    text-align: right;\n    font-size: 12px;\n    font-weight: 500;\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 地图画布主角区 */\n  .am-viewport {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 1200 / 820;\n    min-height: 400px;\n    max-height: 78vh;\n    overflow: hidden;\n    background: #d8caa8;\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n  .atlas-shell.is-expanded .am-viewport {\n    flex: 1;\n    aspect-ratio: auto;\n    min-height: 0;\n    max-height: none;\n    height: 100%;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-viewport { background: #14110e; }\n  .am-viewport.is-dragging { cursor: grabbing; }\n  .am-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }\n  .am-canvas, .am-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n  .am-canvas { transform-origin: 0 0; }\n  .am-svg { pointer-events: auto; font-family: var(--font-serif); }\n\n  /* 地图本体宋体排版（保留考据舆图韵味） */\n  .am-node { cursor: pointer; }\n  .am-realm-title {\n    font-family: var(--font-serif);\n    font-weight: 700;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.85);\n    stroke-width: 3.5px;\n    stroke-linejoin: round;\n    letter-spacing: 3px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-title { fill: #f7e6c4; stroke: rgba(24, 17, 11, 0.88); }\n  .am-realm-sub {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c4024;\n    paint-order: stroke;\n    stroke: rgba(246, 232, 198, 0.88);\n    stroke-width: 2.6px;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-realm-sub { fill: #d6bc90; stroke: rgba(24, 17, 11, 0.88); }\n  .am-ocean-lbl {\n    font-family: var(--font-serif);\n    font-size: 12px;\n    font-weight: 600;\n    fill: #4f5d5e;\n    letter-spacing: 3px;\n    opacity: 0.72;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-ocean-lbl { fill: #7ca3a8; opacity: 0.68; }\n  .am-city-lbl {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #241509;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.95);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-city-lbl.is-capital { font-size: 12.5px; font-weight: 700; fill: #1b0d04; stroke-width: 3.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-lbl { fill: #faf0da; stroke: rgba(20, 14, 9, 0.94); }\n  .am-city-mod {\n    font-family: var(--font-ui);\n    font-size: 9.5px;\n    font-weight: 400;\n    fill: #6e5235;\n    paint-order: stroke;\n    stroke: rgba(251, 243, 224, 0.94);\n    stroke-width: 2.2px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-city-mod { fill: #cdb68c; stroke: rgba(20, 14, 9, 0.92); }\n  .am-geo-mt {\n    font-family: var(--font-serif);\n    font-size: 11.5px;\n    font-weight: 600;\n    fill: #6e4522;\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.92);\n    stroke-width: 2.8px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-mt { fill: #d8b580; stroke: rgba(18, 13, 8, 0.90); }\n  .am-prov-lbl {\n    font-family: var(--font-serif);\n    font-size: 10.5px;\n    font-weight: 500;\n    fill: rgba(114, 50, 24, 0.64);\n    letter-spacing: 2px;\n    paint-order: stroke;\n    stroke: rgba(250, 241, 220, 0.86);\n    stroke-width: 2.3px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-prov-lbl.is-z1 { font-size: 9.2px; letter-spacing: 1px; fill: rgba(108, 46, 22, 0.78); stroke-width: 2.1px; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl { fill: rgba(232, 196, 124, 0.64); stroke: rgba(22, 16, 10, 0.84); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-prov-lbl.is-z1 { fill: rgba(238, 204, 134, 0.78); }\n  .am-geo-rv {\n    font-family: var(--font-serif);\n    font-size: 11px;\n    font-weight: 500;\n    fill: #1a5c6b;\n    letter-spacing: 1.8px;\n    paint-order: stroke;\n    stroke: rgba(250, 242, 222, 0.92);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-geo-rv { fill: #78cadb; stroke: rgba(14, 18, 20, 0.90); }\n  .am-route-lbl {\n    font-family: var(--font-ui);\n    font-size: 10px;\n    font-weight: 500;\n    fill: #5c3a1a;\n    paint-order: stroke;\n    stroke: rgba(251, 244, 226, 0.94);\n    stroke-width: 2.6px;\n    stroke-linejoin: round;\n    pointer-events: none;\n  }\n  .am-route-lbl.is-canal { fill: var(--am-canal); }\n  .am-route-lbl.is-silk { fill: var(--am-silk); }\n  .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl { fill: #edd6a8; stroke: rgba(18, 13, 8, 0.94); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-canal { fill: var(--am-canal); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-silk { fill: var(--am-silk); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-route-lbl.is-sea { fill: var(--am-sea-route); }\n\n  .am-tooltip {\n    position: absolute;\n    z-index: 30;\n    pointer-events: none;\n    display: none;\n    padding: 4px 10px;\n    border-radius: 6px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    font-size: 12px;\n    font-weight: 500;\n    box-shadow: var(--am-shadow);\n    white-space: nowrap;\n  }\n\n  /* 仅保留真实实时动态（吾身坐标与已选行进轨迹） */\n  .am-here-ring { fill: none; stroke: #b91c1c; stroke-width: 1.8; opacity: 0.78; }\n  .am-active-path { fill: none; stroke: #9c241d; stroke-width: 2.8; stroke-dasharray: 8 6; stroke-linecap: round; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-active-path { stroke: #e06c64; }\n  .am-canal-path { fill: none; stroke: var(--am-canal); stroke-width: 1.85; stroke-dasharray: 5 4; opacity: 0.85; }\n  .am-silk-path { fill: none; stroke: var(--am-silk); stroke-width: 1.65; stroke-dasharray: 5 4; opacity: 0.82; }\n  .am-sea-path { fill: none; stroke: var(--am-sea-route); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.78; }\n  .am-road-path { fill: none; stroke: rgba(110, 72, 34, 0.34); stroke-width: 1.0; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-road-path { stroke: rgba(212, 175, 55, 0.26); }\n\n  /* 暗道连线：考据赭墨细虚线（去掉荧光紫发光） */\n  .am-tunnel-line {\n    fill: none;\n    stroke: #7c2d12;\n    stroke-width: 2.4;\n    stroke-dasharray: 6 5;\n    stroke-linecap: round;\n    opacity: 0.82;\n    pointer-events: none;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-tunnel-line { stroke: #d4a63a; }\n\n  .am-zoom-hint {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    padding: 6px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    font-size: 12px;\n    color: var(--am-ink-sec);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n    pointer-events: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .am-zoom-hint i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 4px; }\n\n  /* 城池与宫殿详情统一弹窗（默认收起，点节点/宫殿弹出，节省垂直空间） */\n  .am-drawer-modal {\n    position: absolute;\n    inset: 0;\n    z-index: 40;\n    display: none;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n  }\n  .am-drawer-modal.is-open { display: flex; }\n  .am-drawer-backdrop {\n    position: absolute;\n    inset: 0;\n    background: rgba(24, 16, 8, 0.42);\n      }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-drawer-backdrop { background: rgba(0, 0, 0, 0.58); }\n  .am-drawer {\n    position: relative;\n    z-index: 1;\n    width: min(760px, 100%);\n    max-height: min(88%, 620px);\n    overflow-y: auto;\n    padding: 16px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 12px;\n    box-shadow: var(--am-shadow);\n  }\n  .am-fs-reopen {\n    display: none;\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 25;\n  }\n  .am-fs-reopen.is-visible { display: inline-flex; }\n  .am-fs-close-drawer { display: inline-flex; }\n\n  .am-drawer-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n  .am-drawer-title {\n    font-family: var(--font-serif);\n    font-size: 17px;\n    font-weight: 600;\n    color: var(--am-ink);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n  }\n  .am-tag {\n    display: inline-flex;\n    align-items: center;\n    font-family: var(--font-ui);\n    font-size: 11px;\n    font-weight: 400;\n    padding: 2px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-chip-bg);\n    color: var(--am-ink-sec);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n    gap: 12px;\n    font-size: 13px;\n    line-height: 1.6;\n  }\n  .am-box {\n    padding: 12px 16px;\n    border-radius: 10px;\n    background: var(--am-raised);\n    border: 1px solid var(--am-border);\n  }\n  .am-box-k {\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-weight: 500;\n    margin-bottom: 8px;\n  }\n  .am-route-bar {\n    margin-top: 12px;\n    padding: 12px 16px;\n    border-radius: 10px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-panel-2);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    font-size: 13px;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* 后宫顶部页签与按妃寻宫栏 */\n  .am-harem-bar {\n    display: none;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-harem-bar.is-show { display: flex; }\n  .atlas-shell.is-expanded .am-harem-bar.is-show {\n    position: absolute;\n    top: 64px;\n    left: 12px;\n    right: 12px;\n    z-index: 24;\n    border: 1px solid var(--am-border-strong);\n    border-radius: 10px;\n    background: var(--am-panel);\n    box-shadow: var(--am-shadow);\n  }\n  .am-harem-roster {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 240px;\n  }\n  .am-harem-roster-toggle {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 2px 6px;\n    border: 0;\n    border-radius: 6px;\n    background: transparent;\n    color: var(--am-accent);\n    font-family: var(--font-ui);\n    font-size: 11.5px;\n    font-weight: 700;\n    cursor: pointer;\n  }\n  .am-harem-roster-toggle:hover { background: var(--am-raised); }\n  .am-harem-roster-hint { font-weight: 500; font-size: 11px; color: var(--am-ink-muted); }\n  .am-harem-roster-list {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    width: 100%;\n    max-height: 188px;\n    overflow-y: auto;\n    padding-top: 2px;\n  }\n  .am-harem-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);\n  }\n  .am-harem-pill:hover, .am-harem-pill.is-active {\n    border-color: var(--am-accent);\n    color: var(--am-ink);\n  }\n  .am-rank-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }\n  .am-page-tabs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n\n  .am-more-wrap { position: relative; display: inline-block; }\n  .am-more-menu {\n    display: none;\n    position: absolute;\n    right: 0;\n    top: calc(100% + 4px);\n    z-index: 40;\n    min-width: 164px;\n    padding: 4px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    flex-direction: column;\n    gap: 2px;\n  }\n  .am-more-menu.is-open { display: flex; }\n  .am-more-item {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    text-align: left;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: none;\n    background: transparent;\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-more-item:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-more-item.is-danger { color: #a6221c; }\n\n  .am-newpage-panel, .am-draw-panel {\n    display: none;\n    padding: 12px 16px;\n    background: var(--am-panel-2);\n    border-bottom: 1px solid var(--am-border);\n    font-size: 13px;\n  }\n  .am-newpage-panel.is-show, .am-draw-panel.is-show { display: block; }\n\n  /* 3D 立体翻牌（纯朱砂平色＋细金线，去渐变与循环扫光） */\n  .am-flip-scene { margin-top: 12px; perspective: 920px; display: flex; justify-content: center; }\n  .am-flip-card {\n    position: relative;\n    width: min(460px, 100%);\n    min-height: 96px;\n    transform-style: preserve-3d;\n    transition: transform 480ms var(--ease);\n  }\n  @media (max-width: 640px) { .am-flip-card { min-height: 128px; } }\n  .am-flip-card.is-flipped { transform: rotateY(180deg); }\n  .am-flip-face {\n    position: absolute;\n    inset: 0;\n    backface-visibility: hidden;\n    -webkit-backface-visibility: hidden;\n    border-radius: 10px;\n    padding: 12px 16px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n  }\n  .am-flip-front {\n    background: #8c1d18;\n    border: 1px solid rgba(245, 192, 78, 0.55);\n    color: #fff8eb;\n    box-shadow: var(--am-shadow-sm);\n  }\n  .am-flip-back {\n    transform: rotateY(180deg);\n    background: var(--am-raised);\n    border: 1px solid var(--am-border-strong);\n    color: var(--am-ink);\n    box-shadow: var(--am-shadow-sm);\n    flex-wrap: wrap;\n  }\n  .am-green-cap {\n    display: inline-block;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: #1f5c3a;\n    color: #f3faf5;\n    font-size: 11px;\n    font-weight: 500;\n    letter-spacing: 1px;\n  }\n\n  /* 翻页过渡与底部页码圆点 */\n  @keyframes amSlideRight { 0% { opacity: 0.35; transform: translateX(28px); } 100% { opacity: 1; transform: translateX(0); } }\n  @keyframes amSlideLeft { 0% { opacity: 0.35; transform: translateX(-28px); } 100% { opacity: 1; transform: translateX(0); } }\n  .am-stage.is-slide-next { animation: amSlideRight 240ms var(--ease); }\n  .am-stage.is-slide-prev { animation: amSlideLeft 240ms var(--ease); }\n\n  .am-page-arrow {\n    display: none;\n    position: absolute;\n    top: 50%;\n    transform: translateY(-50%);\n    z-index: 22;\n    width: 32px;\n    height: 48px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    justify-content: center;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-page-arrow:hover { background: var(--am-panel-2); color: var(--am-ink); }\n  .am-page-arrow.is-show { display: flex; }\n  .am-page-arrow.is-prev { left: 12px; }\n  .am-page-arrow.is-next { right: 12px; }\n\n  .am-page-dots {\n    display: none;\n    position: absolute;\n    left: 50%;\n    bottom: 12px;\n    transform: translateX(-50%);\n    z-index: 22;\n    padding: 4px 12px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow-sm);\n    align-items: center;\n    gap: 8px;\n    font-size: 12px;\n    color: var(--am-ink-muted);\n    font-variant-numeric: tabular-nums;\n  }\n  .am-page-dots.is-show { display: inline-flex; }\n  .am-pdot {\n    width: 8px;\n    height: 8px;\n    border-radius: 4px;\n    border: none;\n    padding: 0;\n    background: var(--am-border-strong);\n    cursor: pointer;\n    transition: background-color 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-pdot.is-on { background: var(--am-accent); transform: scale(1.2); }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-pdot.is-on { background: var(--am-gold); }\n\n  /* 4 段现代分段页签 */\n  .am-seg-bar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 4px;\n    padding: 4px;\n    margin: 0 0 12px;\n    border-radius: 8px;\n    background: var(--am-panel-2);\n    border: 1px solid var(--am-border);\n  }\n  .am-seg-btn {\n    flex: 1;\n    min-width: 96px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    padding: 4px 12px;\n    border-radius: 6px;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--am-ink-muted);\n    cursor: pointer;\n    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);\n  }\n  .am-seg-btn:hover { color: var(--am-ink); }\n  .am-seg-btn.is-on {\n    background: var(--am-raised);\n    color: var(--am-ink);\n    border-color: var(--am-border);\n    box-shadow: var(--am-shadow-sm);\n  }\n\n  .am-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n  .am-input {\n    min-height: 32px;\n    font-family: var(--font-ui);\n    font-size: 12px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 4px 10px;\n    min-width: 120px;\n  }\n  .am-res-row, .am-tunnel-row {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 12px;\n    margin-top: 8px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    font-size: 12px;\n  }\n  .am-rank-badge {\n    display: inline-block;\n    padding: 2px 6px;\n    border-radius: 4px;\n    color: #fffaf0;\n    font-size: 11px;\n    font-weight: 500;\n  }\n  .am-note-hero {\n    padding: 10px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    border-left: 3px solid var(--am-accent);\n    font-size: 13px;\n    line-height: 1.6;\n    color: var(--am-ink);\n  }\n  .am-scene-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-top: 8px; }\n  .am-scene-card {\n    padding: 8px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    font-weight: 500;\n    text-align: center;\n    cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-scene-card:hover { border-color: var(--am-border-strong); color: var(--am-ink); }\n  .am-scene-card.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 7%, var(--am-raised));\n  }\n  .am-pill-sel {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 4px 10px;\n    border-radius: 6px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    font-family: var(--font-ui);\n    font-size: 12px;\n    cursor: pointer;\n    user-select: none;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);\n  }\n  .am-pill-sel.is-on {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-tag-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }\n  .am-tag-opt {\n    font-size: 12px;\n    padding: 3px 8px;\n    border-radius: 4px;\n    border: 1px solid var(--am-border);\n    background: var(--am-panel);\n    color: var(--am-ink-sec);\n    cursor: pointer;\n    user-select: none;\n  }\n  .am-tag-opt.is-picked {\n    border-color: var(--am-accent);\n    color: var(--am-accent);\n    background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised));\n  }\n  .am-textarea {\n    width: 100%;\n    min-height: 64px;\n    font-family: var(--font-ui);\n    font-size: 13px;\n    color: var(--am-ink);\n    background: var(--am-panel);\n    border: 1px solid var(--am-border-strong);\n    border-radius: 6px;\n    padding: 8px 10px;\n    resize: vertical;\n  }\n  .am-timeline {\n    list-style: none;\n    margin: 8px 0 0;\n    padding: 0 0 0 16px;\n    border-left: 1px solid var(--am-border-strong);\n    max-height: 140px;\n    overflow-y: auto;\n    font-size: 12px;\n    line-height: 1.6;\n  }\n  .am-timeline li { position: relative; padding: 2px 0 6px 8px; color: var(--am-ink-sec); }\n  .am-timeline li::before {\n    content: \"\";\n    position: absolute;\n    left: -20px;\n    top: 8px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--am-accent);\n  }\n  .am-inject-sheet {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100008;\n    width: min(700px, calc(100vw - 24px));\n    max-height: 56vh;\n    overflow-y: auto;\n    padding: 16px;\n    border-radius: 12px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    box-shadow: var(--am-shadow);\n    display: none;\n    opacity: 0;\n    transition: opacity 180ms var(--ease), transform 180ms var(--ease);\n  }\n  .am-inject-sheet.is-show { display: block; opacity: 1; transform: translate(-50%, 0); }\n  .am-inject-pre {\n    margin: 6px 0 0;\n    padding: 8px 12px;\n    border-radius: 6px;\n    background: var(--am-panel);\n    border: 1px solid var(--am-border);\n    white-space: pre-wrap;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 11.5px;\n    line-height: 1.55;\n    color: var(--am-ink);\n  }\n  .am-float-toast {\n    position: fixed;\n    left: 50%;\n    bottom: 16px;\n    transform: translate(-50%, 12px);\n    z-index: 100005;\n    max-width: min(640px, calc(100vw - 24px));\n    padding: 10px 14px;\n    border-radius: 8px;\n    border: 1px solid var(--am-border-strong);\n    background: var(--am-raised);\n    color: var(--am-ink);\n    font-size: 12.5px;\n    line-height: 1.5;\n    box-shadow: var(--am-shadow);\n    display: none;\n    align-items: center;\n    gap: 12px;\n    opacity: 0;\n    transition: opacity 160ms var(--ease), transform 160ms var(--ease);\n  }\n  .am-float-toast.is-show { display: flex; opacity: 1; transform: translate(-50%, 0); }\n\n  .am-layer-chips { display: contents; }\n  .am-mobile-layers-btn { display: none; }\n  @media (max-width: 640px) {\n    body { padding: 8px; }\n    .atlas-header { padding: 8px 12px; gap: 8px; }\n    .atlas-title { font-size: 14px; gap: 8px; }\n    .atlas-bar, .am-harem-bar { padding: 8px 10px; gap: 6px; }\n    .bar-grp { gap: 6px; }\n    .am-main-menu-row { width: 100%; gap: 4px; }\n    .am-main-menu-row .am-btn, .am-main-menu-row .am-chip { padding: 2px 7px; gap: 4px; font-size: 11.5px; }\n    .am-lbl-full { display: none; }\n    .am-lbl-short { display: inline; }\n    .am-btn, .am-chip, .am-select { min-height: 28px; font-size: 12px; padding: 2px 8px; }\n    .am-mobile-layers-btn { display: inline-flex; }\n    .am-layer-chips { display: none; }\n    .am-layer-chips.is-open {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 6px;\n      width: 100%;\n      padding-top: 8px;\n      border-top: 1px solid var(--am-border);\n    }\n    .am-viewport { aspect-ratio: 4 / 4.25; min-height: 360px; max-height: 76vh; }\n    .am-zoom-box { min-height: 28px; gap: 2px; padding: 0 4px; }\n    .am-zoom-slider { width: 44px; }\n    .am-zoom-val { min-width: 32px; font-size: 11px; }\n    .am-zoom-hint { left: 8px; bottom: 8px; padding: 4px 8px; gap: 0; font-size: 11px; }\n    .am-zoom-hint .am-lg-item { display: none; }\n    .atlas-shell.is-expanded .atlas-bar { top: 8px; left: 8px; right: 8px; }\n    .atlas-shell.is-expanded .am-harem-bar.is-show { top: 92px; left: 8px; right: 8px; }\n    .am-drawer-modal { align-items: flex-end; padding: 8px; }\n    .am-drawer { width: 100%; max-height: 86%; padding: 12px; border-radius: 12px; }\n    .am-fs-reopen { right: 8px; bottom: 8px; }\n  }\n\n  #shn-ancient-atlas-mount[hidden] { display: none !important; }\n  #shn-ancient-atlas-mount .atlas-shell.is-expanded { max-width: none; border-radius: 0; margin: 0; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount :is(.am-btn, .am-chip, .am-select, .am-input, .am-textarea) { background: var(--am-raised) !important; color: var(--am-ink-sec) !important; border: 1px solid var(--am-border) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-chip.is-on { background: var(--am-panel-2) !important; color: var(--am-ink) !important; border-color: var(--am-border-strong) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-accent) !important; border-color: color-mix(in srgb, var(--am-accent) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-accent) 8%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount #viewSwitchBar .am-chip.is-on, #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-page-tabs .am-chip.is-on { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 45%, var(--am-border)) !important; background: color-mix(in srgb, var(--am-gold) 10%, var(--am-raised)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: var(--am-accent) !important; color: #fffaf2 !important; border-color: var(--am-accent) !important; }\n  #shenhao-status-root[data-wv-stage=\"ancient\"][data-wv-tone=\"dark\"] #hud-main #shn-ancient-atlas-mount .am-btn.is-primary { background: #efe5d1 !important; color: #1c150e !important; border-color: #efe5d1 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.am-crown-btn { color: var(--am-gold) !important; border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border)) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-btn.is-confirm { background: #b91c1c !important; border-color: #b91c1c !important; color: #fffaf2 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-zoom-box .am-btn { background: transparent !important; border: 0 !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn { background: transparent !important; border: 1px solid transparent !important; color: var(--am-ink-sec) !important; }\n  #shenhao-status-root[data-wv-stage] #hud-main #shn-ancient-atlas-mount .am-seg-btn.is-on { background: var(--am-raised) !important; border-color: var(--am-border) !important; color: var(--am-ink) !important; }\n\n  #shn-ancient-atlas-mount .am-viewport { contain: layout style paint; touch-action: none; }\n  #shn-ancient-atlas-mount .am-stage { transform-origin: 0 0; }\n#shn-ancient-atlas-mount .am-stage.is-interacting { will-change: transform; }\n  #shn-ancient-atlas-mount .am-canvas, #shn-ancient-atlas-mount .am-svg { transform-origin: 0 0; }\n  #shn-ancient-atlas-mount .am-tooltip { left: 0; top: 0; will-change: transform; }\n\n  /* ===== V1.7.34 盛唐古卷 3.3（零无限动画，兼容全部门禁） ===== */\n  #shn-ancient-atlas-mount .am-v3-faction {\n    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;\n    padding: 6px 14px; background: linear-gradient(90deg, rgba(143,29,20,0.14) 0%, rgba(154,110,28,0.10) 100%);\n    border-bottom: 1px solid var(--am-border); font-family: var(--font-serif); font-size: 12.5px; color: var(--am-ink);\n  }\n  #shn-ancient-atlas-mount .am-v3-faction[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-search {\n    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;\n    padding: 7px 14px; background: var(--am-bg-soft); border-bottom: 1px solid var(--am-border);\n  }\n  #shn-ancient-atlas-mount .am-v3-search[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-input {\n    flex: 1 1 200px; max-width: 360px; height: 30px; padding: 0 10px; border-radius: 3px;\n    border: 1px solid var(--am-border); background: var(--am-card); color: var(--am-ink);\n    font-size: 12.5px; outline: none; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-input:focus { border-color: var(--am-accent); }\n  #shn-ancient-atlas-mount .am-v3-jumps { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }\n  #shn-ancient-atlas-mount .am-v3-results { display: flex; flex-wrap: wrap; gap: 5px; flex-basis: 100%; }\n  #shn-ancient-atlas-mount .am-v3-results:empty { display: none; }\n  #shn-ancient-atlas-mount .am-v3-stage {\n    position: relative; width: 100%; height: 100%; padding: 10px; box-sizing: border-box;\n    background: var(--am-bg-soft); display: flex; flex-direction: column;\n  }\n  #shn-ancient-atlas-mount .am-v3-stage[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frame {\n    position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #9db0a6;\n    border: 2px solid #6b4e29; box-shadow: inset 0 0 0 2px #d7be8a, 0 4px 16px rgba(34,20,6,0.22);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .am-v3-frame { background: #142022; border-color: #7c6238; box-shadow: inset 0 0 0 2px #362918; }\n  #shn-ancient-atlas-mount .am-v3-chart { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; will-change: transform; transform-origin: 0 0; backface-visibility: hidden; shape-rendering: optimizeSpeed; }\n  #shn-ancient-atlas-mount .am-v3-chart:active { cursor: grabbing; }\n  #shn-ancient-atlas-mount .am-v3-chart [data-place] { cursor: pointer; }\n  #shn-ancient-atlas-mount .v3-antique-layer { opacity: 1; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-antique-layer { opacity: 0.62; }\n  #shn-ancient-atlas-mount .v3-parchment-overlay {\n    position: absolute; inset: 0; pointer-events: none; z-index: 3;\n    background: radial-gradient(ellipse at center, rgba(244,230,196,0.03) 48%, rgba(86,58,24,0.34) 100%);\n    box-shadow: inset 0 0 36px rgba(68,42,16,0.35);\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-parchment-overlay {\n    background: radial-gradient(ellipse at center, rgba(212,174,96,0.02) 45%, rgba(6,4,2,0.58) 100%);\n    box-shadow: inset 0 0 44px rgba(0,0,0,0.65);\n  }\n  #shn-ancient-atlas-mount .v3-compass {\n    position: absolute; pointer-events: none; z-index: 4; font-family: var(--font-serif);\n    font-weight: 800; font-size: 12px; color: #3a2410; padding: 1px 5px;\n    background: rgba(242,229,198,0.86); border: 1px solid #967746; border-radius: 2px;\n  }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-compass { color: #ebd5a4; background: rgba(26,20,14,0.85); border-color: #7d6236; }\n  #shn-ancient-atlas-mount .v3-compass.c-n { top: 6px; left: 50%; transform: translateX(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-s { bottom: 6px; left: 50%; transform: translateX(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-w { left: 6px; top: 50%; transform: translateY(-50%); }\n  #shn-ancient-atlas-mount .v3-compass.c-e { right: 6px; top: 50%; transform: translateY(-50%); }\n  #shn-ancient-atlas-mount .v3-stamp {\n    position: absolute; pointer-events: none; z-index: 4; writing-mode: vertical-rl;\n    font-family: var(--font-serif); font-weight: 900; font-size: 12px; letter-spacing: 2px;\n    padding: 4px 3px; border-radius: 2px; line-height: 1.05; opacity: 0.86;\n  }\n  #shn-ancient-atlas-mount .v3-stamp.is-tr { top: 8px; right: 10px; background: #961e16; color: #f8ecd0; border: 1.5px solid #e6c684; }\n  #shn-ancient-atlas-mount .v3-stamp.is-bl { bottom: 34px; left: 10px; color: #961e16; background: rgba(247,237,210,0.78); border: 1.5px solid #961e16; }\n  #shn-ancient-atlas-mount .v3-labels { pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #f5ead0; stroke-linejoin: round; fill: #2c1e12; font-family: var(--font-serif); font-weight: 700; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels { stroke: #1a140d; fill: #f2e2be; }\n  #shn-ancient-atlas-mount .v3-labels [data-rank=\"0\"], #shn-ancient-atlas-mount .v3-labels [data-rank=\"1\"] { fill: #8f1d14; font-weight: 900; stroke: #fff4d6; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels [data-rank=\"0\"], #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels [data-rank=\"1\"] { fill: #ff9c7a; stroke: #1b110c; }\n  #shn-ancient-atlas-mount .v3-labels [data-rank=\"5\"] { fill: #355052; font-style: italic; }\n  #shn-ancient-atlas-mount .v3-labels .v3-sub-lbl { font-family: var(--font-sans); font-weight: 600; fill: #5c4427; opacity: 0.92; }\n  #shn-ancient-atlas-mount[data-tone=\"dark\"] .v3-labels .v3-sub-lbl { fill: #d5c195; }\n  #shn-ancient-atlas-mount .v3-countries { opacity: .88; stroke: #5a462c; stroke-opacity: .56; stroke-linejoin: round; }\n  #shn-ancient-atlas-mount .v3-hillshade { opacity: .28; pointer-events: none; }\n  #shn-ancient-atlas-mount .v3-lakes { fill: #7a9ea3; pointer-events: none; }\n  #shn-ancient-atlas-mount .v3-divisions, #shn-ancient-atlas-mount .v3-rivers, #shn-ancient-atlas-mount .v3-roads path,\n  #shn-ancient-atlas-mount .v3-silk-land, #shn-ancient-atlas-mount .v3-silk-sea, #shn-ancient-atlas-mount .v3-canal-line,\n  #shn-ancient-atlas-mount .v3-route-hi, #shn-ancient-atlas-mount .v3-current-pin, #shn-ancient-atlas-mount .v3-grid {\n    vector-effect: non-scaling-stroke; fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round;\n  }\n  #shn-ancient-atlas-mount .v3-grid { stroke: rgba(94,68,34,0.16); stroke-width: .5; }\n  #shn-ancient-atlas-mount .v3-divisions { stroke: #6a4d2b; stroke-width: .55; stroke-dasharray: 4 2.5; opacity: .55; }\n  #shn-ancient-atlas-mount .v3-rivers { stroke: #4b7d89; stroke-width: .9; opacity: .82; }\n  #shn-ancient-atlas-mount .v3-roads path { stroke: #7b532f; stroke-width: 1.2; }\n  #shn-ancient-atlas-mount .v3-silk-land { stroke: #b87314; stroke-width: 2.2; stroke-dasharray: 7 4; opacity: .90; }\n  #shn-ancient-atlas-mount .v3-silk-sea { stroke: #1d6478; stroke-width: 2.0; stroke-dasharray: 4 5; opacity: .88; }\n  #shn-ancient-atlas-mount .v3-canal-line { stroke: #257a8a; stroke-width: 2.4; opacity: .88; }\n  #shn-ancient-atlas-mount .v3-route-hi { stroke: #9e1b14; stroke-width: 3.4; stroke-dasharray: 9 5; }\n  #shn-ancient-atlas-mount .v3-current-pin { stroke: #9e1b14; stroke-width: 2.8; fill: #ffe59e; fill-opacity: .26; }\n  #shn-ancient-atlas-mount .v3-badge {\n    position: absolute; left: 8px; bottom: 6px; z-index: 4; padding: 2px 8px; border-radius: 2px;\n    background: rgba(38,26,15,0.82); color: #f5e2b6; border: 1px solid #9e7e49;\n    font-size: 11px; font-family: var(--font-serif); pointer-events: none;\n  }\n  #shn-ancient-atlas-mount .v3-legend {\n    position: absolute; right: 8px; bottom: 6px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;\n    padding: 2px 8px; border-radius: 2px; background: rgba(38,26,15,0.82); color: #f5e2b6;\n    border: 1px solid #9e7e49; font-size: 10.5px; font-family: var(--font-serif); pointer-events: none;\n  }\n  #shn-ancient-atlas-mount .v3-legend span { display: inline-flex; align-items: center; gap: 3px; }\n  #shn-ancient-atlas-mount .v3-legend i { display: inline-block; width: 12px; height: 0; border-top: 2px solid #fff; }\n  #shn-ancient-atlas-mount .am-v3-record {\n    display: flex; flex-direction: column; gap: 6px; padding: 9px 14px;\n    background: var(--am-bg-soft); border-top: 1px solid var(--am-border);\n    border-left: 4px solid var(--am-accent); font-size: 12.5px; color: var(--am-ink);\n  }\n  #shn-ancient-atlas-mount .am-v3-record[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frontier {\n    padding: 7px 14px 10px; background: var(--am-bg); border-top: 1px solid var(--am-border-soft);\n    font-size: 12px; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-frontier[hidden] { display: none; }\n  #shn-ancient-atlas-mount .am-v3-frontier summary { cursor: pointer; font-weight: 700; color: var(--am-ink-sec); }\n  #shn-ancient-atlas-mount .am-v3-fgrid {\n    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));\n    gap: 6px; margin-top: 7px;\n  }\n  #shn-ancient-atlas-mount .am-v3-fcard {\n    padding: 6px 9px; border-radius: 3px; border: 1px solid var(--am-border);\n    background: var(--am-card); color: var(--am-ink); text-align: left; cursor: pointer; font-family: var(--font-serif);\n  }\n  #shn-ancient-atlas-mount .am-v3-fcard:hover { border-color: var(--am-accent); }\n  #shn-ancient-atlas-mount .am-v3-fcard b { display: block; color: var(--am-accent); font-size: 12px; margin-bottom: 2px; }\n  #shn-ancient-atlas-mount .am-v3-fcard span { display: block; color: var(--am-ink-sec); font-size: 11px; line-height: 1.4; }\n  @media (max-width: 600px) {\n    #shn-ancient-atlas-mount .am-v3-stage { padding: 5px; }\n    #shn-ancient-atlas-mount .v3-legend { display: none; }\n  }\n\n  /* ===== v1.8.8 · 城市市井小景与参考行情卡 ===== */\n  .am-city-life { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }\n  .am-bazaar-card, .am-market-card {\n    position: relative; min-width: 0; padding: 14px 16px 14px 18px; border-radius: 10px;\n    background: var(--am-raised); border: 1px solid var(--am-border); box-shadow: var(--am-shadow-sm); overflow: hidden;\n  }\n  .am-bazaar-card::before, .am-market-card::before {\n    content: \"\"; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 2px 2px 0;\n    background: var(--am-accent); opacity: 0.88;\n  }\n  .am-market-card::before { background: var(--am-gold); }\n  .am-city-block-k { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }\n  .am-city-block-title { margin: 0; font-family: var(--font-serif); font-size: 15px; line-height: 1.4; font-weight: 700; color: var(--am-ink); letter-spacing: 0.02em; }\n  .am-city-block-note { font-size: 10.5px; color: var(--am-ink-muted); letter-spacing: 0.03em; }\n  .am-bazaar-scene {\n    margin: 0; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--am-border); border-left: 3px solid var(--am-gold);\n    background: var(--am-panel); background: linear-gradient(135deg, color-mix(in srgb, var(--am-panel) 88%, var(--am-gold) 12%), var(--am-panel));\n    color: var(--am-ink-sec); font-family: var(--font-serif); font-size: 13px; line-height: 1.78; overflow-wrap: anywhere;\n  }\n  .am-trade-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }\n  .am-trade-label { font-size: 11px; color: var(--am-ink-muted); font-weight: 600; letter-spacing: 0.08em; }\n  .am-trade-pill {\n    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--am-border);\n    border-color: color-mix(in srgb, var(--am-gold) 38%, var(--am-border)); background: var(--am-chip-bg);\n    background: color-mix(in srgb, var(--am-gold) 10%, var(--am-panel)); color: var(--am-ink-sec); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere;\n  }\n  .am-try-list { display: grid; gap: 7px; margin-top: 10px; }\n  .am-try-btn {\n    display: flex; align-items: flex-start; gap: 9px; width: 100%; min-height: 42px; padding: 8px 10px; border-radius: 7px;\n    border: 1px solid var(--am-border); background: var(--am-panel); color: var(--am-ink); text-align: left;\n    font-family: var(--font-ui); font-size: 12.5px; line-height: 1.58; cursor: pointer;\n    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), transform 140ms var(--ease);\n  }\n  .am-try-btn:hover { border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-accent) 42%, var(--am-border)); background: var(--am-raised); transform: translateY(-1px); }\n  .am-try-btn:focus-visible { outline: 2px solid var(--am-accent); outline-offset: 2px; }\n  .am-try-seal {\n    flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px;\n    background: var(--am-accent); color: #fffaf2; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap;\n  }\n  .am-try-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n  .am-market-meta { margin: 0 0 8px; font-size: 11.5px; color: var(--am-ink-muted); line-height: 1.6; overflow-wrap: anywhere; }\n  .am-market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 7px; }\n  .am-market-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 10px; border: 1px solid var(--am-border); border-radius: 7px; background: var(--am-panel); }\n  .am-market-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n  .am-market-name { font-family: var(--font-serif); font-weight: 700; font-size: 13px; color: var(--am-ink); }\n  .am-market-badge {\n    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 1px 7px; border-radius: 999px;\n    border: 1px solid var(--am-border); font-size: 11px; font-weight: 600; line-height: 1.55; white-space: nowrap;\n  }\n  .am-market-badge[data-market-state=\"tight\"] { color: var(--am-silk); border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-silk) 48%, var(--am-border)); background: color-mix(in srgb, var(--am-silk) 10%, transparent); }\n  .am-market-badge[data-market-state=\"ample\"] { color: var(--am-canal); border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-canal) 48%, var(--am-border)); background: color-mix(in srgb, var(--am-canal) 10%, transparent); }\n  .am-market-badge[data-market-state=\"short\"] { color: var(--am-accent); border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-accent) 48%, var(--am-border)); background: color-mix(in srgb, var(--am-accent) 10%, transparent); }\n  .am-market-badge[data-market-state=\"stable\"] { color: var(--am-ink-muted); background: var(--am-chip-bg); }\n  .am-market-bias { font-size: 12px; font-weight: 600; color: var(--am-ink-sec); overflow-wrap: anywhere; }\n  .am-market-reason { font-size: 11.5px; color: var(--am-ink-muted); line-height: 1.58; overflow-wrap: anywhere; }\n  .am-market-foot { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--am-border); font-size: 11px; color: var(--am-ink-muted); line-height: 1.65; }\n  .am-market-readonly { display: inline-flex; align-items: center; margin-right: 6px; color: var(--am-gold); font-weight: 600; letter-spacing: 0.04em; }\n\n  /* ===== v1.8.8 · 皇城宫卷「宫闱」生态分栏 ===== */\n  .am-court-shell { display: grid; gap: 12px; min-width: 0; }\n  .am-court-head {\n    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: end; padding: 14px 16px;\n    border-radius: 10px; border: 1px solid var(--am-border); background: var(--am-raised);\n    background: linear-gradient(135deg, color-mix(in srgb, var(--am-raised) 88%, var(--am-gold) 12%), var(--am-raised)); box-shadow: var(--am-shadow-sm);\n  }\n  @media (max-width: 640px) { .am-court-head { grid-template-columns: 1fr; } }\n  .am-court-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: var(--am-gold); margin-bottom: 4px; }\n  .am-court-title { margin: 0; font-family: var(--font-serif); font-size: 18px; line-height: 1.35; font-weight: 700; color: var(--am-ink); }\n  .am-court-desc { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: var(--am-ink-muted); }\n  .am-court-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; }\n  .am-court-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--am-ink-muted); white-space: nowrap; }\n  .am-court-switch {\n    display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 10px 3px 5px; border-radius: 999px;\n    border: 1px solid var(--am-border); background: var(--am-panel); color: var(--am-ink-sec); font-family: var(--font-ui);\n    font-size: 12px; font-weight: 600; cursor: pointer;\n  }\n  .am-court-switch-track { position: relative; flex: 0 0 auto; width: 30px; height: 17px; border-radius: 999px; background: var(--am-border-strong); transition: background-color 140ms var(--ease); }\n  .am-court-switch-thumb { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--am-raised); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); transition: transform 140ms var(--ease); }\n  .am-court-switch[aria-checked=\"true\"] { color: var(--am-ink); border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-gold) 52%, var(--am-border)); background: color-mix(in srgb, var(--am-gold) 9%, var(--am-panel)); }\n  .am-court-switch[aria-checked=\"true\"] .am-court-switch-track { background: var(--am-gold); }\n  .am-court-switch[aria-checked=\"true\"] .am-court-switch-thumb { transform: translateX(13px); }\n  .am-court-switch:focus-visible, .am-court-infer-btn:focus-visible { outline: 2px solid var(--am-accent); outline-offset: 2px; }\n  .am-court-infer-btn { min-height: 34px; }\n  .am-court-infer-btn[disabled] { opacity: 0.55; cursor: not-allowed; }\n  .am-court-hint { flex-basis: 100%; text-align: right; font-size: 10.5px; color: var(--am-ink-muted); }\n  .am-court-off { padding: 18px 16px; border-radius: 10px; border: 1px dashed var(--am-border-strong); background: var(--am-panel); text-align: center; }\n  .am-court-off strong { display: block; margin-bottom: 5px; font-family: var(--font-serif); font-size: 15px; color: var(--am-ink); }\n  .am-court-off span { display: block; max-width: 560px; margin: 0 auto; font-size: 12px; color: var(--am-ink-muted); line-height: 1.72; }\n  .am-court-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }\n  .am-court-card { min-width: 0; padding: 13px 15px; border-radius: 10px; background: var(--am-raised); border: 1px solid var(--am-border); box-shadow: var(--am-shadow-sm); }\n  .am-court-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; }\n  .am-court-card-title { margin: 0; font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--am-ink); }\n  .am-court-card-sub { font-size: 11px; color: var(--am-ink-muted); }\n  .am-court-subhead { display: flex; align-items: center; gap: 6px; margin: 10px 0 6px; color: var(--am-gold); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; }\n  .am-court-subhead:first-child { margin-top: 0; }\n  .am-court-subhead::before { content: \"\"; width: 12px; height: 1px; background: var(--am-gold); opacity: 0.7; }\n  .am-court-list { display: grid; gap: 7px; max-height: 310px; overflow-y: auto; padding-right: 2px; }\n  .am-court-empty { padding: 9px 10px; border: 1px dashed var(--am-border); border-radius: 6px; background: var(--am-panel); color: var(--am-ink-muted); font-size: 11.5px; line-height: 1.65; }\n  .am-favor-row { padding: 8px 9px; border: 1px solid var(--am-border); border-radius: 7px; background: var(--am-panel); }\n  .am-favor-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }\n  .am-favor-no { min-width: 21px; font-family: var(--font-serif); font-size: 11px; font-weight: 700; color: var(--am-gold); font-variant-numeric: tabular-nums; }\n  .am-favor-name { font-weight: 700; color: var(--am-ink); overflow-wrap: anywhere; }\n  .am-favor-place { font-size: 11px; color: var(--am-ink-muted); overflow-wrap: anywhere; }\n  .am-favor-score { margin-left: auto; color: var(--am-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }\n  .am-favor-score b { font-size: 14px; }\n  .am-favor-score small { font-size: 10px; opacity: 0.75; }\n  .am-favor-bar { height: 4px; margin: 6px 0 5px; border-radius: 999px; background: var(--am-chip-bg); overflow: hidden; }\n  .am-favor-bar i { display: block; height: 100%; border-radius: inherit; background: var(--am-accent); background: linear-gradient(90deg, var(--am-gold), var(--am-accent)); }\n  .am-favor-reason { font-size: 11.5px; line-height: 1.6; color: var(--am-ink-sec); overflow-wrap: anywhere; }\n  .am-relation-row, .am-faction-row { padding: 7px 9px; border: 1px solid var(--am-border); border-radius: 7px; background: var(--am-panel); font-size: 11.5px; line-height: 1.65; }\n  .am-relation-pair { font-weight: 700; color: var(--am-ink); overflow-wrap: anywhere; }\n  .am-relation-line { color: var(--am-ink-sec); overflow-wrap: anywhere; }\n  .am-relation-key { color: var(--am-ink-muted); }\n  .am-event-row { padding: 9px 10px; border: 1px solid var(--am-border); border-left: 3px solid var(--am-canal); border-radius: 7px; background: var(--am-panel); }\n  .am-event-row.is-hidden { border-left-color: var(--am-ink-muted); background: var(--am-chip-bg); }\n  .am-event-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-bottom: 4px; }\n  .am-event-title { font-weight: 700; color: var(--am-ink); overflow-wrap: anywhere; }\n  .am-event-detail { font-size: 11.5px; color: var(--am-ink-sec); line-height: 1.65; overflow-wrap: anywhere; }\n  .am-court-tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--am-border); font-size: 10.5px; font-weight: 600; line-height: 1.55; white-space: nowrap; }\n  .am-court-tag.is-known { color: var(--am-canal); border-color: var(--am-border-strong); border-color: color-mix(in srgb, var(--am-canal) 45%, var(--am-border)); background: color-mix(in srgb, var(--am-canal) 9%, transparent); }\n  .am-court-tag.is-hidden { color: var(--am-ink-muted); background: var(--am-chip-bg); border-style: dashed; }\n  .am-archive-row { padding: 2px 0 7px 8px; color: var(--am-ink-sec); }\n  .am-archive-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; color: var(--am-ink); }\n  .am-archive-time { font-size: 10.5px; color: var(--am-ink-muted); }\n  .am-archive-text { margin-top: 2px; font-size: 11.5px; line-height: 1.62; overflow-wrap: anywhere; }\n  @media (max-width: 640px) {\n    .am-bazaar-card, .am-market-card, .am-court-card { padding: 12px 12px 12px 15px; }\n    .am-court-head { padding: 12px; }\n    .am-court-controls { justify-content: flex-start; }\n    .am-court-hint { text-align: left; }\n    .am-try-btn { min-height: 44px; }\n    .am-court-switch { min-height: 36px; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .am-try-btn, .am-court-switch-track, .am-court-switch-thumb { transition: none; }\n  }\n";
   var ATLAS_HTML = "<div class=\"atlas-shell\" id=\"atlasShell\">\n  <div class=\"atlas-header\">\n    <div class=\"atlas-title\">\n      <span class=\"seal-tag\">大晟舆图</span>\n      <span>盛唐欧亚交互舆图与皇城宫卷</span>\n    </div>\n    <div class=\"bar-grp\">\n      <label style=\"display:inline-flex;align-items:center;gap:6px;color:var(--am-ink-sec);white-space:nowrap;flex-shrink:0\">吾身所在\n        <select id=\"simCurrentLoc\" class=\"am-select\"></select>\n      </label>\n    </div>\n  </div>\n\n  <div class=\"atlas-bar\">\n    <div class=\"bar-grp am-main-menu-row\" id=\"viewSwitchBar\">\n      <button type=\"button\" class=\"am-chip is-on\" data-view=\"world\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/></svg><span class=\"am-lbl-full\">天下欧亚总图</span><span class=\"am-lbl-short\">欧亚总图</span></button>\n      <button type=\"button\" class=\"am-btn\" id=\"btnFocusTang\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/></svg><span class=\"am-lbl-full\">聚焦大晟</span><span class=\"am-lbl-short\">聚焦大晟</span></button>\n      <button type=\"button\" class=\"am-btn am-crown-btn\" id=\"btnPalaceEntry\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M3 18h18M4 15l2-8 6 4 6-4 2 8z\"/></svg><span class=\"am-lbl-full\">称帝</span><span class=\"am-lbl-short\">称帝</span></button>\n      <button type=\"button\" class=\"am-btn\" id=\"btnToggleTone\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg><span class=\"am-lbl-full\">宣纸 / 玄墨</span><span class=\"am-lbl-short\">玄墨</span></button>\n    </div>\n    <div class=\"bar-grp\" id=\"layerBar\">\n      <button type=\"button\" class=\"am-btn am-mobile-layers-btn\" id=\"btnMobileLayers\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5\"/></svg>图层</button>\n      <span class=\"am-layer-chips\" id=\"amLayerChips\">\n        <button type=\"button\" class=\"am-chip is-on\" id=\"btnModernToggle\">今名对照</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"provinces\">省界轮廓</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"canal\">运河水脉</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"silk\">丝路海贸</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"frontier\">域外边镇</button>\n        <button type=\"button\" class=\"am-chip is-on\" data-layer=\"assets\">产业风云</button>\n      </span>\n      <button type=\"button\" class=\"am-btn\" id=\"btnLocateMe\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/></svg>吾身</button>\n      <span class=\"am-zoom-box\">\n        <button type=\"button\" class=\"am-btn\" id=\"btnZoomOut\" title=\"缩小\">−</button>\n        <input type=\"range\" id=\"zoomSlider\" class=\"am-zoom-slider\" min=\"0\" max=\"100\" step=\"0.5\" value=\"0\" title=\"缩放倍率\">\n        <button type=\"button\" class=\"am-btn\" id=\"btnZoomIn\" title=\"放大\">+</button>\n        <span id=\"zoomVal\" class=\"am-zoom-val\">1.0×</span>\n      </span>\n      <button type=\"button\" class=\"am-btn\" id=\"btnZoomReset\">复位</button>\n      <button type=\"button\" class=\"am-btn is-primary\" id=\"btnFullscreen\" title=\"全屏展开\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7\"/></svg>全屏</button>\n    </div>\n  </div>\n\n  <div class=\"am-v3-faction\" id=\"amV3FactionBanner\" hidden></div>\n  <div class=\"am-v3-search\" id=\"amV3SearchRow\">\n    <input type=\"search\" id=\"amV3SearchInput\" class=\"am-v3-input\" placeholder=\"寻访天下 247 城、雄关、十五道或万邦（长安/洛阳/金陵/拂菻/巴黎）\" autocomplete=\"off\">\n    <div class=\"am-v3-jumps\" id=\"amV3Jumps\">\n      <button type=\"button\" class=\"am-btn\" data-v3jump=\"world\">全图</button>\n      <button type=\"button\" class=\"am-btn\" data-v3jump=\"dasheng\">十五道</button>\n      <button type=\"button\" class=\"am-btn\" data-v3jump=\"frontier\">六大都护</button>\n      <button type=\"button\" class=\"am-btn\" data-v3jump=\"west\">西域大食</button>\n      <button type=\"button\" class=\"am-btn\" data-v3jump=\"europe\">泰西拂菻</button>\n    </div>\n    <span id=\"amV3Status\" style=\"font-size:11.5px;color:var(--am-ink-sec);font-family:var(--font-serif)\"></span>\n    <div class=\"am-v3-results\" id=\"amV3Results\"></div>\n  </div>\n\n  <div class=\"am-harem-bar\" id=\"amHaremBar\"></div>\n  <div class=\"am-newpage-panel\" id=\"amNewPagePanel\"></div>\n  <div class=\"am-draw-panel\" id=\"amDrawPanel\"></div>\n  <input type=\"file\" id=\"palaceImportInput\" accept=\"application/json,.json\" style=\"display:none\">\n\n  <div class=\"am-viewport\" id=\"amViewport\">\n    <div class=\"am-v3-stage\" id=\"amWorldV3Wrap\">\n      <div class=\"am-v3-frame\" id=\"amWorldV3Frame\">\n        <svg class=\"am-v3-chart\" id=\"amWorldV3Chart\" viewBox=\"0 600 4096 2381\"></svg>\n        <div class=\"v3-parchment-overlay\"></div>\n        <span class=\"v3-compass c-n\">北</span>\n        <span class=\"v3-compass c-s\">南</span>\n        <span class=\"v3-compass c-w\">西</span>\n        <span class=\"v3-compass c-e\">東</span>\n        <span class=\"v3-stamp is-tr\">大晟舆图</span>\n        <span class=\"v3-stamp is-bl\">盛唐万里</span>\n        <div class=\"v3-badge\" id=\"amV3Badge\">倍率 1.0× · 绢本古卷总览</div>\n        <div class=\"v3-legend\">\n          <span><i style=\"border-top-color:#d99a2b;border-top-style:dashed\"></i>陆丝</span>\n          <span><i style=\"border-top-color:#4fb3cc;border-top-style:dotted\"></i>海丝</span>\n          <span><i style=\"border-top-color:#5ec4d4\"></i>运河</span>\n          <span><i style=\"border-top-color:#d6362a;border-top-style:dashed\"></i>算路</span>\n        </div>\n      </div>\n    </div>\n    <div class=\"am-stage\" id=\"amStage\">\n      <canvas id=\"amCanvas\" class=\"am-canvas\"></canvas>\n      <svg id=\"amSvg\" class=\"am-svg\" xmlns=\"http://www.w3.org/2000/svg\"></svg>\n    </div>\n    <button type=\"button\" class=\"am-page-arrow is-prev\" id=\"btnPalacePrev\" title=\"上一页宫卷\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg></button>\n    <button type=\"button\" class=\"am-page-arrow is-next\" id=\"btnPalaceNext\" title=\"下一页宫卷\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button>\n    <div class=\"am-page-dots\" id=\"amPageDots\"></div>\n    <div class=\"am-tooltip\" id=\"amTooltip\"></div>\n    <div class=\"am-zoom-hint\" id=\"amLegend\">\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-canal)\"></i>运河与江船</span>\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-silk)\"></i>陆上丝路</span>\n      <span class=\"am-lg-item\"><i style=\"background:var(--am-sea-route)\"></i>海上丝路</span>\n      <span class=\"am-lg-item\"><i style=\"background:#9c241d\"></i>所选行程</span>\n      <span id=\"zoomBadge\">倍率 1.0× · 省名与都城概览</span>\n    </div>\n    <button type=\"button\" class=\"am-btn is-primary am-fs-reopen\" id=\"btnFsReopenDrawer\" title=\"查看当前所选城池或宫殿详情\">详情</button>\n  </div>\n\n\n  <div class=\"am-v3-record\" id=\"amV3RecordBar\" hidden></div>\n  <details class=\"am-v3-frontier\" id=\"amV3Frontier\">\n    <summary>▸ 盛唐六大都护府与边镇防务志（点击直飞边镇）</summary>\n    <div class=\"am-v3-fgrid\" id=\"amV3FrontierGrid\"></div>\n  </details>\n  <div class=\"am-drawer-modal\" id=\"amDrawerModal\" aria-hidden=\"true\">\n    <div class=\"am-drawer-backdrop\" id=\"amDrawerBackdrop\"></div>\n    <div class=\"am-drawer\" id=\"amDrawer\" role=\"dialog\" aria-modal=\"true\"></div>\n  </div>\n</div>\n<div class=\"am-float-toast\" id=\"amFloatToast\"><span id=\"amFloatToastText\" style=\"flex:1\"></span><button type=\"button\" class=\"am-btn\" id=\"btnCloseToast\" style=\"min-height:24px;padding:0 6px\"><svg class=\"am-ico\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>\n<div class=\"am-inject-sheet\" id=\"amInjectSheet\"></div>";
 
   function mountInto(mountEl, hostApi) {
@@ -185,104 +185,479 @@
     { id:'changan', name:'西京长安', short:'长安', modern:'西安', dao:'大晟 · 京畿道', kind:'capital', tier:1, lon:108.94, lat:34.26,
       specialty:'三省中枢、东西两市万国奇珍、平康坊诗乐、关中良麦名酿',
       price:'两京繁华坊市宅院 320~600 两；精白面 14 文/斤，胡姬名酒豪宴 8~12 两',
-      desc:'大晟国都，朱雀大街分万年、长安两县，东市聚世家贵戚，西市汇粟特波斯胡商，广通渠东连黄河漕运。' },
+      desc:'大晟国都，朱雀大街分万年、长安两县，东市聚世家贵戚，西市汇粟特波斯胡商，广通渠东连黄河漕运。',
+      scene: "西市胡商驼队晨起卸香药琉璃，东市朱门马车络绎，平康坊傍晚灯火初上、丝竹与诗笺齐飞。",
+      hotTrades: ["胡商奇货","飞钱柜坊","朱门宴席"],
+      tryHooks: [
+        "去西市波斯胡商大肆摸清琉璃与龙脑香的现货行情，试探包下一批稀缺货",
+        "备一份体面拜帖赴曲江池畔雅集，借诗酒结交京兆小吏与豪门子弟"
+      ],
+      marketBias: {
+        "米粮": "偏贵·京畿百万口仰赖漕粮",
+        "官盐": "平稳·度支盐院直供",
+        "绢布": "偏贵·京城衣冠讲究上等绫罗",
+        "肉蔬": "偏贵·王公府邸采买多",
+        "雇工": "偏贵·工匠书手抢手",
+        "运脚": "平稳·官道驿路通达"
+      }
+    },
     { id:'luoyang', name:'东都洛阳', short:'洛阳', modern:'洛阳', dao:'大晟 · 都畿道', kind:'capital', tier:1, lon:112.45, lat:34.62,
       specialty:'含嘉仓天下粮枢、南市百货、洛阳牡丹、伊洛名瓷',
       price:'东都宅院 280~500 两；大运河转输总汇，南北货殖平价充沛',
-      desc:'隋唐大运河中心枢纽，永济渠北通幽州、通济渠东南贯淮扬，江南半壁财赋皆聚于此。' },
+      desc:'隋唐大运河中心枢纽，永济渠北通幽州、通济渠东南贯淮扬，江南半壁财赋皆聚于此。',
+      scene: "通济渠漕船首尾相接，天津桥下商旅云集，含嘉仓外车马昼夜转运粮帛，牡丹园畔贵游如织。",
+      hotTrades: ["漕粮转运","洛阳锦缎","东都宅院"],
+      tryHooks: [
+        "去南市粮行与漕帮管事攀谈，打听近期江南漕粮到港与官仓平粜的风声",
+        "寻牙行看几处临洛水的好宅院与临街旺铺，顺便摸清东都勋贵急售的产业"
+      ],
+      marketBias: {
+        "米粮": "平稳·含嘉大仓调剂",
+        "官盐": "平稳·漕盐直达",
+        "绢布": "略低·中州织造兴盛",
+        "肉蔬": "平稳·伊洛平原丰饶",
+        "雇工": "平稳·工坊齐备",
+        "运脚": "偏低·大运河水运便利"
+      }
+    },
     { id:'taiyuan', name:'北都太原', short:'太原', modern:'太原', dao:'大晟 · 河东道', kind:'capital', tier:2, lon:112.55, lat:37.87,
       specialty:'晋北精铁甲刃、河东池盐、并州快马、汾酒',
       price:'府城宅院 180 两；精铁池盐产地价廉，北防重镇军需旺盛',
-      desc:'控扼太行与晋北高原，屏藩关中与河北，兼通朔方互市马场。' },
+      desc:'控扼太行与晋北高原，屏藩关中与河北，兼通朔方互市马场。',
+      scene: "汾水畔煤铁冶坊烟火不绝，北门外边军采买马料铁器，晋商柜坊门前驮队往来如梭。",
+      hotTrades: ["边贸马料","煤铁冶铸","晋商汇兑"],
+      tryHooks: [
+        "去太原铁市与炉主接洽，打听边镇军械农具与精铁批发的官府采买门路",
+        "拜会河东老字号柜坊大掌柜，商议借飞钱便换打通京畿与朔方的银钱往来"
+      ],
+      marketBias: {
+        "米粮": "略贵·山多田少靠外调",
+        "官盐": "偏低·河东池盐近水楼台",
+        "绢布": "略贵·精丝多自江南运入",
+        "肉蔬": "平稳·牛羊充裕",
+        "雇工": "平稳·冶匠脚夫多",
+        "运脚": "略贵·太行山道艰险"
+      }
+    },
     // === 大晟十五道重镇与都护 ===
     { id:'yangzhou', name:'淮南扬州', short:'扬州', modern:'扬州', dao:'大晟 · 淮南道', kind:'capital', tier:1, lon:119.41, lat:32.39,
       specialty:'两淮官盐总引、瘦西湖画舫歌吹、铜镜玉器、南北漕船万帆集散',
       price:'盐商云集豪宅 300~550 两；“腰缠十万贯，骑鹤上扬州”第一销金窟',
-      desc:'山阳渎入长江总口，执天下盐铁转运牛耳，兼聚波斯大食江海番商。' },
+      desc:'山阳渎入长江总口，执天下盐铁转运牛耳，兼聚波斯大食江海番商。',
+      scene: "二十四桥画舫云集，运河盐船桅杆如林，茶楼酒肆彻夜灯明，盐商挥金如土、波斯大食商馆林立。",
+      hotTrades: ["淮南盐引","运河漕运","扬州铜镜"],
+      tryHooks: [
+        "去盐运司附近茶楼坐半日，结识手握盐引的淮商管事打听下季盐票行情",
+        "逛十里长街选几面名匠精铸的百炼铜镜与扬州漆器，筹谋运往长安溢价售卖"
+      ],
+      marketBias: {
+        "米粮": "偏低·江淮鱼米之乡",
+        "官盐": "偏低·两淮盐场核心产区",
+        "绢布": "平稳·南北丝布交汇",
+        "肉蔬": "偏低·水产禽畜丰盛",
+        "雇工": "略贵·商贾云集工价抬升",
+        "运脚": "极低·运河长江十字枢纽"
+      }
+    },
     { id:'guangzhou', name:'岭南广州', short:'广州', modern:'广州', dao:'大晟 · 岭南道', kind:'capital', tier:1, lon:113.26, lat:23.13,
       specialty:'市舶司番舶珍宝、大食香料沉香、南海明珠象牙犀角、岭南荔枝',
       price:'番坊宝石香料一手批发价最低，海舶压舱奇珍动辄万贯',
-      desc:'珠江入海巨埠，朝廷特设市舶使总管南海万国商船，划番坊供波斯大食胡商聚居。' },
+      desc:'珠江入海巨埠，朝廷特设市舶使总管南海万国商船，划番坊供波斯大食胡商聚居。',
+      scene: "珠江口番舶云集，市舶司前验货抽解，番坊香料象牙堆积如山，岭南荔枝与南洋珍宝琳琅满目。",
+      hotTrades: ["海舶香料","象牙犀角","市舶抽解"],
+      tryHooks: [
+        "去市舶司码头趁新到番舶开舱，凭现银抢购一批乳香、胡椒与波斯琉璃",
+        "在番坊设宴结交大食与室利佛逝船主，谈妥一单合股出海运瓷器丝绸的契书"
+      ],
+      marketBias: {
+        "米粮": "偏低·岭南稻作多熟",
+        "官盐": "偏低·南海晒盐充沛",
+        "绢布": "略贵·上等丝绸需北调出口",
+        "肉蔬": "偏低·海错蔬果四季不断",
+        "雇工": "平稳·码头脚力充沛",
+        "运脚": "偏低·海运江运成本低"
+      }
+    },
     { id:'bianzhou', name:'汴州陈留', short:'汴州', modern:'开封', dao:'大晟 · 河南道', kind:'city', tier:2, lon:114.31, lat:34.80,
       specialty:'通济渠水陆总码头、汴绣、麦粮集散、舟车行会',
       price:'府城铺面 260 两；客船 20 文/人百里、漕运 30 文/百斤百里',
-      desc:'扼通济渠咽喉，南船北马在此换载，商旅昼夜喧阗。' },
+      desc:'扼通济渠咽喉，南船北马在此换载，商旅昼夜喧阗。',
+      scene: "汴河两岸酒旗招展，南北商旅在虹桥下卸货换船，州桥夜市宵禁前人声鼎沸，脚行栈房门庭若市。",
+      hotTrades: ["南北转运","汴河栈房","中原粮油"],
+      tryHooks: [
+        "去汴河码头牙行盘下一座带水码头的空栈房，专收南北过境商货的仓租",
+        "在州桥酒楼打听近期淮南与洛阳两地的差价，雇两条快船做一趟短线倒货"
+      ],
+      marketBias: {
+        "米粮": "平稳·中原产粮兼漕运中转",
+        "官盐": "平稳·运河直供",
+        "绢布": "平稳·汴绫质优价公",
+        "肉蔬": "平稳·供应充足",
+        "雇工": "平稳·水手脚夫云集",
+        "运脚": "偏低·汴水通济便利"
+      }
+    },
     { id:'weizhou', name:'魏州大名', short:'魏州', modern:'河北大名', dao:'大晟 · 河北道', kind:'city', tier:2, lon:115.15, lat:36.28,
       specialty:'河北丝绢、永济渠粮仓、平原良粟',
       price:'府城小院 170 两；北方绢帛大宗集散地',
-      desc:'永济渠重镇，河北富庶粮绢之乡，北连幽燕、南接东都。' },
+      desc:'永济渠重镇，河北富庶粮绢之乡，北连幽燕、南接东都。',
+      scene: "御河渡口车马喧嚣，河北豪强庄客佩刀过市，市集上大布粗粮堆积，牙兵巡街颇具威仪。",
+      hotTrades: ["河北大布","军粮采买","骡马畜市"],
+      tryHooks: [
+        "去魏州大布市考察织户工价，谈一笔包销北疆冬衣粗布的买卖",
+        "在驿馆酒肆探听魏博军镇近月粮草采办风声，结交军需押运官"
+      ],
+      marketBias: {
+        "米粮": "平稳·冀南沃野产麦",
+        "官盐": "略贵·仰赖沧州海盐",
+        "绢布": "偏低·河北绢布产区",
+        "肉蔬": "平稳·畜牧农耕兼备",
+        "雇工": "平稳·壮丁充裕",
+        "运脚": "平稳·陆路平川兼御河"
+      }
+    },
     { id:'youzhou', name:'幽州范阳', short:'幽州', modern:'北京', dao:'大晟 · 河北道北疆', kind:'frontier', tier:2, lon:116.40, lat:39.90,
       specialty:'幽燕劲骑、辽东人参貂皮、塞北互市毛毡',
       price:'边镇良马豪烈，粮草仰赖永济渠北运接济',
-      desc:'永济渠北端尽头，控居庸、卢龙雄关，通辽东与塞北互市。' },
+      desc:'永济渠北端尽头，控居庸、卢龙雄关，通辽东与塞北互市。',
+      scene: "蓟城北门外胡汉混居，马市嘶鸣声不断，契丹与奚人商队携貂皮人参换取茶盐铁锅，边防烽火台隐约可见。",
+      hotTrades: ["关外皮货","边市茶马","范阳铁器"],
+      tryHooks: [
+        "去幽州北关互市挑一批上等紫貂皮与野山参，算好脚价运回两京卖给豪门",
+        "拜访范阳大商行掌柜，打听关外部落急缺的砖茶与粗布行情"
+      ],
+      marketBias: {
+        "米粮": "偏贵·边军驻扎消耗大",
+        "官盐": "略贵·转运至边城",
+        "绢布": "略贵·关外抢手易溢价",
+        "肉蔬": "平稳·皮毛牛羊便宜",
+        "雇工": "平稳·豪侠壮士众多",
+        "运脚": "略贵·北道远且需护卫"
+      }
+    },
     { id:'dengzhou', name:'登州蓬莱', short:'登州', modern:'山东蓬莱', dao:'大晟 · 河南道东海', kind:'city', tier:2, lon:120.76, lat:37.81,
       specialty:'东洋海船造船坊、新罗纸墨、东瀛铜料、海珍干货',
       price:'海盐产地 8~10 文/斤；东渡新罗高丽商舶候风启航港',
-      desc:'山东半岛北端良港，东洋海贸线北门户，直通新罗与倭国。' },
+      desc:'山东半岛北端良港，东洋海贸线北门户，直通新罗与倭国。',
+      scene: "蓬莱水城海风咸涩，新罗与东瀛商船候风泊港，码头晒满海参干贝，海市蜃楼传闻引得文人驻足。",
+      hotTrades: ["东洋海贸","海味干货","登州盐渔"],
+      tryHooks: [
+        "去蓬莱水城新罗坊找海商接洽，收购东瀛倭刀、新罗人参或高丽纸",
+        "在渔市批量收一批干海参与渤海大盐，雇船转运汴州洛阳赚取差价"
+      ],
+      marketBias: {
+        "米粮": "平稳·胶东农渔并重",
+        "官盐": "极低·胶东晒盐大产区",
+        "绢布": "平稳·青齐丝绸不缺",
+        "肉蔬": "偏低·海鲜干货极便宜",
+        "雇工": "平稳·水手渔民众多",
+        "运脚": "偏低·海运直通辽东东洋"
+      }
+    },
     { id:'shuofang', name:'朔方灵州', short:'朔方', modern:'宁夏灵武', dao:'大晟 · 关内道北疆', kind:'frontier', tier:2, lon:106.34, lat:38.09,
       specialty:'河套战马、塞上羔皮、盐池良盐、军屯粟麦',
       price:'茶绢易战马要冲，铁器甲胄严禁私出关塞',
-      desc:'朔方节度使治所，控河套水草平原，北御草原南下。' },
+      desc:'朔方节度使治所，控河套水草平原，北御草原南下。',
+      scene: "黄河灌渠旁麦浪青青，灵州军城甲士往来，朔方马场骏马成群，塞上风沙中驼铃清脆。",
+      hotTrades: ["朔方战马","塞上药材","河套军粮"],
+      tryHooks: [
+        "去灵州官市与边商打听枸杞、甘草与良马的出货价，挑两匹上等脚力骏马",
+        "设宴结识朔方军押粮小校，探听边镇急缺的医药布匹采办清单"
+      ],
+      marketBias: {
+        "米粮": "平稳·黄河灌区塞上江南",
+        "官盐": "偏低·邻近青白池盐",
+        "绢布": "偏贵·丝绸运抵边塞加价",
+        "肉蔬": "偏低·牛羊畜牧极盛",
+        "雇工": "略贵·边地人手紧",
+        "运脚": "偏贵·沙道远途须带护院"
+      }
+    },
     { id:'liangzhou', name:'河西凉州', short:'凉州', modern:'甘肃武威', dao:'大晟 · 陇右道', kind:'city', tier:2, lon:102.64, lat:37.93,
       specialty:'凉州葡萄酒、西域良驹、河西绿洲良麦、胡腾舞乐',
       price:'西域番货初入关集散，水草绿洲骡马行脚昌盛',
-      desc:'河西走廊东段大都会，汉胡商队混居，驼铃彻夜不绝。' },
+      desc:'河西走廊东段大都会，汉胡商队混居，驼铃彻夜不绝。',
+      scene: "河西走廊驼队络绎，酒肆里琵琶胡旋舞不停，葡萄美酒满街飘香，西域玉石与中原丝绸在此易手。",
+      hotTrades: ["葡萄美酒","丝路中转","河西良驹"],
+      tryHooks: [
+        "去凉州大酒坊尝新酿葡萄酒，谈一笔贴牌封坛运往长安平康坊的独家生意",
+        "在凉州胡市雇一支熟路的骆驼商队，打听敦煌与安西近期商道安危"
+      ],
+      marketBias: {
+        "米粮": "略贵·绿洲产粮有限",
+        "官盐": "平稳·池盐易得",
+        "绢布": "偏贵·丝路抢手硬通货",
+        "肉蔬": "偏低·牛羊瓜果丰美",
+        "雇工": "平稳·胡汉驼夫云集",
+        "运脚": "偏贵·河西长途需重金雇镖"
+      }
+    },
     { id:'dunhuang', name:'沙州敦煌', short:'敦煌', modern:'甘肃敦煌', dao:'大晟 · 陇右道西端', kind:'frontier', tier:1, lon:94.66, lat:40.14,
       specialty:'莫高彩塑、于阗美玉中转、西域香料胡毯、阳关过所',
       price:'过关须验官府过所路引；番香宝石一转关中翻倍',
-      desc:'咽喉玉门、阳关两道，西出即分天山南北两路通安西、北庭。' },
+      desc:'咽喉玉门、阳关两道，西出即分天山南北两路通安西、北庭。',
+      scene: "鸣沙山下僧侣诵经、画师修窟，阳关玉门关外商旅整装补水，市集上于阗美玉与波斯银币随处可见。",
+      hotTrades: ["于阗玉石","丝路补给","佛窟供养"],
+      tryHooks: [
+        "去沙州玉市请老眼力掌柜掌眼，低价淘一批刚出西域的羊脂白玉籽料",
+        "在敦煌驿肆囤一批清水皮囊、干粮与铁掌马蹄，高价转售给急着出关的大商队"
+      ],
+      marketBias: {
+        "米粮": "偏贵·沙漠绿洲补给贵",
+        "官盐": "平稳·戈壁盐碱充裕",
+        "绢布": "极贵·出关前丝绸翻倍",
+        "肉蔬": "略贵·瓜果甘甜但青菜少",
+        "雇工": "偏贵·资深向导难求",
+        "运脚": "极贵·大漠穿行风险高"
+      }
+    },
     { id:'anxi', name:'安西都护府', short:'安西', modern:'新疆库车', dao:'大晟 · 安西四镇', kind:'frontier', tier:1, lon:82.96, lat:41.72,
       specialty:'大食琉璃、波斯锦毯、龟兹乐舞、汗血宝马、于阗美玉',
       price:'胡商金银币与官银通兑，番货源头价廉而路险万里',
-      desc:'统辖龟兹、于阗、疏勒、碎叶安西四镇，大晟西域丝路最高军政中心。' },
+      desc:'统辖龟兹、于阗、疏勒、碎叶安西四镇，大晟西域丝路最高军政中心。',
+      scene: "龟兹乐声回荡城头，安西军旗猎猎作响，粟特、波斯、天竺商旅摩肩接踵，胡饼烤肉香气四溢。",
+      hotTrades: ["西域珍宝","大晟丝绸","安西军需"],
+      tryHooks: [
+        "在龟兹大巴扎用中原丝绸与瓷器置换波斯宝石、地毯与良血汗马",
+        "备厚礼拜会安西都护府军需官，打听驻军急需的中原茶叶、药材与铁器"
+      ],
+      marketBias: {
+        "米粮": "偏贵·绿洲屯田供应驻军",
+        "官盐": "平稳·本地岩盐充足",
+        "绢布": "极贵·中原丝绸堪比硬通货",
+        "肉蔬": "偏低·瓜果羊肉极丰富",
+        "雇工": "偏贵·懂双语通译紧俏",
+        "运脚": "极贵·万里戈壁脚价翻番"
+      }
+    },
     { id:'beiting', name:'北庭都护府', short:'北庭', modern:'新疆吉木萨尔', dao:'大晟 · 天山北路', kind:'frontier', tier:2, lon:89.18, lat:44.00,
       specialty:'天山北麓牧场良驹、寒铁毛皮、草原互市皮货',
       price:'绢帛茶叶易换北疆骏马利厚',
-      desc:'坐镇天山北路，护卫丝路北道商旅与北疆边防。' },
+      desc:'坐镇天山北路，护卫丝路北道商旅与北疆边防。',
+      scene: "天山北麓雪峰皑皑，铁骑巡逻牧场，草原部族驱赶牛羊马群入城易货，皮毛毡帐连绵数里。",
+      hotTrades: ["天山骏马","雪莲药材","草原皮毛"],
+      tryHooks: [
+        "去北庭互市用中原砖茶与布匹换一批上等羊绒毛毡与天山雪莲",
+        "结交熟悉天山北路的商队首领，探听漠北回纥汗国的最新动向"
+      ],
+      marketBias: {
+        "米粮": "偏贵·游牧为主粮靠屯田",
+        "官盐": "平稳·湖盐可得",
+        "绢布": "极贵·布匹茶叶极度紧俏",
+        "肉蔬": "极低·牛羊马匹极充裕",
+        "雇工": "偏贵·汉地工匠稀缺",
+        "运脚": "极贵·天山北道艰远"
+      }
+    },
     { id:'anbei', name:'安北都护府', short:'安北', modern:'内蒙古西北部', dao:'大晟 · 漠北羁縻', kind:'frontier', tier:2, lon:106.50, lat:42.20,
       specialty:'阴山良马、牛羊皮毛、塞外毛毡榷场',
       price:'凭官引以茶盐布帛易换大宗马匹皮革',
-      desc:'大晟北疆草原前哨，联结阴山南北与漠北回纥诸部。' },
+      desc:'大晟北疆草原前哨，联结阴山南北与漠北回纥诸部。',
+      scene: "大漠孤烟、毡帐星罗，羁縻部落首领纵马驰骋，边市以砖茶铁锅换取成群战马与貂狐皮张。",
+      hotTrades: ["漠北马群","砖茶换皮","草原向导"],
+      tryHooks: [
+        "带几车压紧的江南砖茶与粗布进羁縻互市，换一批精壮草原马驹",
+        "请都护府老译官引荐本地部落头人，打听草原各部今冬草场与雪灾消息"
+      ],
+      marketBias: {
+        "米粮": "极贵·全靠关内北运",
+        "官盐": "平稳·漠北盐湖自产",
+        "绢布": "极贵·中原布帛奇货可居",
+        "肉蔬": "极低·牛羊遍野",
+        "雇工": "偏贵·中原匠人极少",
+        "运脚": "极贵·大漠运粮成本极高"
+      }
+    },
     { id:'hanzhong', name:'山南汉中', short:'汉中', modern:'陕西汉中', dao:'大晟 · 山南西道', kind:'city', tier:2, lon:107.02, lat:33.07,
       specialty:'秦巴山珍药材、汉水春茶、褒斜金牛蜀道驿站',
       price:'入川陆运骡马百斤百里 90 文以上，蜀道险峻',
-      desc:'北依秦岭、南屏巴山，关中南下剑南益州必经咽喉。' },
+      desc:'北依秦岭、南屏巴山，关中南下剑南益州必经咽喉。',
+      scene: "汉水绕城、秦巴云雾缭绕，栈道脚夫背负蜀锦药材歇脚茶棚，铁铺叮当打造山行器具。",
+      hotTrades: ["蜀道转运","秦巴药材","汉中茶漆"],
+      tryHooks: [
+        "去汉中栈道口栈房收一批刚翻过秦岭的川贝、天麻与生漆，顺汉水东运襄阳",
+        "与本地背夫行头结交，打听入蜀栈道近期有无塌方或官府抽税变化"
+      ],
+      marketBias: {
+        "米粮": "平稳·汉中盆地小天府",
+        "官盐": "略贵·入山转运加脚钱",
+        "绢布": "略低·蜀锦过境货源近",
+        "肉蔬": "偏低·山珍菌菇丰富",
+        "雇工": "偏低·山民背夫充裕",
+        "运脚": "偏贵·秦巴栈道艰险"
+      }
+    },
     { id:'xiangyang', name:'山南襄阳', short:'襄阳', modern:'湖北襄阳', dao:'大晟 · 山南东道', kind:'city', tier:2, lon:112.12, lat:32.01,
       specialty:'汉水舟楫转运、荆襄良木漆器、南阳美玉',
       price:'南北水陆交会，县府铺面 180~260 两',
-      desc:'跨汉水通江汉平原，北抵洛阳、南连大江。' },
+      desc:'跨汉水通江汉平原，北抵洛阳、南连大江。',
+      scene: "汉江帆影蔽日，古城墙下南北商旅交汇，酒肆里侠客与书生同席论诗，水师战船泊于江湾。",
+      hotTrades: ["江汉木料","南北茶药","水陆客栈"],
+      tryHooks: [
+        "去襄阳江岸木行看一批刚从巴山放排下来的上等楠木杉木，转手卖往洛阳修宅",
+        "在岘山脚下酒楼请客，结交往来荆襄的船帮把头与江湖消息灵通客"
+      ],
+      marketBias: {
+        "米粮": "偏低·江汉鱼米丰足",
+        "官盐": "平稳·淮盐川盐交汇",
+        "绢布": "平稳·南北布帛齐备",
+        "肉蔬": "偏低·江鲜农产便宜",
+        "雇工": "平稳·水手木匠多",
+        "运脚": "偏低·汉江直通长江"
+      }
+    },
     { id:'chengdu', name:'剑南益州', short:'益州', modern:'成都', dao:'大晟 · 剑南道', kind:'city', tier:2, lon:104.06, lat:30.67,
       specialty:'天府蜀锦、卓筒井盐、蒙顶名茶、雕版印书',
       price:'号称“扬一益二”，上等沃田 20~25 两/亩，蜀锦销行天下',
-      desc:'沃野千里天府之国，丝织、井盐与印书冠绝西南。' },
+      desc:'沃野千里天府之国，丝织、井盐与印书冠绝西南。',
+      scene: "锦江春色映织坊，蜀锦机杼声彻夜不息，茶馆竹椅满街、花市药市香飘十里，号称「扬一益二」。",
+      hotTrades: ["顶级蜀锦","巴蜀名茶","川药井盐"],
+      tryHooks: [
+        "去益州官锦坊外找老织师定制一批独家纹样蜀锦，筹备运往长安与西域售卖",
+        "在青羊宫药市收一批地道川芎、黄连与蒙顶新茶，顺便听听剑南官场风声"
+      ],
+      marketBias: {
+        "米粮": "极低·天府之国米贱如泥",
+        "官盐": "平稳·蜀中井盐自给",
+        "绢布": "极低·蜀锦产区源头价",
+        "肉蔬": "极低·物产极其丰饶",
+        "雇工": "平稳·巧匠绣娘众多",
+        "运脚": "偏贵·蜀道难出川脚价高"
+      }
+    },
     { id:'suzhou', name:'江南苏州', short:'苏州', modern:'苏州', dao:'大晟 · 江南东道', kind:'city', tier:2, lon:120.62, lat:31.30,
       specialty:'吴中双面苏绣、太湖稻米、精织绫罗丝绸',
       price:'精白米 12~14 文/斤，丝绸工坊日夜机杼不断',
-      desc:'江南河漕粮大仓，水巷画桥枕河人家，财赋甲于东南。' },
+      desc:'江南河漕粮大仓，水巷画桥枕河人家，财赋甲于东南。',
+      scene: "小桥流水画舫轻摇，丝织机声从粉墙黛瓦间传出，山塘街绸缎庄与江南名园比邻，文人墨客云集。",
+      hotTrades: ["苏绣绫罗","江南太湖米","园林雅集"],
+      tryHooks: [
+        "去苏州绸缎行向织户预付定银，包下一季上等吴绫与双面苏绣运往两京",
+        "借诗社雅集结交江南名士与世家公子，打听当地书画古玩与旺铺转让消息"
+      ],
+      marketBias: {
+        "米粮": "极低·苏湖熟天下足",
+        "官盐": "偏低·两浙盐场近",
+        "绢布": "极低·天下丝织第一源头",
+        "肉蔬": "偏低·太湖鱼虾蔬果丰盛",
+        "雇工": "平稳·绣娘巧匠技艺高",
+        "运脚": "极低·水网密布直通运河"
+      }
+    },
     { id:'hangzhou', name:'江南杭州', short:'杭州', modern:'杭州', dao:'大晟 · 江南东道', kind:'city', tier:2, lon:120.15, lat:30.28,
       specialty:'钱塘丝茶、越窑秘色青瓷、竹纸漆器',
       price:'江南河南端终点，临街旺铺 300 两，茶楼画舫极盛',
-      desc:'大运河最南端总埠，北接苏扬、东连明州海港。' },
+      desc:'大运河最南端总埠，北接苏扬、东连明州海港。',
+      scene: "西子湖畔画舫如织，钱塘江潮头商船往来，龙井茶香漫过市井，越窑青瓷与丝绸堆满码头货栈。",
+      hotTrades: ["越窑青瓷","两浙名茶","钱塘海丝"],
+      tryHooks: [
+        "去钱塘江口瓷行收一批秘色越窑青瓷，准备转运明州广州装海舶销往海外",
+        "逛西湖茶肆品明前新茶，结识两浙茶商探讨合股包山采茶的生意"
+      ],
+      marketBias: {
+        "米粮": "偏低·浙西沃野丰产",
+        "官盐": "偏低·两浙海盐充沛",
+        "绢布": "偏低·杭罗丝绸源头",
+        "肉蔬": "偏低·湖鲜山珍齐备",
+        "雇工": "平稳·茶农瓷工齐备",
+        "运脚": "极低·运河终点兼江海口"
+      }
+    },
     { id:'mingzhou', name:'东海明州', short:'明州', modern:'宁波', dao:'大晟 · 东海海门', kind:'city', tier:2, lon:121.55, lat:29.87,
       specialty:'远洋福船大坞、越州青瓷外销、东瀛高丽珍货',
       price:'东洋与南洋航线交汇港，海船合股一航利厚',
-      desc:'东海深水良港，商舶顺季风直渡东瀛与南洋。' },
+      desc:'东海深水良港，商舶顺季风直渡东瀛与南洋。',
+      scene: "三江口海舶待发，造船厂巨木铿锵，东瀛遣唐使船与新罗商队在此泊港，青瓷丝绸整箱吊装入舱。",
+      hotTrades: ["东海造船","青瓷出海","东瀛新罗货"],
+      tryHooks: [
+        "去明州船厂打听一条三百料海船的造价与租期，结识熟知东洋航线的老舵公",
+        "在海港货栈低价截留一批刚下船的东瀛屏风、硫磺与新罗青铜器"
+      ],
+      marketBias: {
+        "米粮": "偏低·浙东鱼米产区",
+        "官盐": "极低·浙东晒盐基地",
+        "绢布": "偏低·邻近杭苏丝源",
+        "肉蔬": "极低·海味渔获极丰",
+        "雇工": "平稳·船匠水手密集",
+        "运脚": "极低·东海良港海运便利"
+      }
+    },
     { id:'hongzhou', name:'江南洪州', short:'洪州', modern:'南昌', dao:'大晟 · 江南西道', kind:'city', tier:2, lon:115.86, lat:28.68,
       specialty:'鄱阳稻米、洪州名窑青瓷、赣江大木造船、浮梁茶市',
       price:'水运顺赣江入长江仅 30 文/百斤百里',
-      desc:'襟江带湖控鄱阳水系，南逾大庾梅关即通岭南广州。' },
+      desc:'襟江带湖控鄱阳水系，南逾大庾梅关即通岭南广州。',
+      scene: "滕王阁下赣江帆影如云，景德昌南窑瓷船顺流北上，江西造船木行与茶商码头终日喧哗。",
+      hotTrades: ["昌南白瓷","赣江造船","江南茶叶"],
+      tryHooks: [
+        "去洪州江岸瓷市直接向昌南窑客批一批精品影青白瓷，省去中间牙商差价",
+        "在洪州粮市与茶行打听今夏鄱阳湖水位与运往扬州、广州的船脚行情"
+      ],
+      marketBias: {
+        "米粮": "极低·鄱阳湖粮仓",
+        "官盐": "平稳·淮盐逆江而上",
+        "绢布": "平稳·夏布苎麻便宜",
+        "肉蔬": "偏低·江鲜禽畜丰足",
+        "雇工": "偏低·船工窑工充裕",
+        "运脚": "偏低·赣江长江水运直通"
+      }
+    },
     { id:'chenzhou', name:'黔中辰州', short:'辰州', modern:'湖南沅陵', dao:'大晟 · 黔中道', kind:'city', tier:2, lon:110.39, lat:28.45,
       specialty:'辰砂丹矿、桐油良木、沅水苗疆奇药银饰',
       price:'丹砂药材源头价廉，山溪急流行船需老艄公',
-      desc:'武陵群山与沅水重镇，通西南溪洞朱砂药材商路。' },
+      desc:'武陵群山与沅水重镇，通西南溪洞朱砂药材商路。',
+      scene: "沅水两岸吊脚楼错落，苗汉山民背篓入市，朱砂水银、上等桐油与楠木药材沿江排筏外运。",
+      hotTrades: ["辰砂水银","山林楠木","桐油生漆"],
+      tryHooks: [
+        "去辰州山货行收一批成色极佳的辰州朱砂与上等桐油，运往扬州明州卖给船厂画坊",
+        "寻本地熟识山寨的牙人引路，谈一笔收购深山老林药材与木材的长期契书"
+      ],
+      marketBias: {
+        "米粮": "平稳·河谷稻作自给",
+        "官盐": "偏贵·入湘西山路脚价高",
+        "绢布": "略贵·精致丝绸少见",
+        "肉蔬": "极低·山珍野味便宜",
+        "雇工": "偏低·山民伐木工价低",
+        "运脚": "略贵·沅水滩险需熟船工"
+      }
+    },
     { id:'quanzhou', name:'闽海泉州', short:'泉州', modern:'泉州', dao:'大晟 · 江南东道南端', kind:'city', tier:2, lon:118.67, lat:24.87,
       specialty:'刺桐海港番货、德化白瓷、闽茶、甘蔗糖霜',
       price:'南洋沉香玳瑁珍珠与番药泊岸抽解港',
-      desc:'东南海疆巨港，万国海舶云集，瓷茶丝绸远销南溟。' },
+      desc:'东南海疆巨港，万国海舶云集，瓷茶丝绸远销南溟。',
+      scene: "刺桐花开满城红，后渚港海商云集，南洋香料与德化白瓷在此吞吐，番商寺观与闽商宗祠并立。",
+      hotTrades: ["刺桐海舶","闽茶白瓷","南洋香料"],
+      tryHooks: [
+        "去刺桐港牙行打听近期下南洋的商船股分，入股一笔丝瓷出海博取数倍海利",
+        "逛闽南茶市收一批武夷岩茶与德化白瓷，转售给即将返航的波斯与室利佛逝船主"
+      ],
+      marketBias: {
+        "米粮": "略贵·八山一水需海运调粮",
+        "官盐": "极低·闽海晒盐充裕",
+        "绢布": "平稳·外销丝货集散",
+        "肉蔬": "偏低·海产荔枝龙眼丰盛",
+        "雇工": "平稳·闽南敢闯海手多",
+        "运脚": "极低·天然深水良港"
+      }
+    },
     { id:'annan', name:'安南都护府', short:'安南', modern:'越南河内', dao:'大晟 · 岭南南疆', kind:'frontier', tier:2, lon:105.85, lat:21.03,
       specialty:'交趾翠羽、沉水奇香、热带紫檀红木、南溟补给',
       price:'极南边陲珍木奇香产地，湿热瘴疠需备良药',
-      desc:'大晟最南端都护府，控红河三角洲与南溟海路前哨。' },
+      desc:'大晟最南端都护府，控红河三角洲与南溟海路前哨。',
+      scene: "红河三角洲椰影婆娑，交州城内珍珠玳瑁、沉香翡翠与犀角象牙交易兴旺，都护府甲士控扼南疆海陆。",
+      hotTrades: ["交趾沉香","南海珍珠","象牙翡翠"],
+      tryHooks: [
+        "去交州香市请老香师辨货，收一批顶级奇楠沉香与南海东珠运回两京献礼豪门",
+        "拜会安南都护府幕僚，打听南洋诸国海商北上航线与关税风声"
+      ],
+      marketBias: {
+        "米粮": "极低·红河稻米一年多熟",
+        "官盐": "偏低·南海海盐易得",
+        "绢布": "偏贵·中原丝帛在南疆抢手",
+        "肉蔬": "极低·热带果蔬海产极廉",
+        "雇工": "偏低·人工低廉",
+        "运脚": "平稳·海路直连广州"
+      }
+    },
 
     // === 14 域外名邦与异域都城（贯通陆海丝绸之路）===
     { id:'tufan', name:'吐蕃 · 逻些', short:'吐蕃', modern:'青藏·拉萨', dao:'雪域吐蕃王朝', kind:'foreign', tier:1, lon:91.13, lat:29.65,
@@ -738,6 +1113,17 @@
     return Math.round(st.silver * lx.mult);
   }
 
+  function isPlainObj(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+  function hasOwnKey(obj, key) {
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+  }
+  function cloneJsonValue(v) {
+    if (v === undefined) return undefined;
+    try { return JSON.parse(JSON.stringify(v)); } catch (_eClone) { return v; }
+  }
+
   function createEmptyPalaceData(complexName, dynastyTitle) {
     return {
       version: 4,
@@ -745,6 +1131,7 @@
       dynastyTitle: String(dynastyTitle || '').trim(),
       complexName: String(complexName || '').trim() || '大晟皇城 · 内廷后宫',
       tunnels: [],
+      辖地: {},
       pages: [
         { id: 'page-1', name: '核心内廷', template: 'imperial', buildings: {} }
       ]
@@ -757,6 +1144,7 @@
       emperorUnlocked: true,
       dynastyTitle: '大晟天子',
       complexName: '西京长安 · 大明宫皇城后宫',
+      辖地: {},
       tunnels: [
         { id:'tn-1', from:'page-1:c-main', to:'page-2:s-2', type:'地下暗道', bidirectional:true,
           mechanism:'立政殿西壁书架第三格青铜镇纸左旋半圈开启，直通莲华汤池西壁汉白玉暗门',
@@ -873,6 +1261,7 @@
           else if (/公主/.test(pg.name || '')) pg.pageRole = 'princess';
         }
       });
+      if (!hasOwnKey(parsed, '辖地')) parsed.辖地 = {};
       parsed.version = 4;
       return parsed;
     }
@@ -880,6 +1269,9 @@
       var def = createEmptyPalaceData();
       def.pages[0].buildings = parsed.buildings;
       def.emperorUnlocked = Object.keys(parsed.buildings).length > 0;
+      if (hasOwnKey(parsed, '辖地')) def.辖地 = cloneJsonValue(parsed.辖地);
+      if (hasOwnKey(parsed, '宫闱')) def.宫闱 = cloneJsonValue(parsed.宫闱);
+      if (hasOwnKey(parsed, '_mvuExtra')) def._mvuExtra = cloneJsonValue(parsed._mvuExtra);
       return def;
     }
     return createEmptyPalaceData();
@@ -955,13 +1347,24 @@
     else pushDirectPromptInject('shn_ancient_palace_pinned', txt);
   }
 
+  function fillAtlasInput(text) {
+    var clean = String(text === null || text === undefined ? '' : text);
+    if (!clean) return false;
+    try {
+      if (hostApi && typeof hostApi.fillInput === 'function' && hostApi.fillInput(clean)) return true;
+    } catch (_eFillHost) {}
+    try {
+      if (typeof win.__shnFillInputForAtlas === 'function' && win.__shnFillInputForAtlas(clean)) return true;
+    } catch (_eFillWin) {}
+    try {
+      if (hostWindow && hostWindow !== win && typeof hostWindow.__shnFillInputForAtlas === 'function' && hostWindow.__shnFillInputForAtlas(clean)) return true;
+    } catch (_eFillTop) {}
+    return false;
+  }
+
   function dispatchPalaceStoryAction(opts) {
     if (!opts) return;
-    var filled = false;
-    try {
-      if (hostApi && typeof hostApi.fillInput === 'function') filled = !!hostApi.fillInput(opts.userInput);
-      else if (typeof win.__shnFillInputForAtlas === 'function') filled = !!win.__shnFillInputForAtlas(opts.userInput);
-    } catch (_eF) {}
+    var filled = fillAtlasInput(opts.userInput);
     var injected = false;
     var br = findAncientPalaceBridge();
     if (br) injected = !!br.setActionInject(opts.storyInject);
@@ -996,7 +1399,7 @@
       + '<div style="font-size:11.5px;font-weight:600;color:var(--am-ink-muted)">1. 填入输入框的行动句（可直接在酒馆发送前微调）</div>'
       + '<pre class="am-inject-pre">' + escHtml(d.userInput) + '</pre>'
       + '<div style="font-size:11.5px;font-weight:600;color:var(--am-ink-muted);margin-top:8px">2. 随本轮静默注入给 AI 的正文规则（@D2 · 本轮回复后自动撤回）</div>'
-      + '<pre class="am-inject-pre">' + escHtml(d.storyInject) + '</pre>';
+      + '<pre class="am-inject-pre">' + escHtml(typeof d.displayInject === 'string' ? d.displayInject : d.storyInject) + '</pre>';
   }
 
   function loadPalaceData() {
@@ -1084,6 +1487,40 @@
     var b = pg && pg.buildings && pg.buildings[parts[1]];
     return b && b.name ? String(b.name) : '';
   }
+
+  // v1.8.8：MVU 顶层与嵌套未知字段也必须随写入原样保留，不能再让 UI 操作冲掉辖地、宫闱或后续扩展字段。
+  var PALACE_MVU_TOP_KEYS = ['已称帝', '国号帝号', '宫城名', '宫殿', '暗道', '辖地', '宫闱'];
+  var PALACE_LOCAL_TOP_KEYS = ['version', 'emperorUnlocked', 'dynastyTitle', 'complexName', 'tunnels', 'pages', '_mvuSynced', '_mvuExtra'];
+  var PALACE_MVU_BUILDING_KEYS = ['制式', '规格', '门禁', '用途', '匾额', '标签', '备注', '主位', '侧位', '管事', '纪事'];
+  var PALACE_LOCAL_BUILDING_KEYS = ['name', 'style', 'luxury', 'access', 'mode', 'motto', 'tags', 'note', 'pinNote', 'manager', 'main', 'sides', 'logs', '_mvuExtra'];
+  var PALACE_MVU_TUNNEL_KEYS = ['起点', '终点', '类型', '双向', '机关', '秘级'];
+  var PALACE_LOCAL_TUNNEL_KEYS = ['id', 'from', 'to', '_mvuExtra'];
+
+  function pickUnknownFields(source, knownKeys) {
+    var out = {};
+    if (!isPlainObj(source)) return out;
+    Object.keys(source).forEach(function (k) {
+      if (!k || k.charAt(0) === '_' || knownKeys.indexOf(k) >= 0) return;
+      out[k] = cloneJsonValue(source[k]);
+    });
+    return out;
+  }
+  function copyPalaceMvuFields(pd, rawMvu) {
+    if (!pd || !isPlainObj(rawMvu)) return;
+    if (hasOwnKey(rawMvu, '辖地')) {
+      if (rawMvu.辖地 === undefined) delete pd.辖地;
+      else pd.辖地 = cloneJsonValue(rawMvu.辖地);
+    } else if (!hasOwnKey(pd, '辖地')) {
+      pd.辖地 = {};
+    }
+    if (hasOwnKey(rawMvu, '宫闱')) {
+      if (rawMvu.宫闱 === undefined) delete pd.宫闱;
+      else pd.宫闱 = cloneJsonValue(rawMvu.宫闱);
+    }
+    var extras = pickUnknownFields(rawMvu, PALACE_MVU_TOP_KEYS);
+    if (Object.keys(extras).length) pd._mvuExtra = extras;
+  }
+
   function serializePalaceToMvu(pd) {
     if (!pd || !Array.isArray(pd.pages)) return {};
     var palacesMap = {};
@@ -1097,62 +1534,96 @@
         var stObj = PALACE_STYLES[b.style] || PALACE_STYLES.palace;
         var lxObj = LUXURY_TIERS[b.luxury] || LUXURY_TIERS.medium;
         var acObj = ACCESS_LEVELS[b.access] || ACCESS_LEVELS.token;
-        palacesMap[String(b.name)] = {
-          制式: stObj.name,
-          规格: lxObj.name,
-          门禁: acObj.name,
-          用途: b.mode === 'venue' ? '游宴别苑' : '后宫居所',
-          匾额: String(b.motto || ''),
-          标签: Array.isArray(b.tags) ? b.tags.slice(0, 8) : [],
-          备注: String(b.note || ''),
-          主位: (b.main && b.main.name) ? { 姓名: String(b.main.name), 位份: String(b.main.rank || '未册封') } : null,
-          侧位: (Array.isArray(b.sides) ? b.sides : []).filter(function (sd) { return sd && sd.name; }).map(function (sd) {
-            return { 姓名: String(sd.name), 位份: String(sd.rank || '未册封') };
-          }),
-          管事: (b.manager && b.manager.name) ? { 姓名: String(b.manager.name), 位份: String(b.manager.rank || '尚宫女史') } : null,
-          纪事: (Array.isArray(b.logs) ? b.logs : []).slice(-8).map(function (lg) {
-            return { 题: String((lg && lg.t) || '宫廷纪事'), 文: String((lg && lg.text) || '') };
-          })
-        };
+        var bOut = {};
+        if (isPlainObj(b._mvuExtra)) {
+          Object.keys(b._mvuExtra).forEach(function (k) { bOut[k] = cloneJsonValue(b._mvuExtra[k]); });
+        }
+        bOut.制式 = stObj.name;
+        bOut.规格 = lxObj.name;
+        bOut.门禁 = acObj.name;
+        bOut.用途 = b.mode === 'venue' ? '游宴别苑' : '后宫居所';
+        bOut.匾额 = String(b.motto || '');
+        bOut.标签 = Array.isArray(b.tags) ? b.tags.slice(0, 8) : [];
+        bOut.备注 = String(b.note || '');
+        bOut.主位 = (b.main && b.main.name) ? { 姓名: String(b.main.name), 位份: String(b.main.rank || '未册封') } : null;
+        bOut.侧位 = (Array.isArray(b.sides) ? b.sides : []).filter(function (sd) { return sd && sd.name; }).map(function (sd) {
+          return { 姓名: String(sd.name), 位份: String(sd.rank || '未册封') };
+        });
+        bOut.管事 = (b.manager && b.manager.name) ? { 姓名: String(b.manager.name), 位份: String(b.manager.rank || '尚宫女史') } : null;
+        bOut.纪事 = (Array.isArray(b.logs) ? b.logs : []).slice(-8).map(function (lg) {
+          return { 题: String((lg && lg.t) || '宫廷纪事'), 文: String((lg && lg.text) || '') };
+        });
+        palacesMap[String(b.name)] = bOut;
       });
     });
-    if (!pd.emperorUnlocked && !hasAny) return {};
     var tunnelsOut = (Array.isArray(pd.tunnels) ? pd.tunnels : []).map(function (tn) {
       var fn = findPalaceNameByRef(pd, tn.from);
       var tnNm = findPalaceNameByRef(pd, tn.to);
       if (!fn || !tnNm) return null;
-      return {
-        起点: fn,
-        终点: tnNm,
-        类型: String(tn.type || '地下暗道'),
-        双向: tn.bidirectional !== false,
-        机关: String(tn.mechanism || ''),
-        秘级: String(tn.secrecy || '天子与本宫主位共知')
-      };
+      var tOut = {};
+      if (isPlainObj(tn._mvuExtra)) {
+        Object.keys(tn._mvuExtra).forEach(function (k) { tOut[k] = cloneJsonValue(tn._mvuExtra[k]); });
+      }
+      tOut.起点 = fn;
+      tOut.终点 = tnNm;
+      tOut.类型 = String(tn.type || '地下暗道');
+      tOut.双向 = tn.bidirectional !== false;
+      tOut.机关 = String(tn.mechanism || '');
+      tOut.秘级 = String(tn.secrecy || '天子与本宫主位共知');
+      return tOut;
     }).filter(Boolean);
-    return {
-      已称帝: !!pd.emperorUnlocked,
-      国号帝号: String(pd.dynastyTitle || ''),
-      宫城名: String(pd.complexName || '大晟皇城 · 内廷后宫'),
-      宫殿: palacesMap,
-      暗道: tunnelsOut
-    };
+    var out = {};
+    if (isPlainObj(pd._mvuExtra)) {
+      Object.keys(pd._mvuExtra).forEach(function (k) {
+        if (PALACE_MVU_TOP_KEYS.indexOf(k) < 0) out[k] = cloneJsonValue(pd._mvuExtra[k]);
+      });
+    }
+    var directExtras = pickUnknownFields(pd, PALACE_MVU_TOP_KEYS.concat(PALACE_LOCAL_TOP_KEYS));
+    Object.keys(directExtras).forEach(function (k) { out[k] = directExtras[k]; });
+    var territoryOut = hasOwnKey(pd, '辖地') ? cloneJsonValue(pd.辖地) : {};
+    var hasCourt = hasOwnKey(pd, '宫闱') && pd.宫闱 !== undefined && pd.宫闱 !== null;
+    var hasTerritory = isPlainObj(territoryOut) ? Object.keys(territoryOut).length > 0 : (Array.isArray(territoryOut) ? territoryOut.length > 0 : !!territoryOut);
+    if (!pd.emperorUnlocked && !hasAny && !tunnelsOut.length && !hasTerritory && !hasCourt && !Object.keys(out).length) return {};
+    out.已称帝 = !!pd.emperorUnlocked;
+    out.国号帝号 = String(pd.dynastyTitle || '');
+    out.宫城名 = String(pd.complexName || '大晟皇城 · 内廷后宫');
+    out.宫殿 = palacesMap;
+    out.暗道 = tunnelsOut;
+    out.辖地 = territoryOut;
+    if (hasCourt) out.宫闱 = cloneJsonValue(pd.宫闱);
+    return out;
+  }
+  function canonicalizeJsonValue(v) {
+    if (Array.isArray(v)) return v.map(canonicalizeJsonValue);
+    if (isPlainObj(v)) {
+      var out = {};
+      Object.keys(v).sort().forEach(function (k) {
+        if (v[k] !== undefined) out[k] = canonicalizeJsonValue(v[k]);
+      });
+      return out;
+    }
+    return v;
   }
   function canonicalMvuPalaceSig(rawMvu) {
-    if (!rawMvu || typeof rawMvu !== 'object' || Array.isArray(rawMvu)) return '{}';
-    var pMap = (rawMvu.宫殿 && typeof rawMvu.宫殿 === 'object' && !Array.isArray(rawMvu.宫殿)) ? rawMvu.宫殿 : {};
+    if (!isPlainObj(rawMvu)) return '{}';
+    var pMap = isPlainObj(rawMvu.宫殿) ? rawMvu.宫殿 : {};
     var pKeys = Object.keys(pMap);
     var unlocked = !!rawMvu.已称帝 || pKeys.length > 0;
-    if (!unlocked && !rawMvu.国号帝号 && !rawMvu.宫城名 && !(Array.isArray(rawMvu.暗道) && rawMvu.暗道.length)) return '{}';
-    var normP = {};
-    pKeys.sort().forEach(function (k) { normP[k] = pMap[k]; });
-    return JSON.stringify({
-      已称帝: unlocked,
-      国号帝号: String(rawMvu.国号帝号 || ''),
-      宫城名: String(rawMvu.宫城名 || ''),
-      宫殿: normP,
-      暗道: Array.isArray(rawMvu.暗道) ? rawMvu.暗道 : []
-    });
+    var tunnels = Array.isArray(rawMvu.暗道) ? rawMvu.暗道 : [];
+    var territory = hasOwnKey(rawMvu, '辖地') ? rawMvu.辖地 : {};
+    var hasTerritory = isPlainObj(territory) ? Object.keys(territory).length > 0 : (Array.isArray(territory) ? territory.length > 0 : (territory !== undefined && territory !== null && territory !== ''));
+    var hasCourt = hasOwnKey(rawMvu, '宫闱') && rawMvu.宫闱 !== undefined && rawMvu.宫闱 !== null;
+    var unknown = pickUnknownFields(rawMvu, PALACE_MVU_TOP_KEYS);
+    if (!unlocked && !rawMvu.国号帝号 && !rawMvu.宫城名 && !tunnels.length && !hasTerritory && !hasCourt && !Object.keys(unknown).length) return '{}';
+    var norm = cloneJsonValue(unknown) || {};
+    norm.已称帝 = unlocked;
+    norm.国号帝号 = String(rawMvu.国号帝号 || '');
+    norm.宫城名 = String(rawMvu.宫城名 || '');
+    norm.宫殿 = cloneJsonValue(pMap);
+    norm.暗道 = cloneJsonValue(tunnels);
+    norm.辖地 = cloneJsonValue(territory);
+    if (hasOwnKey(rawMvu, '宫闱')) norm.宫闱 = cloneJsonValue(rawMvu.宫闱);
+    return JSON.stringify(canonicalizeJsonValue(norm));
   }
   function detectPalaceRoleGroup(pName, spec) {
     var mainObj = parseMvuPersonEntry(spec && spec.主位, '未册封');
@@ -1268,10 +1739,12 @@
       state._lastMvuPalaceSig = sig;
       if (state.palaceData && state.palaceData._mvuSynced) {
         state.palaceData = createEmptyPalaceData();
+        copyPalaceMvuFields(state.palaceData, rawMvu);
         state.activePageId = (state.palaceData.pages[0] && state.palaceData.pages[0].id) || 'page-1';
         savePalaceData({ syncMvu: false });
         return true;
       }
+      if (state.palaceData) copyPalaceMvuFields(state.palaceData, rawMvu);
       return false;
     }
 
@@ -1279,6 +1752,7 @@
       state.palaceData = createEmptyPalaceData();
     }
     var pd = state.palaceData;
+    copyPalaceMvuFields(pd, rawMvu);
     pd.emperorUnlocked = true;
     pd._mvuSynced = true;
     if (rawMvu.国号帝号) pd.dynastyTitle = String(rawMvu.国号帝号).trim();
@@ -1325,6 +1799,8 @@
         if (typeof lg === 'string') return { t: '宫廷纪事', text: lg };
         return { t: String((lg && (lg.题 || lg.t)) || '宫廷纪事'), text: String((lg && (lg.文 || lg.text)) || '') };
       }).filter(function (lg) { return lg.text; }) : [];
+      var bExtra = pickUnknownFields(spec, PALACE_MVU_BUILDING_KEYS);
+      if (!Object.keys(bExtra).length && hit && hit.building && isPlainObj(hit.building._mvuExtra)) bExtra = cloneJsonValue(hit.building._mvuExtra);
       var built = {
         name: pName,
         style: resolveStyleIdFromMvu(spec.制式),
@@ -1340,6 +1816,7 @@
         sides: sidesArr,
         logs: logsArr
       };
+      if (Object.keys(bExtra).length) built._mvuExtra = bExtra;
       if (hit) {
         hit.pg.buildings[hit.plotId] = built;
       } else {
@@ -1378,7 +1855,7 @@
       var fRef = nameToRef[String(tn.起点 || '').trim()];
       var tRef = nameToRef[String(tn.终点 || '').trim()];
       if (!fRef || !tRef || fRef === tRef) return null;
-      return {
+      var tnBuilt = {
         id: 'tn-mvu-' + (tidx + 1),
         from: fRef,
         to: tRef,
@@ -1387,6 +1864,9 @@
         mechanism: String(tn.机关 || ''),
         secrecy: String(tn.秘级 || '天子与本宫主位共知')
       };
+      var tExtra = pickUnknownFields(tn, PALACE_MVU_TUNNEL_KEYS);
+      if (Object.keys(tExtra).length) tnBuilt._mvuExtra = tExtra;
+      return tnBuilt;
     }).filter(Boolean);
 
     state._lastMvuPalaceSig = sig;
@@ -1541,6 +2021,480 @@
     return out;
   }
 
+  // ===== v1.8.8 皇城宫卷「宫闱」生态分栏（只读展示 + 手动开关/烈度写回 + 手动 @D2 推演） =====
+  var COURT_INTENSITY_META = [
+    { level: 0, name: '和睦后宅', hint: '日常温情，偶有小醋意不伤和气。' },
+    { level: 1, name: '争风吃醋', hint: '言语机锋，争抢侍寝与赏赐。' },
+    { level: 2, name: '明争暗斗', hint: '拉拢宫人、截胡、借礼制拿捏。' },
+    { level: 3, name: '深宅风云', hint: '派系倾轧、外朝家世联动、借题构陷。' },
+    { level: 4, name: '步步惊心', hint: '严密筹谋，生死荣辱博弈。' }
+  ];
+  function normalizeCourtIntensity(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 1;
+    n = Math.floor(n);
+    return Math.max(0, Math.min(4, n));
+  }
+  function getCourtIntensityMeta(level) {
+    var lv = normalizeCourtIntensity(level);
+    for (var i = 0; i < COURT_INTENSITY_META.length; i++) if (COURT_INTENSITY_META[i].level === lv) return COURT_INTENSITY_META[i];
+    return COURT_INTENSITY_META[1];
+  }
+  function getCourtRaw() {
+    return state.palaceData && isPlainObj(state.palaceData.宫闱) ? state.palaceData.宫闱 : null;
+  }
+  function isCourtEcologyEnabled(raw) {
+    if (!isPlainObj(raw)) return false;
+    if (typeof raw.已开启 === 'boolean') return raw.已开启;
+    if (typeof raw.开启 === 'boolean') return raw.开启;
+    if (isPlainObj(raw.设置) && typeof raw.设置.已开启 === 'boolean') return raw.设置.已开启;
+    return false;
+  }
+  function getCourtIntensity(raw) {
+    if (!isPlainObj(raw)) return 1;
+    if (isPlainObj(raw.设置) && raw.设置.烈度 !== undefined) return normalizeCourtIntensity(raw.设置.烈度);
+    if (raw.烈度 !== undefined) return normalizeCourtIntensity(raw.烈度);
+    return 1;
+  }
+  function courtText(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string') return v.trim();
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) return v.map(courtText).filter(Boolean).join('；');
+    if (isPlainObj(v)) {
+      var keys = ['文', '正文', '内容', 'text', '说明', '事由', '摘要', '标题', '名称', 'title', 'description', 'value'];
+      for (var i = 0; i < keys.length; i++) {
+        if (hasOwnKey(v, keys[i])) {
+          var t = courtText(v[keys[i]]);
+          if (t) return t;
+        }
+      }
+    }
+    return '';
+  }
+  function courtPick(obj, keys) {
+    if (!isPlainObj(obj)) return '';
+    for (var i = 0; i < keys.length; i++) {
+      if (!hasOwnKey(obj, keys[i])) continue;
+      var t = courtText(obj[keys[i]]);
+      if (t) return t;
+    }
+    return '';
+  }
+  function courtClip(s, max) {
+    s = String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
+    if (!max || s.length <= max) return s;
+    return s.slice(0, max) + '…';
+  }
+  function courtPromptText(v, max) {
+    return courtClip(String(v === null || v === undefined ? '' : v).replace(/</g, '‹').replace(/>/g, '›'), max || 140);
+  }
+  function expandCourtEntry(item) {
+    if (isPlainObj(item) && hasOwnKey(item, '_mapKey') && hasOwnKey(item, '_value')) {
+      if (isPlainObj(item._value)) {
+        var o = cloneJsonValue(item._value);
+        if (!hasOwnKey(o, '_mapKey')) o._mapKey = item._mapKey;
+        return o;
+      }
+      return { _mapKey: item._mapKey, _scalar: item._value };
+    }
+    return item;
+  }
+  function courtExpandSource(src) {
+    if (Array.isArray(src)) return src;
+    if (!isPlainObj(src)) return [];
+    var wrapKeys = ['列表', '榜', '排行', '条目', 'items', 'list'];
+    for (var i = 0; i < wrapKeys.length; i++) {
+      var w = src[wrapKeys[i]];
+      if (Array.isArray(w)) return w;
+      if (isPlainObj(w)) return courtExpandSource(w);
+    }
+    return Object.keys(src).map(function (k) { return { _mapKey: k, _value: src[k] }; });
+  }
+  function extractCourtFavors(raw) {
+    if (!isPlainObj(raw)) return [];
+    var src = hasOwnKey(raw, '恩宠') ? raw.恩宠 : (hasOwnKey(raw, '恩宠榜') ? raw.恩宠榜 : null);
+    var items = courtExpandSource(src);
+    var out = [];
+    items.forEach(function (item, idx) {
+      item = expandCourtEntry(item);
+      if (typeof item === 'string') {
+        var m = item.match(/^(.+?)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:分)?$/);
+        if (m) out.push({ name: m[1].trim(), score: Number(m[2]), reason: '', order: idx });
+        else if (item.trim()) out.push({ name: item.trim(), score: null, reason: '', order: idx });
+        return;
+      }
+      if (!isPlainObj(item)) return;
+      var name = courtPick(item, ['姓名', '名称', '人物', '名字', 'name', '妃嫔', '主子']);
+      if (!name && hasOwnKey(item, '_mapKey')) name = String(item._mapKey || '').trim();
+      if (!name) return;
+      var scoreRaw;
+      var scoreKeys = ['恩宠值', '恩宠', '恩宠分', '分值', '分数', 'score', 'value', 'favor'];
+      for (var si = 0; si < scoreKeys.length; si++) {
+        if (hasOwnKey(item, scoreKeys[si]) && item[scoreKeys[si]] !== '' && item[scoreKeys[si]] !== null && item[scoreKeys[si]] !== undefined) {
+          scoreRaw = item[scoreKeys[si]];
+          break;
+        }
+      }
+      if (scoreRaw === undefined && hasOwnKey(item, '_scalar')) scoreRaw = item._scalar;
+      var score = null;
+      if (scoreRaw !== undefined && scoreRaw !== null) {
+        var sm = String(scoreRaw).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+        if (sm && isFinite(Number(sm[0]))) score = Number(sm[0]);
+      }
+      var reasonRaw = null;
+      var reasonKeys = ['近期事由', '最近事由', '事由', '近事', '缘由', '原因', '说明', '纪事', '记录', '日志', '备注', '详情'];
+      for (var ri = 0; ri < reasonKeys.length; ri++) {
+        if (hasOwnKey(item, reasonKeys[ri]) && courtText(item[reasonKeys[ri]])) { reasonRaw = item[reasonKeys[ri]]; break; }
+      }
+      var reason = Array.isArray(reasonRaw) ? courtText(reasonRaw[reasonRaw.length - 1]) : courtText(reasonRaw);
+      out.push({ name: name, score: score, reason: reason, order: idx });
+    });
+    out.sort(function (a, b) {
+      var av = a.score === null ? -Infinity : a.score;
+      var bv = b.score === null ? -Infinity : b.score;
+      if (bv !== av) return bv - av;
+      return a.order - b.order;
+    });
+    return out;
+  }
+  function matchCourtRoster(name) {
+    var nm = String(name || '').trim();
+    if (!nm) return null;
+    var roster = getPalaceRoster();
+    var hit = roster.find(function (r) { return r.name === nm; });
+    if (hit) return hit;
+    var base = nm.replace(/[（(].*$/, '').trim();
+    if (!base) return null;
+    hit = roster.find(function (r) { return r.name.replace(/[（(].*$/, '').trim() === base; });
+    if (hit) return hit;
+    hit = roster.find(function (r) {
+      var rb = r.name.replace(/[（(].*$/, '').trim();
+      return base.length >= 2 && (r.name.indexOf(base) >= 0 || (rb && base.indexOf(rb) >= 0));
+    });
+    return hit || null;
+  }
+  function extractCourtRelations(raw) {
+    if (!isPlainObj(raw)) return [];
+    var src = hasOwnKey(raw, '关系') ? raw.关系 : (hasOwnKey(raw, '妃嫔关系') ? raw.妃嫔关系 : null);
+    var items = courtExpandSource(src);
+    var out = [];
+    items.forEach(function (item) {
+      item = expandCourtEntry(item);
+      if (typeof item === 'string') {
+        if (item.trim()) out.push({ pair: '', surface: '', real: item.trim(), note: '' });
+        return;
+      }
+      if (!isPlainObj(item)) return;
+      var a = courtPick(item, ['人物甲', '甲方', '人物', '姓名', 'from', 'name', 'source']);
+      var b = courtPick(item, ['人物乙', '乙方', '对象', '对方', 'target', 'to', 'other']);
+      var keyName = hasOwnKey(item, '_mapKey') ? String(item._mapKey || '').trim() : '';
+      var pair = (a && b) ? (a + ' ⇄ ' + b) : (a || b || keyName);
+      var surface = courtPick(item, ['表面往来', '表面态度', '表面', '明面', '公开态度']);
+      var real = courtPick(item, ['真实态度', '实际态度', '私下态度', '暗中态度', '真实', '私下']);
+      var note = courtPick(item, ['说明', '备注', '关系', '现状', '情况', 'detail', 'note']);
+      if (hasOwnKey(item, '_scalar')) note = courtText(item._scalar) || note;
+      if (!pair && !surface && !real && !note) return;
+      out.push({ pair: pair, surface: surface, real: real, note: note });
+    });
+    return out;
+  }
+  function extractCourtFactions(raw) {
+    if (!isPlainObj(raw)) return [];
+    var src = hasOwnKey(raw, '派系') ? raw.派系 : (hasOwnKey(raw, '阵营') ? raw.阵营 : null);
+    var items = courtExpandSource(src);
+    var out = [];
+    items.forEach(function (item) {
+      item = expandCourtEntry(item);
+      if (typeof item === 'string') {
+        if (item.trim()) out.push({ name: '', leader: '', members: '', stance: item.trim() });
+        return;
+      }
+      if (!isPlainObj(item)) return;
+      var name = courtPick(item, ['名称', '派系', '派系名', '阵营', 'name', '标题']);
+      if (!name && hasOwnKey(item, '_mapKey')) name = String(item._mapKey || '').trim();
+      if (!name && hasOwnKey(item, '_scalar')) name = courtText(item._scalar);
+      var leader = courtPick(item, ['首领', '领袖', '核心', '主导', '领头', '代表人物', 'leader']);
+      var members = courtText(item.成员 || item.人员 || item.人马 || item.members);
+      var stance = courtPick(item, ['立场', '诉求', '目标', '态度', '说明', '现状', '备注', 'stance', 'goal']);
+      if (!name && !leader && !members && !stance) return;
+      out.push({ name: name, leader: leader, members: members, stance: stance });
+    });
+    return out;
+  }
+  function courtEventKnown(raw) {
+    if (!isPlainObj(raw)) return false;
+    var v = raw.主角已知;
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v === 1;
+    var s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+    if (/^(true|1|是|已|已知|已禀明|已禀报|公开|明面)$/.test(s)) return true;
+    if (/^(false|0|否|未知|未|未禀明|未公开|秘密|幕后|不知道)$/.test(s)) return false;
+    if (!hasOwnKey(raw, '主角已知')) {
+      var alt = raw.已知;
+      if (typeof alt === 'boolean') return alt;
+      if (typeof alt === 'string') return /^(true|1|是|已知)$/i.test(alt.trim());
+    }
+    return false;
+  }
+  function courtEventClosed(ev) {
+    if (!isPlainObj(ev)) return false;
+    if (ev.已结束 === true || ev.已完结 === true) return true;
+    var st = String(ev.阶段 || ev.状态 || '').trim();
+    return /已收束|已取消|已完结|已结束|^完结$|^结束$|^取消$|^终止$/.test(st);
+  }
+  function courtEventNextText(ev) {
+    var v = ev.下一步;
+    if (v === undefined || v === null) return courtPick(ev, ['后续', '下一步计划', '计划', '期限', '截止', '期限说明', 'next']);
+    var t = courtText(v);
+    if (t) return t;
+    if (isPlainObj(v)) {
+      var keys = ['说明', '内容', '标题', '动作', '计划', '条件', '目标', '触发方式', '截止', '最早', '最晚', 'note', 'text'];
+      for (var i = 0; i < keys.length; i++) { var x = courtText(v[keys[i]]); if (x) return x; }
+    }
+    return '';
+  }
+  function extractCourtEvents(raw) {
+    if (!isPlainObj(raw)) return [];
+    var src = hasOwnKey(raw, '事件') ? raw.事件 : (hasOwnKey(raw, '在办事件') ? raw.在办事件 : null);
+    var items = courtExpandSource(src);
+    var out = [];
+    items.forEach(function (item, idx) {
+      item = expandCourtEntry(item);
+      if (typeof item === 'string') {
+        if (item.trim()) out.push({ title: courtClip(item.trim(), 28), phase: '', known: false, fact: item.trim(), next: '', involved: '', time: '', key: '', closed: false, raw: null, order: idx });
+        return;
+      }
+      if (!isPlainObj(item)) return;
+      var key = hasOwnKey(item, '_mapKey') ? String(item._mapKey || '') : '';
+      var fact = courtPick(item, ['当前事实', '当前进展', '最新进展', '进展', '事实', '详情', '内容', '说明', '经过', '描述', '摘要', '备注']);
+      if (!fact && hasOwnKey(item, '_scalar')) fact = courtText(item._scalar);
+      var title = courtPick(item, ['标题', '事项', '事件名', '名称', '题目', 'title', '事件']);
+      if (!title) title = courtClip(fact || key || '未名事项', 24);
+      var phase = courtPick(item, ['阶段', '状态', '进度', 'phase', 'status']);
+      var known = courtEventKnown(item);
+      var involved = courtText(item.涉及人物 || item.涉及方 || item.相关人 || item.参与人 || item.人物 || item.involved);
+      var time = courtPick(item, ['时间', '日期', '发生时间', '起始时间', '更新时间', 'createdAt', 'updatedAt']);
+      out.push({ title: title, phase: phase, known: known, fact: fact, next: courtEventNextText(item), involved: involved, time: time, key: key, closed: courtEventClosed(item), raw: item, order: idx });
+    });
+    return out;
+  }
+  function extractCourtArchive(raw) {
+    if (!isPlainObj(raw)) return [];
+    var src = hasOwnKey(raw, '实录') ? raw.实录 : (hasOwnKey(raw, '记录') ? raw.记录 : (hasOwnKey(raw, '日志') ? raw.日志 : null));
+    var items = courtExpandSource(src);
+    var out = [];
+    items.forEach(function (item, idx) {
+      item = expandCourtEntry(item);
+      if (typeof item === 'string') {
+        if (item.trim()) out.push({ time: '', title: '', text: item.trim(), order: idx });
+        return;
+      }
+      if (!isPlainObj(item)) return;
+      var time = courtPick(item, ['时间', '日期', '日期时间', '时刻', '发生时间', 't', 'time', 'date']);
+      var title = courtPick(item, ['题', '标题', 'title', '事项', '事件', '名称', '主题']);
+      var text = courtPick(item, ['文', '正文', '内容', 'text', '经过', '摘要', '记录', '说明', '详情', '事由']);
+      if (!text && hasOwnKey(item, '_scalar')) text = courtText(item._scalar);
+      if (!title && !text) return;
+      out.push({ time: time, title: title, text: text, order: idx });
+    });
+    return out;
+  }
+  function persistCourtEcology(nextRaw) {
+    if (!state.palaceData) state.palaceData = createEmptyPalaceData();
+    state.palaceData.宫闱 = nextRaw;
+    savePalaceData();
+  }
+  function toggleCourtEcology() {
+    var pd = state.palaceData;
+    if (!pd || !pd.emperorUnlocked) return;
+    var raw = isPlainObj(pd.宫闱) ? cloneJsonValue(pd.宫闱) : {};
+    var turnOn = !isCourtEcologyEnabled(raw);
+    if (raw.设置 && raw.设置.烈度 === undefined) raw.设置.烈度 = raw.烈度;
+    raw.已开启 = turnOn;
+    if (!isPlainObj(raw.设置)) raw.设置 = {};
+    raw.设置.烈度 = normalizeCourtIntensity(raw.设置.烈度 !== undefined ? raw.设置.烈度 : getCourtIntensity(raw));
+    if (turnOn) {
+      ['恩宠', '关系', '派系', '事件', '实录'].forEach(function (k) { if (raw[k] === undefined) raw[k] = []; });
+    }
+    persistCourtEcology(raw);
+    renderDrawer();
+    showDrawerToast(turnOn
+      ? ('已开启宫闱生态（烈度 ' + raw.设置.烈度 + ' · ' + getCourtIntensityMeta(raw.设置.烈度).name + '），宫殿/暗道/辖地原样保留。')
+      : '已关闭宫闱生态，既有记录保留，不再显示或推演。');
+  }
+  function setCourtIntensity(value) {
+    var pd = state.palaceData;
+    if (!pd || !pd.emperorUnlocked) return;
+    var raw = isPlainObj(pd.宫闱) ? cloneJsonValue(pd.宫闱) : null;
+    if (!raw || !isCourtEcologyEnabled(raw)) return;
+    var lv = normalizeCourtIntensity(value);
+    if (!isPlainObj(raw.设置)) raw.设置 = {};
+    raw.设置.烈度 = lv;
+    persistCourtEcology(raw);
+    renderDrawer();
+    showDrawerToast('宫闱烈度已调整为 ' + lv + ' · ' + getCourtIntensityMeta(lv).name + '。');
+  }
+  function buildCourtEcologyInject(raw, redactHidden) {
+    var lv = getCourtIntensity(raw);
+    var meta = getCourtIntensityMeta(lv);
+    var favors = extractCourtFavors(raw).slice(0, 5);
+    var events = extractCourtEvents(raw).filter(function (ev) { return !ev.closed; });
+    var lines = [];
+    lines.push('<palace_ecology_inject depth="D2">');
+    lines.push('宫闱生态: 已开启｜烈度 ' + lv + '（' + meta.name + '）');
+    lines.push('红线: 恩宠≠个人好感/堕落值/正式位份/实权；位份与居所只以宫殿主位/侧位为准；严禁改写人物好感与位份；主角未知的幕后事件只可暗中推进，正文不得直接剧透，也不得让主角凭空得知；不设必出事天数，高烈度也不强行写坏人物。');
+    lines.push('恩宠前列（按恩宠值降序，最多5人）:');
+    if (!favors.length) lines.push('- 暂无记录');
+    favors.forEach(function (f, i) {
+      var roster = matchCourtRoster(f.name);
+      var rank = roster ? roster.rank : '未列宫籍';
+      var place = roster ? (roster.palaceName + ' · ' + (roster.role === '主位' ? '主位' : '侧位')) : '未关联宫殿';
+      var score = f.score === null ? '—' : String(Math.round(f.score));
+      lines.push('- ' + (i + 1) + '. ' + courtPromptText(f.name, 28) + '｜' + courtPromptText(rank, 18) + '｜' + courtPromptText(place, 36) + '｜恩宠 ' + score + '｜近期事由: ' + courtPromptText(f.reason || '暂无', 72));
+    });
+    lines.push('在办事件（' + events.length + '项）:');
+    if (!events.length) lines.push('- 暂无在办事件，可自然留白，不必强行生事');
+    events.slice(0, 8).forEach(function (ev) {
+      var phase = ev.phase ? ('（' + courtPromptText(ev.phase, 12) + '）') : '';
+      if (ev.known) {
+        lines.push('- [已禀明] ' + courtPromptText(ev.title, 32) + phase + ': ' + courtPromptText(ev.fact || '暂无详情', 120) + (ev.next ? ('；下一步: ' + courtPromptText(ev.next, 72)) : ''));
+      } else if (redactHidden) {
+        lines.push('- [幕后暗流] 尚有未禀明动向正在暗中推进（明细已隐去，仅随本轮供叙事模型把握；正文不得剧透或让主角未卜先知）');
+      } else {
+        lines.push('- [主角未知·幕后暗流，仅幕后推进，严禁向主角或正文读者剧透] ' + courtPromptText(ev.title, 32) + phase + ': ' + courtPromptText(ev.fact || '暂无详情', 120) + (ev.next ? ('；下一步: ' + courtPromptText(ev.next, 72)) : ''));
+      }
+    });
+    lines.push('本轮推演要求: 按当前烈度 ' + lv + ' 的生态推进——' + meta.hint + ' 请只做自然铺垫与暗流推进，给玩家可介入的线索与选择；不要每轮自动加戏，不要自动改写任何数值。');
+    lines.push('</palace_ecology_inject>');
+    return lines.join('\n');
+  }
+  function buildCourtActionSentence(lv) {
+    if (lv >= 3) return '我于御书房密召暗卫与尚宫，查问六宫近日异动与宫外往来，不动声色地看清各宫盘算。';
+    if (lv >= 1) return '我命尚宫局呈上六宫近日请安、赏赐与侍寝记档，细察各宫动静，再决定今日往何处走动。';
+    return '我忙里偷闲入后宫走走，与诸位妃嫔闲话家常，听听各宫近来的心事与难处。';
+  }
+  function dispatchCourtInference() {
+    var pd = state.palaceData;
+    if (!pd || !pd.emperorUnlocked) { showDrawerToast('尚未称帝开启皇城宫卷。'); return; }
+    var raw = getCourtRaw();
+    if (!isCourtEcologyEnabled(raw)) { showDrawerToast('请先开启宫闱生态，再推演宫闱动向。'); return; }
+    var full = buildCourtEcologyInject(raw, false);
+    var display = buildCourtEcologyInject(raw, true);
+    var cmd = buildCourtActionSentence(getCourtIntensity(raw));
+    dispatchPalaceStoryAction({ title: '推演宫闱动向', userInput: cmd, storyInject: full, displayInject: display });
+    showDrawerToast('已将宫闱摘要挂到本轮 @D2，并填入可编辑行动句（未自动发送、未改数值）。');
+  }
+  function courtEmptyHtml(text) {
+    return '<div class="am-court-empty">' + escHtml(text) + '</div>';
+  }
+  function renderCourtFavorCard(raw) {
+    var favors = extractCourtFavors(raw);
+    var rows = favors.length ? favors.map(function (f, i) {
+      var roster = matchCourtRoster(f.name);
+      var rank = roster ? roster.rank : '未列宫籍';
+      var rankColor = roster ? getRankMeta(roster.rank).color : '#8b7355';
+      var place = roster ? (roster.palaceName + ' · ' + (roster.role === '主位' ? '主位' : '侧位')) : '未关联宫殿主位/侧位';
+      var score = f.score === null ? '—' : String(Math.round(f.score));
+      var pct = f.score === null ? 0 : Math.max(0, Math.min(100, Math.round(f.score)));
+      var reason = f.reason ? courtClip(f.reason, 180) : '暂无近期事由';
+      return '<div class="am-favor-row">'
+        + '<div class="am-favor-top"><span class="am-favor-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>'
+        + '<span class="am-favor-name">' + escHtml(f.name) + '</span>'
+        + '<span class="am-rank-badge" style="background:' + escHtml(rankColor) + '">' + escHtml(rank) + '</span>'
+        + '<span class="am-favor-place">' + escHtml(place) + '</span>'
+        + '<span class="am-favor-score"><b>' + escHtml(score) + '</b>' + (f.score === null ? '' : '<small>/100</small>') + '</span></div>'
+        + '<div class="am-favor-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="am-favor-reason">近期事由：' + escHtml(reason) + '</div>'
+        + '</div>';
+    }).join('') : courtEmptyHtml('宫闱生态已开启，暂无恩宠记录。翻牌、赏赐或委以协理六宫后，可由正文与变量更新写入。');
+    return '<section class="am-court-card"><div class="am-court-card-head"><h3 class="am-court-card-title">恩宠榜</h3><span class="am-court-card-sub">按恩宠值降序 · 关联真实宫籍位份</span></div>'
+      + '<div class="am-court-list">' + rows + '</div></section>';
+  }
+  function renderCourtRelationsCard(raw) {
+    var relations = extractCourtRelations(raw);
+    var factions = extractCourtFactions(raw);
+    var relHtml = relations.length ? relations.map(function (r) {
+      return '<div class="am-relation-row">'
+        + (r.pair ? '<div class="am-relation-pair">' + escHtml(r.pair) + '</div>' : '')
+        + (r.surface ? '<div class="am-relation-line"><span class="am-relation-key">表面往来：</span>' + escHtml(courtClip(r.surface, 180)) + '</div>' : '')
+        + (r.real ? '<div class="am-relation-line"><span class="am-relation-key">真实态度：</span>' + escHtml(courtClip(r.real, 180)) + '</div>' : '')
+        + (r.note ? '<div class="am-relation-line"><span class="am-relation-key">备注：</span>' + escHtml(courtClip(r.note, 180)) + '</div>' : '')
+        + '</div>';
+    }).join('') : courtEmptyHtml('暂无妃嫔关系记录。');
+    var facHtml = factions.length ? factions.map(function (f) {
+      return '<div class="am-faction-row">'
+        + '<div class="am-relation-pair">' + escHtml(f.name || '未名派系') + '</div>'
+        + (f.leader ? '<div class="am-relation-line"><span class="am-relation-key">核心：</span>' + escHtml(courtClip(f.leader, 120)) + '</div>' : '')
+        + (f.members ? '<div class="am-relation-line"><span class="am-relation-key">成员：</span>' + escHtml(courtClip(f.members, 180)) + '</div>' : '')
+        + (f.stance ? '<div class="am-relation-line"><span class="am-relation-key">立场与诉求：</span>' + escHtml(courtClip(f.stance, 180)) + '</div>' : '')
+        + '</div>';
+    }).join('') : courtEmptyHtml('暂无派系记录，派系可自然形成或瓦解。');
+    return '<section class="am-court-card"><div class="am-court-card-head"><h3 class="am-court-card-title">关系与派系</h3><span class="am-court-card-sub">表面往来 · 真实态度 · 自然聚散</span></div>'
+      + '<div class="am-court-subhead">妃嫔关系</div><div class="am-court-list">' + relHtml + '</div>'
+      + '<div class="am-court-subhead">宫闱派系</div><div class="am-court-list">' + facHtml + '</div></section>';
+  }
+  function renderCourtEventsCard(raw) {
+    var all = extractCourtEvents(raw);
+    var active = all.filter(function (ev) { return !ev.closed; });
+    var hiddenCount = active.filter(function (ev) { return !ev.known; }).length;
+    var rows = active.length ? active.slice(0, 24).map(function (ev) {
+      var phaseHtml = ev.phase ? '<span class="am-court-tag">' + escHtml(courtClip(ev.phase, 14)) + '</span>' : '';
+      if (!ev.known) {
+        return '<div class="am-event-row is-hidden"><div class="am-event-top"><span class="am-event-title">尚未禀明的暗流</span><span class="am-court-tag is-hidden">幕后暗流</span>' + phaseHtml + '</div>'
+          + '<div class="am-event-detail">此事主角尚未获知；待密报、人证或当场撞破后方可揭晓，此处不剧透明细。</div></div>';
+      }
+      return '<div class="am-event-row"><div class="am-event-top"><span class="am-event-title">' + escHtml(ev.title) + '</span><span class="am-court-tag is-known">已禀明</span>' + phaseHtml + '</div>'
+        + (ev.fact ? '<div class="am-event-detail">' + escHtml(courtClip(ev.fact, 300)) + '</div>' : '')
+        + (ev.next ? '<div class="am-event-detail"><span class="am-relation-key">下一步：</span>' + escHtml(courtClip(ev.next, 180)) + '</div>' : '')
+        + (ev.involved ? '<div class="am-event-detail"><span class="am-relation-key">相关：</span>' + escHtml(courtClip(ev.involved, 140)) + '</div>' : '')
+        + '</div>';
+    }).join('') : courtEmptyHtml('暂无在办事件。可在正文中自然发生，不必强行制造事端。');
+    var sub = active.length ? ('在办 ' + active.length + ' 项 · 已禀明 ' + (active.length - hiddenCount) + ' · 幕后 ' + hiddenCount) : '当前无在办事件';
+    if (active.length > 24) sub += ' · 仅列前24项';
+    return '<section class="am-court-card"><div class="am-court-card-head"><h3 class="am-court-card-title">在办事件</h3><span class="am-court-card-sub">' + escHtml(sub) + '</span></div>'
+      + '<div class="am-court-list">' + rows + '</div></section>';
+  }
+  function renderCourtArchiveCard(raw) {
+    var archive = extractCourtArchive(raw).slice().reverse();
+    var rows = archive.length ? archive.slice(0, 30).map(function (entry) {
+      return '<li class="am-archive-row"><div class="am-archive-head"><b>' + escHtml(entry.title || '宫闱实录') + '</b>'
+        + (entry.time ? '<span class="am-archive-time">' + escHtml(courtClip(entry.time, 36)) + '</span>' : '') + '</div>'
+        + (entry.text ? '<div class="am-archive-text">' + escHtml(courtClip(entry.text, 360)) + '</div>' : '') + '</li>';
+    }).join('') : '<li class="am-archive-row">' + courtEmptyHtml('暂无宫闱实录。事件完结后会凝练记入。') + '</li>';
+    return '<section class="am-court-card"><div class="am-court-card-head"><h3 class="am-court-card-title">宫闱实录</h3><span class="am-court-card-sub">事件完结后凝练归档</span></div>'
+      + '<ul class="am-timeline" style="max-height:310px">' + rows + '</ul></section>';
+  }
+  function renderCourtEcologyHtml() {
+    var raw = getCourtRaw();
+    var enabled = isCourtEcologyEnabled(raw);
+    var level = getCourtIntensity(raw);
+    var meta = getCourtIntensityMeta(level);
+    var switchHtml = '<button type="button" id="btnToggleCourtEcology" class="am-court-switch" role="switch" aria-checked="' + (enabled ? 'true' : 'false') + '">'
+      + '<span class="am-court-switch-track" aria-hidden="true"><span class="am-court-switch-thumb"></span></span><span>' + (enabled ? '已开启' : '未开启') + '</span></button>';
+    var levelOpts = COURT_INTENSITY_META.map(function (m) {
+      return '<option value="' + m.level + '"' + (m.level === level ? ' selected' : '') + '>' + m.level + ' ' + escHtml(m.name) + '</option>';
+    }).join('');
+    var head = '<div class="am-court-head">'
+      + '<div><div class="am-court-kicker">皇城 · 宫闱生态</div><h3 class="am-court-title">恩宠、关系与宫闱风云</h3>'
+      + '<p class="am-court-desc">恩宠只记宫廷际遇，不改人物好感、堕落值与正式唐制位份；幕后未知事件只作暗线推演，不在正文直接剧透。</p></div>'
+      + '<div class="am-court-controls">'
+      + '<div class="am-court-field"><span>宫闱生态</span>' + switchHtml + '</div>'
+      + '<label class="am-court-field"><span>烈度</span><select id="selCourtIntensity" class="am-select" aria-label="宫闱烈度"' + (enabled ? '' : ' disabled') + '>' + levelOpts + '</select></label>'
+      + '<button type="button" class="am-btn is-primary am-court-infer-btn" id="btnCourtInfer"' + (enabled ? '' : ' disabled') + ' title="仅本次手动将宫闱紧凑摘要经 @D2 注入，并向聊天输入框填入一句可编辑行动句">' + ico('scroll') + '推演宫闱动向</button>'
+      + '<span class="am-court-hint">仅手动触发 · 不常驻 · 每轮不自动注水<br>' + escHtml(meta.hint) + '</span>'
+      + '</div></div>';
+    if (!enabled) {
+      var offText = raw
+        ? '宫闱生态已关闭，既有恩宠、事件与实录仍保留在存档中。点击上方开关即可继续；关闭期间不读取、不推演、不注入任何宫闱内容，也不会改动宫殿、暗道与辖地。'
+        : '老存档尚未启用宫闱生态。点击上方开关即可新建恩宠、关系、派系、事件与实录记录；原有宫殿、暗道与辖地原样保留，不会被覆盖。开启前不读取、不推演、不注入任何宫闱内容。';
+      return '<div class="am-court-shell">' + head + '<div class="am-court-off"><strong>未开启 · 宫闱生态</strong><span>' + escHtml(offText) + '</span></div></div>';
+    }
+    return '<div class="am-court-shell">' + head
+      + '<div class="am-court-grid">' + renderCourtFavorCard(raw) + renderCourtRelationsCard(raw) + renderCourtEventsCard(raw) + renderCourtArchiveCard(raw) + '</div>'
+      + '</div>';
+  }
+
   var state = {
     view: 'world',
     currentCityId: 'changan',
@@ -1567,6 +2521,7 @@
     confirmAction: '',
     confirmTimer: null,
     palaceData: loadPalaceData(),
+    currentStat: null,
     showModern: true,
     layers: { provinces: true, canal: true, silk: true, frontier: true, assets: true },
     scale: 1,
@@ -1588,9 +2543,8 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.6/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.6/ancient-atlas/assets/',
-    'https://raw.githubusercontent.com/yizichen123/shenhaojiaoben/main/ancient-atlas/assets/'
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.8/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@v1.8.8/ancient-atlas/assets/'
   ];
   var v3 = {
     ready: false, loading: false, extent: 4096,
@@ -3593,6 +4547,166 @@ function readAtlasPaths(map) {
     floatToastTimer = setTimeout(function () { box.classList.remove('is-show'); }, msg.length > 55 ? 8500 : 4200);
   }
 
+  // ===== v1.8.8 盛唐市井活商机与只读参考行情（只读 stat_data，不扣款、不写 MVU） =====
+  var CITY_MARKET_KEYS = ['米粮', '官盐', '绢布', '肉蔬', '雇工', '运脚'];
+  var CITY_MARKET_KEYWORDS = ['断运', '漕运', '灾荒', '旱涝', '战事', '边市', '税令'];
+  var CITY_MARKET_BADGE_META = {
+    '缺': { key: 'short', rank: 4 },
+    '↑偏紧': { key: 'tight', rank: 3 },
+    '稳': { key: 'stable', rank: 2 },
+    '↓充裕': { key: 'ample', rank: 1 }
+  };
+
+  function collectTextStrings(v, out, depth) {
+    if (v === null || v === undefined || depth > 7 || out.length > 160) return;
+    if (typeof v === 'string') { var t = v.trim(); if (t) out.push(t); return; }
+    if (typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach(function (x) { collectTextStrings(x, out, depth + 1); }); return; }
+    Object.keys(v).forEach(function (k) {
+      if (k === 'id' || k === '编号') return;
+      collectTextStrings(v[k], out, depth + 1);
+    });
+  }
+  function isActiveWorldEvent(ev) {
+    if (ev === null || ev === undefined) return false;
+    if (typeof ev === 'string') return !!ev.trim();
+    if (typeof ev !== 'object' || Array.isArray(ev)) return false;
+    if (ev.已结束 === true || ev.已完结 === true || ev.活跃 === false) return false;
+    var st = String(ev.阶段 || ev.状态 || '').trim();
+    if (/已收束|已取消|已完结|已结束|完结|取消|终止/.test(st)) return false;
+    return true;
+  }
+  function collectActiveWorldEventTexts() {
+    var texts = [], seen = Object.create(null), eventCount = 0;
+    var st = state.currentStat;
+    if (!st || typeof st !== 'object') return { texts: texts, eventCount: 0 };
+    var world = st.世界运行;
+    if (!world || typeof world !== 'object') return { texts: texts, eventCount: 0 };
+    function pushEvent(ev, kind) {
+      var active = kind === '事件' ? isActiveWorldEvent(ev) : (isActiveWorldEvent(ev) || typeof ev === 'string');
+      if (!active) return;
+      eventCount++;
+      var arr = [];
+      collectTextStrings(ev, arr, 0);
+      arr.forEach(function (t) { if (!seen[t]) { seen[t] = 1; texts.push(t); } });
+    }
+    ['事件', '活跃事件', '当前事件'].forEach(function (key) {
+      var bucket = world[key];
+      if (typeof bucket === 'string') { pushEvent(bucket, key); return; }
+      if (Array.isArray(bucket)) { bucket.forEach(function (ev) { pushEvent(ev, key); }); return; }
+      if (isPlainObj(bucket)) {
+        Object.keys(bucket).forEach(function (k) { pushEvent(bucket[k], key); });
+      }
+    });
+    return { texts: texts, eventCount: eventCount };
+  }
+  function scanCityMarketSignals() {
+    var collected = collectActiveWorldEventTexts();
+    var texts = collected.texts;
+    var joined = texts.join('\n');
+    var found = Object.create(null), keywords = [];
+    CITY_MARKET_KEYWORDS.forEach(function (kw) {
+      if (joined.indexOf(kw) >= 0) { found[kw] = true; keywords.push(kw); }
+    });
+    var stateMap = Object.create(null);
+    CITY_MARKET_KEYS.forEach(function (cat) { stateMap[cat] = { badges: [], signals: [] }; });
+    function applySignal(cat, badge, kw) {
+      var slot = stateMap[cat];
+      if (!slot) return;
+      if (slot.badges.indexOf(badge) < 0) slot.badges.push(badge);
+      if (slot.signals.indexOf(kw) < 0) slot.signals.push(kw);
+    }
+    var rules = [
+      { kw: '断运', effects: { '米粮': '↑偏紧', '官盐': '↑偏紧', '绢布': '↑偏紧', '运脚': '缺' } },
+      { kw: '灾荒', effects: { '米粮': '缺', '肉蔬': '↑偏紧' } },
+      { kw: '旱涝', effects: { '米粮': '↑偏紧', '肉蔬': '↑偏紧' } },
+      { kw: '战事', effects: { '官盐': '↑偏紧', '绢布': '↑偏紧', '雇工': '↑偏紧', '运脚': '↑偏紧' } },
+      { kw: '边市', effects: { '绢布': '↑偏紧', '运脚': '↑偏紧' } },
+      { kw: '税令', effects: { '官盐': '↑偏紧', '绢布': '↑偏紧', '雇工': '↑偏紧', '运脚': '↑偏紧' } }
+    ];
+    rules.forEach(function (rule) {
+      if (!found[rule.kw]) return;
+      Object.keys(rule.effects).forEach(function (cat) { applySignal(cat, rule.effects[cat], rule.kw); });
+    });
+    if (found['漕运']) {
+      var chaoTexts = texts.filter(function (t) { return t.indexOf('漕运') >= 0; });
+      var negRe = /断|阻|停|塞|绝|废|滞|延误|漂没|灾|涸|浅|不通|失期|积压|瘫痪|吃紧/;
+      var posRe = /畅通|顺行|直达|抵港|到港|满载|丰产|丰收|开仓|充裕|运抵|疏通|正常|平稳|源源/;
+      var chaoNeg = chaoTexts.some(function (t) { return negRe.test(t); });
+      var chaoPos = chaoTexts.some(function (t) { return posRe.test(t); });
+      var chaoEffects = chaoNeg
+        ? { '米粮': '↑偏紧', '官盐': '↑偏紧', '运脚': '↑偏紧' }
+        : (chaoPos ? { '米粮': '↓充裕', '官盐': '↓充裕', '运脚': '↓充裕' } : { '米粮': '稳' });
+      Object.keys(chaoEffects).forEach(function (cat) { applySignal(cat, chaoEffects[cat], '漕运'); });
+    }
+    var byCategory = {};
+    CITY_MARKET_KEYS.forEach(function (cat) {
+      var badges = stateMap[cat].badges.slice().sort(function (a, b) {
+        return CITY_MARKET_BADGE_META[b].rank - CITY_MARKET_BADGE_META[a].rank;
+      });
+      var chosen = badges[0] || '稳';
+      byCategory[cat] = { badge: chosen, meta: CITY_MARKET_BADGE_META[chosen], signals: stateMap[cat].signals };
+    });
+    return { eventCount: collected.eventCount, keywords: keywords, byCategory: byCategory };
+  }
+  function splitMarketBias(raw) {
+    var s = String(raw === null || raw === undefined ? '' : raw).trim();
+    var idx = s.indexOf('·');
+    if (idx < 0) idx = s.indexOf('：');
+    if (idx < 0) idx = s.indexOf(':');
+    if (idx < 0) return { bias: s || '暂无参考', reason: '暂无本地参考。' };
+    return { bias: s.slice(0, idx).trim() || '暂无参考', reason: s.slice(idx + 1).trim() || '暂无本地参考。' };
+  }
+  function buildCityActionSentence(rawHook) {
+    var s = String(rawHook === null || rawHook === undefined ? '' : rawHook).trim();
+    if (!s) return '';
+    if (!/^我/.test(s)) s = '我' + s;
+    if (!/[。！？!?…]$/.test(s)) s += '。';
+    return s;
+  }
+  function buildCityLifeHtml(city) {
+    if (!city || city.kind === 'foreign') return '';
+    var scene = String(city.scene || '').trim();
+    var hot = Array.isArray(city.hotTrades) ? city.hotTrades.map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 8) : [];
+    var hooks = Array.isArray(city.tryHooks) ? city.tryHooks.map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 2) : [];
+    var bias = isPlainObj(city.marketBias) ? city.marketBias : {};
+    if (!scene && !hot.length && !hooks.length && !Object.keys(bias).length) return '';
+    var market = scanCityMarketSignals();
+    var hotHtml = hot.map(function (t) { return '<span class="am-trade-pill">' + escHtml(t) + '</span>'; }).join('');
+    var tryHtml = hooks.map(function (h, idx) {
+      var sentence = buildCityActionSentence(h);
+      return '<button type="button" class="am-try-btn" data-city-id="' + escHtml(city.id || '') + '" data-city-try="' + idx + '" title="' + escHtml(sentence) + '">'
+        + '<span class="am-try-seal">不妨一试</span><span class="am-try-text">' + escHtml(sentence) + '</span></button>';
+    }).join('');
+    var bazaar = '<section class="am-bazaar-card" aria-label="市井小景与热行当">'
+      + '<div class="am-city-block-k"><h3 class="am-city-block-title">市井小景 · 热行当 · 不妨一试</h3><span class="am-city-block-note">点选只填入输入框，不自动发送</span></div>'
+      + (scene ? '<p class="am-bazaar-scene">' + escHtml(scene) + '</p>' : '')
+      + (hotHtml ? '<div class="am-trade-row"><span class="am-trade-label">热行当</span>' + hotHtml + '</div>' : '')
+      + (tryHtml ? '<div class="am-try-list">' + tryHtml + '</div>' : '<div class="am-court-empty">此地暂无现成行动引子，可自由在城中寻访。</div>')
+      + '</section>';
+    var rowsHtml = CITY_MARKET_KEYS.map(function (cat) {
+      var parsed = splitMarketBias(bias[cat]);
+      var sig = market.byCategory[cat] || { badge: '稳', meta: CITY_MARKET_BADGE_META['稳'], signals: [] };
+      var sigText = sig.signals.length ? ('活跃事件信号：' + sig.signals.join('、')) : '当前活跃事件未见直接信号';
+      return '<div class="am-market-item">'
+        + '<div class="am-market-head"><span class="am-market-name">' + escHtml(cat) + '</span>'
+        + '<span class="am-market-badge" data-market-state="' + sig.meta.key + '" title="' + escHtml(sigText) + '" aria-label="' + escHtml(cat + '动态参考：' + sig.badge + '，' + sigText) + '">' + escHtml(sig.badge) + '</span></div>'
+        + '<div class="am-market-bias">' + escHtml(parsed.bias) + '</div>'
+        + '<div class="am-market-reason">' + escHtml(parsed.reason) + '</div>'
+        + '</div>';
+    }).join('');
+    var signalSummary = market.eventCount
+      ? ('已扫描 ' + market.eventCount + ' 项世界运行活跃事件' + (market.keywords.length ? ('，检出：' + market.keywords.join('、')) : '，未检出指定关键词'))
+      : '当前世界运行暂无活跃事件，六类动态均记「稳」';
+    var marketBlock = '<section class="am-market-card" aria-label="本地参考行情卡">'
+      + '<div class="am-city-block-k"><h3 class="am-city-block-title">本地参考行情卡</h3><span class="am-city-block-note">静态地方偏置 × 当前活跃事件</span></div>'
+      + '<p class="am-market-meta">' + escHtml(signalSummary) + '</p>'
+      + '<div class="am-market-grid">' + rowsHtml + '</div>'
+      + '<div class="am-market-foot"><span class="am-market-readonly">只读参考</span>参考行情，实际成交以在地问价为准</div>'
+      + '</section>';
+    return '<div class="am-city-life">' + bazaar + marketBlock + '</div>';
+  }
+
   function renderPalaceSvg() {
     var m = getMetrics();
     var ts = m.baseScale * state.scale;
@@ -3868,6 +4982,7 @@ function readAtlasPaths(map) {
       + '</div>'
       + '<div class="bar-grp">'
       + '<button type="button" class="am-btn' + (state.drawOpen ? ' is-on' : '') + '" id="btnToggleDraw">' + ico('dice') + '翻牌</button>'
+      + '<button type="button" class="am-btn" id="btnOpenHaremEcology" title="打开皇城宫卷的宫闱生态分栏">' + ico('crown') + '宫闱</button>'
       + '<button type="button" class="am-btn' + (state.palaceSwapFrom ? ' is-on' : '') + '" id="btnPalaceSwap">' + ico('swap') + swapLabel + '</button>'
       + '<input type="text" id="inpPalaceSearch" class="am-input" style="min-width:96px;width:118px;padding:3px 7px;font-size:11.5px" placeholder="搜索宫殿或备注" value="' + escHtml(state.palaceSearch) + '">'
       + '<span class="am-more-wrap">'
@@ -3969,8 +5084,28 @@ function readAtlasPaths(map) {
     var curRef = pg.id + ':' + pl.id;
     var b = pg.buildings && pg.buildings[pl.id];
     var aiSummary = buildAiPalaceSummary();
+    var subTab = state.palaceSubTab || 'overview';
+
+    function palaceSegBarHtml(tunnelCnt) {
+      return '<div class="am-seg-bar">'
+        + '<button type="button" class="am-seg-btn' + (subTab === 'overview' ? ' is-on' : '') + '" data-psub="overview">' + ico('palace') + '概览与住客</button>'
+        + '<button type="button" class="am-seg-btn' + (subTab === 'event' ? ' is-on' : '') + '" data-psub="event">' + ico('key') + '暗道与宴游' + (tunnelCnt ? (' (' + tunnelCnt + ')') : '') + '</button>'
+        + '<button type="button" class="am-seg-btn' + (subTab === 'edit' ? ' is-on' : '') + '" data-psub="edit">' + ico('edit') + '改建与备注</button>'
+        + '<button type="button" class="am-seg-btn' + (subTab === 'log' ? ' is-on' : '') + '" data-psub="log">' + ico('scroll') + '碑记与同步</button>'
+        + '<button type="button" class="am-seg-btn' + (subTab === 'harem' ? ' is-on' : '') + '" data-psub="harem">' + ico('crown') + '宫闱</button>'
+        + '</div>';
+    }
 
     if (!b) {
+      if (subTab === 'harem') {
+        drawer.innerHTML = '<div class="am-drawer-head">'
+          + '<div class="am-drawer-title">' + ico('crown') + '<span>宫闱 · ' + escHtml(state.palaceData.complexName || '大晟皇城 · 内廷后宫') + '</span>'
+          + '<span class="am-tag">第 ' + escHtml(pg.name || '后宫卷') + '</span></div>'
+          + '<div class="bar-grp">' + fsCloseBtn + '</div></div>'
+          + palaceSegBarHtml(0) + renderCourtEcologyHtml();
+        syncFsDrawerVis();
+        return;
+      }
       var curNew = {
         name: '', motto: '', style: pg.template === 'spring' ? 'hot_spring' : (pg.template === 'lake' ? 'waterside' : (pg.template === 'bamboo' ? 'secret_chamber' : 'palace')),
         luxury: 'medium', access: 'token', mode: 'residence', tags: [], note: '', pinNote: false
@@ -3986,7 +5121,6 @@ function readAtlasPaths(map) {
     var silver = calcPalaceSilver(b.style, b.luxury || 'medium');
     var tunnels = getTunnelsForRef(curRef);
     var departTunnels = tunnels.filter(function (x) { return x.canGo; });
-    var subTab = state.palaceSubTab || 'overview';
 
     // 顶部极简统一入口：只有清晰的「🏮 明面摆驾前往此宫」与（若有暗道）「🗝 走暗道前往」——绝不再出现模棱两可的碎按钮！
     var headerHtml = '<div class="am-drawer-head">'
@@ -4003,13 +5137,8 @@ function readAtlasPaths(map) {
               : ''))
       + fsCloseBtn + '</div></div>';
 
-    // 4 段现代分段页签（全部修复可正常切换！）
-    var segBar = '<div class="am-seg-bar">'
-      + '<button type="button" class="am-seg-btn' + (subTab === 'overview' ? ' is-on' : '') + '" data-psub="overview">' + ico('palace') + '概览与住客</button>'
-      + '<button type="button" class="am-seg-btn' + (subTab === 'event' ? ' is-on' : '') + '" data-psub="event">' + ico('key') + '暗道与宴游' + (tunnels.length ? (' (' + tunnels.length + ')') : '') + '</button>'
-      + '<button type="button" class="am-seg-btn' + (subTab === 'edit' ? ' is-on' : '') + '" data-psub="edit">' + ico('edit') + '改建与备注</button>'
-      + '<button type="button" class="am-seg-btn' + (subTab === 'log' ? ' is-on' : '') + '" data-psub="log">' + ico('scroll') + '碑记与同步</button>'
-      + '</div>';
+    // 5 段现代分段页签：概览 / 暗道宴游 / 改建 / 碑记 / 宫闱生态
+    var segBar = palaceSegBarHtml(tunnels.length);
 
     var bodyHtml = '';
     var roster = getPalaceRoster();
@@ -4158,6 +5287,8 @@ function readAtlasPaths(map) {
       bodyHtml = '<div class="am-grid">' + tunnelBox + banquetBox + '</div>';
     } else if (subTab === 'edit') {
       bodyHtml = buildPalaceFormHtml(false, b, pg, pl, curRef, fsCloseBtn, true);
+    } else if (subTab === 'harem') {
+      bodyHtml = renderCourtEcologyHtml();
     } else {
       var logsHtml = (b.logs || []).slice().reverse().map(function (lg) {
         return '<li><b>[' + escHtml(lg.t) + ']</b> ' + escHtml(lg.text) + '</li>';
@@ -4325,6 +5456,7 @@ function readAtlasPaths(map) {
       var vDesc = vLeg ? vLeg.desc : (vpObj ? ([vpObj.country, vpObj.region, vpObj.kind, vpObj.port ? '海贸大港' : ''].filter(Boolean).join(' · ') + (vpObj.seas && vpObj.seas.length ? ('，临近' + vpObj.seas.join('、')) : '') + '。') : (v3Sel.name + ' · ' + (v3Sel.group || '天下疆域') + '。'));
       var vSpec = vLeg ? vLeg.specialty : (vpObj && vpObj.port ? '海陆商舶转运、地方织造与土产互市' : '地方粮盐、手工业与商旅驿站');
       var vPrice = vLeg ? vLeg.price : ('当前归属：' + (v3.occupiedLands.get(vLKey) || (vpObj && vpObj.country) || v3Sel.name || '未定'));
+      var vCityLife = vLeg ? buildCityLifeHtml(vLeg) : '';
       drawer.innerHTML = '<div class="am-drawer-head">'
         + '<div class="am-drawer-title"><span>' + escHtml(v3Sel.name) + (vMod ? '（今 ' + escHtml(vMod) + '）' : '') + '</span>'
         + (vpObj && vpObj.country ? '<span class="am-tag">' + escHtml(vpObj.country) + '</span>' : '')
@@ -4335,7 +5467,7 @@ function readAtlasPaths(map) {
         + '<div class="am-box"><div class="am-box-k">行市物价与本城动态</div>' + escHtml(vPrice)
         + (vAssets.length ? '<br><b style="color:var(--am-gold)">◆ 名下本城产业：</b>' + escHtml(vAssets.join('、')) : '')
         + (vEvt ? '<br><b style="color:var(--am-canal)">◉ 天下风闻：</b>' + escHtml(vEvt) : '')
-        + '</div></div>' + vRouteHtml + '<div class="am-toast" id="amToast"></div>';
+        + '</div></div>' + vCityLife + vRouteHtml + '<div class="am-toast" id="amToast"></div>';
       var dOccBtn = doc.getElementById('btnDrawerV3Occupy');
       if (dOccBtn && vLKey) dOccBtn.onclick = function () {
         if (v3.occupiedLands.get(vLKey) === v3.factionName) v3.occupiedLands.delete(vLKey);
@@ -4360,31 +5492,32 @@ function readAtlasPaths(map) {
     var headBtns = (target.id === 'changan' && unlockedNow ? '<button type="button" class="am-btn is-primary" id="btnEnterPalace">' + ico('palace') + '进入皇城后宫</button>' : '') + fsCloseBtn;
 
     var routeHtml = '';
+    var cityLifeLegacy = buildCityLifeHtml(target);
     if (isHere) {
-      routeHtml = '<div class="am-route-bar"><span><b>吾身当前所在（' + target.name + ' · 今' + target.modern + '）</b>。可点选任意大晟州府或域外名邦测算水陆丝路行程。</span></div>';
+      routeHtml = '<div class="am-route-bar"><span><b>吾身当前所在（' + escHtml(target.name) + ' · 今' + escHtml(target.modern) + '）</b>。可点选任意大晟州府或域外名邦测算水陆丝路行程。</span></div>';
     } else if (route) {
       var isOverseas = target.kind === 'foreign';
       var goCmd = '我决定整顿行装自【' + NODE_MAP[state.currentCityId].short + '】' + (isOverseas ? '遣商舶/启程远行前往域外【' : '启程前往【') + target.name + '（今' + target.modern + '）】，沿「' + route.routeDesc + '」而行（全程约 ' + route.li + ' 里，常规需 ' + route.minDays + '~' + route.maxDays + ' 日，请按古朝实际水陆与海贸时差推进，勿瞬移抵达）。';
       routeHtml = '<div class="am-route-bar">'
         + '<div style="flex:1;min-width:220px">'
-        + '<div><b>' + (isOverseas ? '丝路海贸路引：' : '水陆路引：') + '</b>' + route.routeDesc + '</div>'
+        + '<div><b>' + (isOverseas ? '丝路海贸路引：' : '水陆路引：') + '</b>' + escHtml(route.routeDesc) + '</div>'
         + '<div style="margin-top:3px;opacity:.88">全程约 <b>' + route.li + '</b> 里 · 轻骑快船 <b>' + route.minDays + '</b> 日 / 寻常舟车商队 <b>' + route.maxDays + '</b> 日 · 预估旅费盘缠 <b>' + route.silver + ' 两官银</b>（货运约 ' + route.cargoWen + ' 文/百斤）</div>'
         + '</div>'
-        + '<button type="button" class="am-btn is-primary" data-go-cmd="' + goCmd.replace(/"/g, '&quot;') + '">' + (isOverseas ? '' + ico('compass') + '启程远行' : '' + ico('compass') + '启程前往') + '</button>'
+        + '<button type="button" class="am-btn is-primary" data-go-cmd="' + escHtml(goCmd) + '">' + (isOverseas ? '' + ico('compass') + '启程远行' : '' + ico('compass') + '启程前往') + '</button>'
         + '</div>';
     }
 
     drawer.innerHTML = '<div class="am-drawer-head">'
-      + '<div class="am-drawer-title"><span>' + target.name + '（今 ' + target.modern + '）</span>'
-      + '<span class="am-tag">' + target.dao + '</span>'
+      + '<div class="am-drawer-title"><span>' + escHtml(target.name) + '（今 ' + escHtml(target.modern) + '）</span>'
+      + '<span class="am-tag">' + escHtml(target.dao) + '</span>'
       + '<span class="am-tag">' + (target.kind === 'capital' ? '大晟都会' : (target.kind === 'foreign' ? '域外名邦' : (target.kind === 'frontier' ? '边镇都护' : '州府重镇'))) + '</span>'
       + '</div><div class="bar-grp">' + headBtns + '</div></div>'
       + '<div class="am-grid">'
-      + '<div class="am-box"><div class="am-box-k">形胜与风物</div>' + target.desc + '<br><span style="opacity:.86">特产：' + target.specialty + '</span></div>'
-      + '<div class="am-box"><div class="am-box-k">行市物价与本城动态</div>' + target.price
-      + (assets.length ? '<br><b style="color:var(--am-gold)">◆ 名下本城产业：</b>' + assets.join('、') : '')
-      + (evt ? '<br><b style="color:var(--am-canal)">◉ 天下风闻：</b>' + evt : '')
-      + '</div></div>' + routeHtml + '<div class="am-toast" id="amToast"></div>';
+      + '<div class="am-box"><div class="am-box-k">形胜与风物</div>' + escHtml(target.desc) + '<br><span style="opacity:.86">特产：' + escHtml(target.specialty) + '</span></div>'
+      + '<div class="am-box"><div class="am-box-k">行市物价与本城动态</div>' + escHtml(target.price)
+      + (assets.length ? '<br><b style="color:var(--am-gold)">◆ 名下本城产业：</b>' + escHtml(assets.join('、')) : '')
+      + (evt ? '<br><b style="color:var(--am-canal)">◉ 天下风闻：</b>' + escHtml(evt) : '')
+      + '</div></div>' + cityLifeLegacy + routeHtml + '<div class="am-toast" id="amToast"></div>';
     syncFsDrawerVis();
   }
 
@@ -4855,7 +5988,11 @@ function readAtlasPaths(map) {
     }
   });
   doc.getElementById('amInjectSheet').addEventListener('click', function (e) {
-    if (e.target.closest('#btnRefillInjectCmd') && state.lastDispatch) { try { if (hostApi && typeof hostApi.fillInput === 'function') hostApi.fillInput(state.lastDispatch.userInput); } catch (_eRf) {} showDrawerToast('已重新填入酒馆输入框。'); return; }
+    if (e.target.closest('#btnRefillInjectCmd') && state.lastDispatch) {
+      var refilled = fillAtlasInput(state.lastDispatch.userInput);
+      showDrawerToast(refilled ? '已重新填入酒馆输入框。' : '未检测到可用的酒馆输入框。');
+      return;
+    }
     if (e.target.closest('#btnCloseInjectSheet')) { state.lastDispatch = null; renderInjectSheet(); }
   });
   doc.getElementById('btnCloseToast').addEventListener('click', function () {
@@ -4962,6 +6099,14 @@ function readAtlasPaths(map) {
       state.palaceMoreOpen = !state.palaceMoreOpen;
       var mm = doc.getElementById('amPalaceMoreMenu');
       if (mm) mm.classList.toggle('is-open', state.palaceMoreOpen);
+      return;
+    }
+    if (e.target.closest('#btnOpenHaremEcology')) {
+      state.palaceMoreOpen = false;
+      state.modalMode = '';
+      state.palaceSubTab = 'harem';
+      state.fsDrawerOpen = true;
+      renderDrawer();
       return;
     }
     state.palaceMoreOpen = false;
@@ -5438,6 +6583,10 @@ function readAtlasPaths(map) {
   }
 
   doc.getElementById('amDrawer').addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'selCourtIntensity') {
+      setCourtIntensity(e.target.value);
+      return;
+    }
     if (e.target && e.target.id === 'selMgrArchive' && e.target.value) {
       var inp = doc.getElementById('inpPalaceMgrName');
       if (inp) inp.value = e.target.value;
@@ -5466,6 +6615,23 @@ function readAtlasPaths(map) {
   });
 
   doc.getElementById('amDrawer').addEventListener('click', function (e) {
+    var cityTryBtn = e.target.closest('[data-city-try]');
+    if (cityTryBtn) {
+      var cityId = cityTryBtn.getAttribute('data-city-id') || '';
+      var cityTryIdx = Number(cityTryBtn.getAttribute('data-city-try'));
+      var cityTryNode = NODE_MAP[cityId];
+      var rawCityHook = (cityTryNode && Array.isArray(cityTryNode.tryHooks)) ? cityTryNode.tryHooks[cityTryIdx] : '';
+      var cityActionSentence = buildCityActionSentence(rawCityHook);
+      if (cityActionSentence) {
+        var cityFilled = fillAtlasInput(cityActionSentence);
+        showDrawerToast(cityFilled
+          ? '已将第一人称行动句填入酒馆聊天输入框，可修改后再发送（未自动发送、未扣款、未修改变量）。'
+          : '未检测到可用的酒馆输入框；未发送消息、未扣款、未修改变量。');
+      }
+      return;
+    }
+    if (e.target.closest('#btnToggleCourtEcology')) { toggleCourtEcology(); return; }
+    if (e.target.closest('#btnCourtInfer')) { dispatchCourtInference(); return; }
     if (e.target.closest('#btnFsCollapseDrawer') || e.target.closest('#btnCancelCrown')) { state.modalMode = ''; state.fsDrawerOpen = false; syncFsDrawerVis(); return; }
     if (e.target.closest('#btnConfirmCrown')) {
       var dynEl = doc.getElementById('inpCrownDynasty');
@@ -5801,6 +6967,7 @@ function readAtlasPaths(map) {
   var atlasBooted = false;
   function applyStatToAtlas(stat) {
     if (!stat || typeof stat !== 'object') return;
+    state.currentStat = stat;
     var ck = getAtlasChatKey();
     if (state.loadedChatKey && state.loadedChatKey !== ck) {
       state.loadedChatKey = ck;
@@ -5968,7 +7135,7 @@ function readAtlasPaths(map) {
   }
 
   var bundle = {
-    version: 'v1.7.15',
+    version: 'v1.8.8',
     css: ATLAS_CSS,
     html: ATLAS_HTML,
     mountInto: mountInto

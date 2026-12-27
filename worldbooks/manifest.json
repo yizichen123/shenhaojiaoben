@@ -1,0 +1,22 @@
+{
+  "version": "v1.8.11",
+  "totalOriginal": 360,
+  "coreCount": 145,
+  "packs": {
+    "douluo": {
+      "count": 130,
+      "bytes": 534072,
+      "sha256": "c9d9f90fa1a1d25d224353a06f50f984b3cf9e04abc7293febf83ea07c4bee3a"
+    },
+    "fanfic": {
+      "count": 54,
+      "bytes": 470441,
+      "sha256": "e27a5226f0e98ec48a09a87bf96b1f185bc5b099d013ce54d3c1941bce87f099"
+    },
+    "races": {
+      "count": 31,
+      "bytes": 120188,
+      "sha256": "d51c9bbe572b051b91d5c540dcab8ab3e896e12210784fc36d797c5fe850c8e9"
+    }
+  }
+}

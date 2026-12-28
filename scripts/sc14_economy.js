@@ -30,6 +30,11 @@ var ThomasEconomy=(function(){
       {code:'XX_TAEL',name:'纹银',unit:'两纹银',symbol:'两银',rate:1000},
       {code:'XX_COPPER',name:'铜钱',unit:'文铜钱',symbol:'文',rate:1}
     ],
+    desert_stalker:[
+      {code:'DS_GOLD',name:'金币',unit:'枚金币',symbol:'金币',rate:1000},
+      {code:'DS_SILVER',name:'银币',unit:'枚银币',symbol:'银币',rate:100},
+      {code:'DS_COPPER',name:'铜币',unit:'枚铜币',symbol:'铜币',rate:10}
+    ],
     neolithic:[
       {code:'NE_SHELL',name:'海贝',unit:'枚海贝',symbol:'海贝',rate:100},
       {code:'NE_SALT',name:'精盐块',unit:'块精盐',symbol:'盐块',rate:1000},
@@ -298,15 +303,139 @@ var ThomasEconomy=(function(){
       catch(error){var st=state(S);st.处理记录[token]={结果:'未应用',说明:error.message};S.经济系统=st}
     }return S;
   }
+
+  function ecoNormText(v){return text(v,1200).normalize('NFKC').toLowerCase().replace(/[\s，。、；：！？“”"'‘’（）()\[\]【】《》·,.!?;:\-—_]/g,'');}
+  function ecoProofMatches(body,proof){
+    if(!body||!proof||proof.length<4)return false;
+    if(body.includes(proof))return true;
+    var nb=ecoNormText(body),np=ecoNormText(proof);
+    return np.length>=3&&nb.includes(np);
+  }
+  function resolvePerson(S,rawId){
+    var s=text(rawId,180);if(!s)throw Error('对象姓名不能为空');
+    var all=people(S);
+    var exact=all.find(function(x){return x.key===s;});
+    if(exact)return exact;
+    var byName=all.filter(function(x){return x.name===s;});
+    if(byName.length===1)return byName[0];
+    if(byName.length>1)throw Error('人物档案中存在重名「'+s+'」，请填写完整档案键');
+    throw Error('人物档案不存在：'+s);
+  }
+  function ensureNpcWallet(S,peerKey,reason){
+    var st=state(S);
+    if(!st.人物财务[peerKey]){
+      st.人物财务[peerKey]={存款:null,资产:{},资料性质:'未知',来源说明:text(reason||'仅登记实际发生的钱物变化',240),初始化时间:stamp(S),初始化完成:false,已知入账:0};
+      S.经济系统=st;
+    }else if(!st.人物财务[peerKey].资产||typeof st.人物财务[peerKey].资产!=='object'){
+      st.人物财务[peerKey].资产={};
+      S.经济系统=st;
+    }
+    return st.人物财务[peerKey];
+  }
+  function applyPlotGift(S,e,token,proof,context){
+    var peer=resolvePerson(S,e.对象);
+    if(!proof.includes(peer.name)&&!ecoNormText(proof).includes(ecoNormText(peer.name)))throw Error('赠与依据需包含接收方姓名');
+    var st=state(S);
+    var evId=e.事件编号!==undefined&&e.事件编号!==null&&String(e.事件编号).trim()?key(String(e.事件编号).trim()):token;
+    var receipt='plotgift.'+evId;
+    if(st.收支记录[receipt])return false;
+    var mode=text(e.赠与方式||e.方式,30);
+    var deductUser=e.扣减主角现金===true&&!(context&&context.cashPatched);
+    var assetKey=text(e.资产键,180);
+    var info=obj(e.资产信息||e.物品||e.资产);
+    var hasUserAsset=assetKey&&Object.hasOwn(obj(obj(S.user).名下资产),assetKey);
+    if(mode==='转赠已有资产'||(!mode&&hasUserAsset)){
+      if(!hasUserAsset)throw Error('主角名下未找到待转赠资产：'+assetKey);
+      var raw=S.user.名下资产[assetKey],a=holding(raw,assetKey);
+      var ratio=a.类型==='公司股权'?num(e.持有比例===undefined?a.持有比例:e.持有比例,0.01,a.持有比例,false):100;
+      if(round(ratio)!==ratio)throw Error('转让股份比例最多保留两位小数');
+      ensureNpcWallet(S,peer.key,'剧情赠与入账');
+      var movedVal=Math.round(a.估值*ratio/a.持有比例);
+      if(a.类型==='公司股权'&&ratio<a.持有比例){
+        var remRatio=round(a.持有比例-ratio);
+        var remVal=Math.max(0,a.估值-movedVal);
+        var nextDesc=String(raw.描述||'').replace(/(?:持有比例|所占份[额子]|持股比例)\s*[:：]\s*\d+(?:\.\d+)?\s*%/g,'')+'；持有比例：'+remRatio+'%';
+        S.user.名下资产[assetKey]=Object.assign({},raw,{持有比例:remRatio,估值:remVal,描述:nextDesc,资产编号:a.资产编号});
+      }else{
+        delete S.user.名下资产[assetKey];
+      }
+      var targetMap=assetMap(S,peer.key);
+      var merged=false;
+      if(a.类型==='公司股权'){
+        var existingRow=Object.entries(targetMap).find(function(row){try{return holding(row[1],row[0]).资产编号===a.资产编号;}catch(_e){return false;}});
+        if(existingRow){
+          var oldHeld=holding(existingRow[1],existingRow[0]);
+          var newRatio=round(oldHeld.持有比例+ratio);
+          var newVal=Math.round(oldHeld.估值+movedVal);
+          existingRow[1].持有比例=newRatio;existingRow[1].估值=newVal;existingRow[1].资产编号=a.资产编号;
+          existingRow[1].描述=String(existingRow[1].描述||'').replace(/(?:持有比例|所占份[额子]|持股比例)\s*[:：]\s*\d+(?:\.\d+)?\s*%/g,'')+'；持有比例：'+newRatio+'%';
+          merged=true;
+        }
+      }
+      if(!merged){
+        var dstKey=Object.hasOwn(targetMap,assetKey)?assetKey+' · '+evId:assetKey;
+        var dstObj=clone(raw);dstObj.估值=movedVal;dstObj.获得时间=stamp(S);dstObj.资产编号=a.资产编号;
+        if(a.类型==='公司股权'){dstObj.持有比例=ratio;dstObj.描述=String(dstObj.描述||'').replace(/(?:持有比例|所占份[额子]|持股比例)\s*[:：]\s*\d+(?:\.\d+)?\s*%/g,'')+'；持有比例：'+ratio+'%';}
+        targetMap[dstKey]=dstObj;
+      }
+      st=state(S);st.收支记录[receipt]={类型:'剧情赠与-转赠资产',对象:peer.key,金额:movedVal,资产:assetKey,比例:ratio,估值:movedVal,时间:stamp(S)};S.经济系统=st;
+      return true;
+    }
+    if(mode==='现金'||(!mode&&!Object.keys(info).length&&!text(e.资产名称,180)&&e.金额!==undefined)){
+      var amount=e.币种===undefined?num(e.金额,1,LIMIT,false):baseAmount(S,e.金额,e.币种);
+      ensureNpcWallet(S,peer.key,'剧情赠与现金');
+      if(deductUser){
+        var curCash=money(Number(obj(S.user).现金余额||0));
+        if(curCash<amount)throw Error('主角现金余额不足，无法扣减赠与款');
+        cashChange(S,'user',-amount,receipt+'.pay');
+      }
+      cashChange(S,peer.key,amount,receipt);
+      return true;
+    }
+    var gName=key(info.名称||info.物品名||e.资产名称||e.物品名||e.名称);
+    var gType=text(info.类型||e.资产类型,40)||'奢侈收藏';
+    var rawVal=info.估值!==undefined?info.估值:(info.价格!==undefined?info.价格:(e.估值!==undefined?e.估值:(e.价格!==undefined?e.价格:e.金额)));
+    var gVal=rawVal===undefined||rawVal===null||rawVal===''?0:(e.币种===undefined?money(Number(rawVal)):baseAmount(S,rawVal,e.币种));
+    var gRatio=gType==='公司股权'?num(info.持有比例===undefined?(e.持有比例===undefined?100:e.持有比例):info.持有比例,0.01,100,false):100;
+    var gDesc=text(info.描述||e.描述,400)||('剧情直赠'+gType);
+    if(gType==='公司股权'&&!/持有比例\s*[:：]/.test(gDesc))gDesc+='；持有比例：'+gRatio+'%';
+    ensureNpcWallet(S,peer.key,'剧情赠与资产');
+    if(deductUser&&gVal>0){
+      var curCash2=money(Number(obj(S.user).现金余额||0));
+      if(curCash2<gVal)throw Error('主角现金余额不足，无法扣减新购直赠款');
+      cashChange(S,'user',-gVal,receipt+'.pay');
+    }
+    var gMap=assetMap(S,peer.key);
+    var gEntry={类型:gType,估值:gVal,描述:gDesc,获得时间:stamp(S),来源:'剧情赠与'};
+    if(gType==='公司股权')gEntry.持有比例=gRatio;
+    var gId=text(info.资产编号||e.资产编号,120);
+    if(gId)gEntry.资产编号=gId;
+    var finalKey=Object.hasOwn(gMap,gName)?gName+' · '+evId:gName;
+    if(gType==='公司股权'&&gId){
+      var matchEq=Object.entries(gMap).find(function(row){try{return holding(row[1],row[0]).资产编号===gId;}catch(_e){return false;}});
+      if(matchEq){
+        var oh=holding(matchEq[1],matchEq[0]);
+        var nr=round(oh.持有比例+gRatio);
+        matchEq[1].持有比例=nr;matchEq[1].估值=Math.round(oh.估值+gVal);matchEq[1].资产编号=gId;
+        matchEq[1].描述=String(matchEq[1].描述||'').replace(/(?:持有比例|所占份[额子]|持股比例)\s*[:：]\s*\d+(?:\.\d+)?\s*%/g,'')+'；持有比例：'+nr+'%';
+        st=state(S);st.收支记录[receipt]={类型:'剧情赠与-新购股权叠加',对象:peer.key,金额:gVal,资产:matchEq[0],比例:gRatio,估值:gVal,时间:stamp(S)};S.经济系统=st;
+        return true;
+      }
+    }
+    gMap[finalKey]=gEntry;
+    st=state(S);st.收支记录[receipt]={类型:'剧情赠与-新购直赠',对象:peer.key,金额:gVal,资产:finalKey,比例:gRatio,估值:gVal,时间:stamp(S)};S.经济系统=st;
+    return true;
+  }
   function reconcile(S,before,body,context){
     var incoming=clone(obj(obj(S.经济系统).候选)),st=state(before);S.经济系统=st;S.神豪规则=clone(before.神豪规则||defaults());
     for(var entry of Object.entries(incoming).slice(0,16)){
       var id=entry[0],e=obj(entry[1]),token=context.floor+'.'+context.swipe+'.'+id;if(st.处理记录[token])continue;
-      try{var proof=text(e.依据,600);if(proof.length<4||!body.includes(proof))throw Error('缺少本轮正文中的明确依据');
-        if(e.类型==='初始化财务'){var p=person(S,e.对象);if(!proof.includes(p.name))throw Error('财务依据需包含目标姓名');initNpc(S,e.对象,e)}
+      try{var proof=text(e.依据,600);if(!ecoProofMatches(body,proof))throw Error('缺少本轮正文中的明确依据');
+        if(e.类型==='初始化财务'){var p=resolvePerson(S,e.对象);if(!proof.includes(p.name))throw Error('财务依据需包含目标姓名');initNpc(S,p.key,e)}
         else if(e.类型==='交易回应'){var t=state(S).交易[e.交易编号];if(!t||!proof.includes(t.姓名))throw Error('交易依据需包含对应NPC姓名');if(!['接受','拒绝'].includes(e.回应))throw Error('NPC回应无效');if(context.moneyPatched){S.user.现金余额=before.user.现金余额;if(before.user.现金!==undefined)S.user.现金=before.user.现金;S.user.名下资产=clone(before.user.名下资产||{});context.moneyPatched=false;st.处理记录[token+'.guard']={结果:'已应用',说明:'忽略交易回应中的重复钱物写入，按保存的交易条件交割'};S.经济系统=st}finish(S,e.交易编号,e.回应,e.说明||proof)}
-        else if(e.类型==='人物债务'){var debtor=person(S,e.对象);if(!proof.includes(debtor.name))throw Error('债务依据需包含本人姓名');registerDebt(S,debtor.key,e)}
-        else if(e.类型==='人物收支'){var who=person(S,e.对象);if(!proof.includes(who.name))throw Error('收支依据需包含本人姓名');var amount=e.币种===undefined?num(e.金额,-LIMIT,LIMIT,false):baseAmount(S,e.金额,e.币种);var event=key(e.事件编号),receipt='npc2.'+JSON.stringify([who.key,event]),legacy=st.收支记录['npc.'+event];if(!st.收支记录[receipt] && (!legacy||legacy.对象!==who.key))cashChange(S,who.key,amount,receipt)}
+        else if(e.类型==='人物债务'){var debtor=resolvePerson(S,e.对象);if(!proof.includes(debtor.name))throw Error('债务依据需包含本人姓名');registerDebt(S,debtor.key,e)}
+        else if(e.类型==='人物收支'){var who=resolvePerson(S,e.对象);if(!proof.includes(who.name))throw Error('收支依据需包含本人姓名');var amount=e.币种===undefined?num(e.金额,-LIMIT,LIMIT,false):baseAmount(S,e.金额,e.币种);var event=key(e.事件编号),receipt='npc2.'+JSON.stringify([who.key,event]),legacy=st.收支记录['npc.'+event];if(!st.收支记录[receipt] && (!legacy||legacy.对象!==who.key))cashChange(S,who.key,amount,receipt)}
+        else if(e.类型==='剧情赠与'){applyPlotGift(S,e,token,proof,context)}
         else throw Error('不支持的经济候选类型');
         st=state(S);st.处理记录[token]={结果:'已应用',说明:proof};
       }catch(error){st=state(S);st.处理记录[token]={结果:'未应用',说明:error.message}}
@@ -368,14 +497,142 @@ var ThomasEconomy=(function(){
   function api(name){try{if(typeof globalThis[name]==='function')return globalThis[name];if(typeof window.TavernHelper?.[name]==='function')return window.TavernHelper[name].bind(window.TavernHelper);if(typeof top.TavernHelper?.[name]==='function')return top.TavernHelper[name].bind(top.TavernHelper);if(typeof top[name]==='function')return top[name].bind(top)}catch(e){}return null}
   function scope(){try{return String(top.SillyTavern.getContext().getCurrentChatId()||'')}catch(e){return ''}}
   function narrative(body){return String(body||'').replace(/<(?:think_nya|think|thinking|Analysis)\b[^>]*>[\s\S]*?<\/(?:think_nya|think|thinking|Analysis)>/gi,'').replace(/<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable>/gi,'')}
+  function shnParseOpeningCash(raw, stageId, fxMap) {
+  var s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^(随机|留空|自动|默认随机|未定|未知|视剧情|按剧情)/.test(s)) return null;
+  var LIMIT = 100000000000000;
+  var INFINITE_VAL = 10000000000000;
+  var st = String(stageId || 'modern').trim() || 'modern';
+  var defaultFx = {
+    CNY: 1, USD: 7, EUR: 7.5, GBP: 9, JPY: 0.05, HKD: 0.9, KRW: 0.005, RUB: 0.08,
+    LS_LOW: 1000, LS_MID: 100000, LS_HIGH: 10000000, LS_TOP: 1000000000, XX_TAEL: 1000, XX_COPPER: 1,
+    DS_GOLD: 1000, DS_SILVER: 100, DS_COPPER: 10,
+    NE_SHELL: 100, NE_SALT: 1000, NE_GRAIN: 1000, NE_JADE: 10000,
+    DL_GOLD: 10000, DL_SILVER: 1000, DL_COPPER: 100,
+    FN_GOLD: 10000, FN_SILVER: 100, FN_COPPER: 1, FN_CRYSTAL: 1000000,
+    AN_TAEL: 1000, AN_GOLD: 10000, AN_GUAN: 1000, AN_WEN: 1,
+    SP_GBP: 1000, SP_SHIL: 50, SP_PENCE: 4, SP_MITHRIL: 500000,
+    WL_EP: 100, WL_CORE1: 10000, WL_CORE2: 1000000, WL_CAP: 1,
+    CP_CRED: 1, CP_KCRED: 1000, CP_CORP: 100000,
+    IS_CRED: 1, IS_KCRED: 10000, IS_GEM: 1000000,
+    IN_RP: 100, IN_D: 1000000, IN_C: 10000000, IN_B: 100000000
+  };
+  if (fxMap && typeof fxMap === 'object') {
+    Object.keys(fxMap).forEach(function (k) {
+      var v = Number(fxMap[k]);
+      if (Object.prototype.hasOwnProperty.call(defaultFx, k) && isFinite(v) && v > 0) defaultFx[k] = v;
+    });
+  }
+  function preset(val, label) {
+    return { amount: val, exact: true, label: label, source: 'preset', currencyCode: 'CNY', currencyName: '元', rawAmount: val, rate: 1 };
+  }
+  // 1) Preset tiers (all 14 standard stages + neolithic custom tiers)
+  if (/^(?:穷光蛋|囊空如洗|一文不名)(?:$|\s|[（(·:：,，])/.test(s)) return preset(0, '零起步');
+  if (/^万界神豪(?:$|\s|[（(·:：,，])/.test(s)) return preset(INFINITE_VAL, '万界神豪');
+  if (/^顶级神豪(?:$|\s|[（(·:：,，])/.test(s)) return preset(200000000000, '顶级神豪');
+  if (/^中级神豪(?:$|\s|[（(·:：,，])/.test(s)) return preset(3000000000, '中级神豪');
+  if (/^初级神豪(?:$|\s|[（(·:：,，])/.test(s)) return preset(300000000, '初级神豪');
+  if (/^萌新神豪(?:$|\s|[（(·:：,，])/.test(s)) return preset(30000000, '萌新神豪');
+  if (/^星陨神富(?:$|\s|[（(·:：,，])/.test(s)) return preset(INFINITE_VAL, '星陨神富');
+  if (/^大荒巨富(?:$|\s|[（(·:：,，])/.test(s)) return preset(100000000, '大荒巨富');
+  if (/^大集豪客(?:$|\s|[（(·:：,，])/.test(s)) return preset(3000000, '大集豪客');
+  if (/^谷仓富户(?:$|\s|[（(·:：,，])/.test(s)) return preset(300000, '谷仓富户');
+  if (/^宽裕人家(?:$|\s|[（(·:：,，])/.test(s)) return preset(50000, '宽裕人家');
+  // 2) Reject debt-only or range-only custom strings so AI handles nuances
+  if (/(负债|欠款|欠债|倒欠|负资产|负数)/.test(s) && !/(存款|现金|手头|余额|拥有|自带|卡里)/.test(s)) return null;
+  if (/\d\s*[~～\-—至到]\s*\d/.test(s)) return null;
+  // 3) Extract single clear numeric quantity (Arabic digits + optional Chinese magnitude)
+  var nums = s.match(/\d[\d,]*(?:\.\d+)?/g);
+  if (!nums || nums.length !== 1) return null;
+  var m = s.match(/(\d[\d,]*(?:\.\d+)?)\s*(万亿|亿|千万|百万|十万|万|千|百)?/);
+  if (!m) return null;
+  var baseNum = Number(m[1].replace(/,/g, ''));
+  if (!isFinite(baseNum) || baseNum < 0) return null;
+  var multMap = { '万亿': 1e12, '亿': 1e8, '千万': 1e7, '百万': 1e6, '十万': 1e5, '万': 1e4, '千': 1e3, '百': 1e2 };
+  var rawAmount = baseNum * (m[2] ? (multMap[m[2]] || 1) : 1);
+  // 4) Detect currency (longest/most-specific alias first; stage currency beats generic symbol)
+  var modern = /^(modern|huaguo|kaidan|retro|academy)$/.test(st);
+  var aliases = [
+    ['极品灵石', 'LS_TOP', '极品灵石'], ['上品灵石', 'LS_HIGH', '上品灵石'], ['中品灵石', 'LS_MID', '中品灵石'], ['下品灵石', 'LS_LOW', '下品灵石'],
+    ['维多利亚金镑', 'SP_GBP', '维多利亚金镑'], ['巨企黑账凭证', 'CP_CORP', '巨企黑账凭证'], ['净水信用券', 'WL_CAP', '净水信用券'],
+    ['千点黑芯片', 'CP_KCRED', '千点黑芯片'], ['主神奖励点', 'IN_RP', '主神奖励点'], ['D级支线点', 'IN_D', 'D级支线点'],
+    ['C级支线点', 'IN_C', 'C级支线点'], ['B级支线点', 'IN_B', 'B级支线点'], ['星联晶卡', 'IS_KCRED', '星联晶卡'],
+    ['能源星钻', 'IS_GEM', '能源星钻'], ['帝国星币', 'IS_CRED', '帝国星币'], ['高纯魔晶', 'FN_CRYSTAL', '高纯魔晶'],
+    ['二阶晶核', 'WL_CORE2', '二阶晶核'], ['一阶晶核', 'WL_CORE1', '一阶晶核'], ['帝国金币', 'FN_GOLD', '帝国金币'],
+    ['金魂币', 'DL_GOLD', '金魂币'], ['银魂币', 'DL_SILVER', '银魂币'], ['铜魂币', 'DL_COPPER', '铜魂币'],
+    ['两黄金', 'AN_GOLD', '两黄金'], ['两官银', 'AN_TAEL', '两官银'], ['两白银', 'AN_TAEL', '两白银'], ['两纹银', st === 'xiuxian' ? 'XX_TAEL' : 'AN_TAEL', '两纹银'],
+    ['贯铜钱', 'AN_GUAN', '贯铜钱'], ['文铜钱', st === 'xiuxian' ? 'XX_COPPER' : 'AN_WEN', '文铜钱'],
+    ['精盐块', 'NE_SALT', '精盐块'], ['块精盐', 'NE_SALT', '精盐块'], ['粟谷斗', 'NE_GRAIN', '粟谷斗'], ['斗粟谷', 'NE_GRAIN', '粟谷斗'],
+    ['人民币', 'CNY', '人民币'], ['USD', 'USD', '美元'], ['美元', 'USD', '美元'], ['美金', 'USD', '美元'], ['美刀', 'USD', '美元'],
+    ['EUR', 'EUR', '欧元'], ['欧元', 'EUR', '欧元'],
+    ['GBP', 'GBP', '英镑'], ['英镑', 'GBP', '英镑'], ['金镑', 'SP_GBP', '维多利亚金镑'],
+    ['JPY', 'JPY', '日元'], ['日元', 'JPY', '日元'], ['日币', 'JPY', '日元'],
+    ['HKD', 'HKD', '港币'], ['港币', 'HKD', '港币'], ['港元', 'HKD', '港元'], ['HK$', 'HKD', '港元'],
+    ['KRW', 'KRW', '韩元'], ['韩元', 'KRW', '韩元'], ['韩币', 'KRW', '韩元'],
+    ['RUB', 'RUB', '卢布'], ['卢布', 'RUB', '卢布'],
+    ['CNY', 'CNY', '人民币'], ['RMB', 'CNY', '人民币'],
+    ['灵石', 'LS_LOW', '下品灵石'], ['官银', 'AN_TAEL', '两官银'], ['白银', 'AN_TAEL', '两白银'], ['纹银', st === 'xiuxian' ? 'XX_TAEL' : 'AN_TAEL', '两纹银'],
+    ['黄金', 'AN_GOLD', '两黄金'], ['金币', 'FN_GOLD', '帝国金币'], ['银币', 'FN_SILVER', '银币'], ['铜币', 'FN_COPPER', '铜币'],
+    ['魔晶', 'FN_CRYSTAL', '高纯魔晶'], ['两银', st === 'xiuxian' ? 'XX_TAEL' : 'AN_TAEL', '两银'], ['铜钱', st === 'xiuxian' ? 'XX_COPPER' : 'AN_WEN', '文铜钱'],
+    ['先令', 'SP_SHIL', '先令'], ['便士', 'SP_PENCE', '便士'], ['秘银', 'SP_MITHRIL', '克秘银'],
+    ['能源点', 'WL_EP', '能源点'], ['水券', 'WL_CAP', '净水信用券'], ['黑账', 'CP_CORP', '黑账凭证'],
+    ['信用点', 'CP_CRED', '信用点'], ['信用元', 'CNY', '信用元'], ['星币', 'IS_CRED', '帝国星币'],
+    ['奖励点', 'IN_RP', '主神奖励点'], ['海贝', 'NE_SHELL', '海贝'], ['精盐', 'NE_SALT', '精盐块'], ['礼玉', 'NE_JADE', '礼玉'],
+    ['S₵', 'IS_CRED', '帝国星币'], ['K₵', 'CP_KCRED', '千点黑芯片'], ['₵', 'CP_CRED', '信用点'],
+    ['£', st === 'steampunk' ? 'SP_GBP' : 'GBP', st === 'steampunk' ? '维多利亚金镑' : '英镑'],
+    ['€', 'EUR', '欧元'], ['₩', 'KRW', '韩元'], ['₽', 'RUB', '卢布'], ['$', 'USD', '美元'], ['¥', 'CNY', '人民币']
+  ];
+  var code = modern ? 'CNY' : (st === 'xiuxian' ? 'LS_LOW' : st === 'neolithic' ? 'NE_SHELL' : st === 'desert_stalker' ? 'DS_GOLD' : st === 'douluo' ? 'DL_GOLD' : st === 'fantasy' ? 'FN_GOLD' : st === 'ancient' ? 'AN_TAEL' : st === 'steampunk' ? 'SP_GBP' : st === 'wasteland' ? 'WL_EP' : st === 'cyberpunk' ? 'CP_CRED' : st === 'interstellar' ? 'IS_CRED' : st === 'infinite' ? 'IN_RP' : 'CNY');
+  var cname = modern ? '元' : code;
+  var matchedAlias = false;
+  var lower = s.toLowerCase();
+  if (st === 'desert_stalker') {
+    if (/金币/.test(s)) { code = 'DS_GOLD'; cname = '金币'; matchedAlias = true; }
+    else if (/银币/.test(s)) { code = 'DS_SILVER'; cname = '银币'; matchedAlias = true; }
+    else if (/铜币/.test(s)) { code = 'DS_COPPER'; cname = '铜币'; matchedAlias = true; }
+  }
+  if (!matchedAlias) for (var i = 0; i < aliases.length; i++) {
+    var tok = aliases[i][0];
+    var isLatin = /^[A-Za-z]+$/.test(tok);
+    var hit = isLatin ? new RegExp('(?:^|[^A-Za-z])' + tok.toLowerCase() + '(?:$|[^A-Za-z])').test(lower) : s.indexOf(tok) !== -1;
+    if (hit) {
+      code = aliases[i][1];
+      cname = aliases[i][2];
+      matchedAlias = true;
+      break;
+    }
+  }
+  if (!matchedAlias && st === 'wasteland' && /(?:^|[^A-Za-z])ep(?:$|[^A-Za-z])/i.test(s)) {
+    code = 'WL_EP'; cname = '能源点'; matchedAlias = true;
+  }
+  if (!matchedAlias && st === 'infinite' && s.indexOf('积分') !== -1) {
+    code = 'IN_RP'; cname = '主神奖励点'; matchedAlias = true;
+  }
+  if (!matchedAlias && /(元|块)/.test(s)) {
+    code = 'CNY'; cname = '元'; matchedAlias = true;
+  }
+  if (!matchedAlias && st !== 'infinite' && /积分/.test(s)) return null;
+  if (!matchedAlias && /\d\s*(?:万亿|亿|千万|百万|十万|万|千|百)?\s*(?:套|辆|栋|座|家公司|股|%|％|倍|岁|年|月|天|级|阶|品|环|枚|颗|件|支|把)/.test(s) && !/(元|块|现金|存款|活钱|余额|资金|零钱|工资|年薪|月薪)/.test(s)) return null;
+  if (!matchedAlias && !modern && !/^[\d,.\s]+(万亿|亿|千万|百万|十万|万|千|百)?$/.test(s)) return null;
+  var rate = defaultFx[code] || 1;
+  var val = rawAmount * rate;
+  if (!isFinite(val) || val < 0) return null;
+  if (val > LIMIT) val = LIMIT;
+  val = val >= 1 ? Math.round(val) : Math.round(val * 100) / 100;
+  return { amount: val, exact: true, label: s, source: 'custom', currencyCode: code, currencyName: cname, rawAmount: rawAmount, rate: rate };
+}
+  function cashPatched(body){var clean=String(body||'').replace(/<(?:think_nya|think|thinking|Analysis)\b[^>]*>[\s\S]*?<\/(?:think_nya|think|thinking|Analysis)>/gi,'');for(var block of clean.matchAll(/<UpdateVariable\b[^>]*>([\s\S]*?)<\/UpdateVariable>/gi)){for(var part of block[1].matchAll(/<JSONPatch\b[^>]*>([\s\S]*?)<\/JSONPatch>/gi)){try{var list=JSON.parse(part[1].trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(Array.isArray(list) && list.some(function(op){return op && typeof op.path==='string' && /^\/user\/(?:现金余额|现金)$/.test(op.path)}))return true}catch(e){}}}return false}
+  function applyOpeningCashFallback(S,before,ctx){try{if(!ctx||!Number.isInteger(ctx.floor)||ctx.floor>2||ctx.cashPatched)return;var u=S&&S.user,bu=before&&before.user;if(!u||typeof u!=='object')return;var st=ThomasEconomy.state(S),bst=ThomasEconomy.state(before);if((st.处理记录&&st.处理记录['opening.cash'])||(bst.处理记录&&bst.处理记录['opening.cash']))return;if(Number(bu&&bu.现金余额)>0||Number(u.现金余额)>0)return;var reader=api('getVariables');if(!reader)return;var cv=reader({type:'chat'})||{};var agent=cv.kdn_char_agent||{};var openText=String(agent.opening&&agent.opening.content||'');if(!openText)return;var stageId=String(agent.worldview&&agent.worldview.stage||'modern')||'modern';var fxMap=ThomasEconomy.obj(ThomasEconomy.obj(S.神豪规则).游戏汇率);var parsed=null;var mBase=openText.match(/^初始资金基准:\s*([0-9]+(?:\.[0-9]+)?)/m);if(mBase){var amt=Number(mBase[1]);if(isFinite(amt)&&amt>=0){if(amt>100000000000000)amt=100000000000000;parsed={amount:amt>=1?Math.round(amt):Math.round(amt*100)/100,source:'opening_line'}}}else{var mCash=openText.match(/^现金档位:\s*(.+)$/m);if(mCash)parsed=shnParseOpeningCash(mCash[1].trim(),stageId,fxMap)}if(!parsed)return;if(parsed.amount>0)u.现金余额=parsed.amount;st.处理记录['opening.cash']={结果:'已应用',说明:'开局初始资金基准 '+parsed.amount+'（'+parsed.source+'）'};S.经济系统=st;ThomasEconomy.derive(S);console.info('[神豪V1.8.10] 开局资金兜底入账:',parsed.amount,parsed.source)}catch(e){console.warn('[神豪V1.8.10] 开局资金兜底跳过:',e&&e.message||e)}}
   function financialPatch(body){var clean=String(body||'').replace(/<(?:think_nya|think|thinking|Analysis)\b[^>]*>[\s\S]*?<\/(?:think_nya|think|thinking|Analysis)>/gi,'');for(var block of clean.matchAll(/<UpdateVariable\b[^>]*>([\s\S]*?)<\/UpdateVariable>/gi)){for(var part of block[1].matchAll(/<JSONPatch\b[^>]*>([\s\S]*?)<\/JSONPatch>/gi)){try{var list=JSON.parse(part[1].trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(Array.isArray(list) && list.some(function(op){return op && typeof op.path==='string' && /^\/user\/(?:现金余额|现金|名下资产)(?:\/|$)/.test(op.path)}))return true}catch(e){}}}return false}
   function bind(){if(disposed)return;var M=window.Mvu||top.Mvu,on=api('eventOn'),read=api('getChatMessages'),last=api('getLastMessageId');
     if(!M?.events?.COMMAND_PARSED||!M.events.VARIABLE_UPDATE_ENDED||!on||!read||!last){if(tries++<120)timer=top.setTimeout(bind,250);else console.error('[神豪V1.5.0] MVU接口未就绪，钱物候选暂停');return}
     function listen(type,fn){var h=on(type,fn);stops.push(typeof h==='function'?h:function(){h?.stop?.()})}
-    listen(M.events.COMMAND_PARSED,function(variables,commands,body){try{var floor=last(),row=read(floor,{include_swipes:true})[0];if(row?.role==='assistant' && Number.isInteger(row.swipe_id) && scope())contexts.set(variables,{floor:floor,swipe:row.swipe_id,scope:scope(),body:narrative(body),moneyPatched:financialPatch(body)})}catch(e){}});
+    listen(M.events.COMMAND_PARSED,function(variables,commands,body){try{var floor=last(),row=read(floor,{include_swipes:true})[0];if(row?.role==='assistant' && Number.isInteger(row.swipe_id) && scope())contexts.set(variables,{floor:floor,swipe:row.swipe_id,scope:scope(),body:narrative(body),moneyPatched:financialPatch(body),cashPatched:cashPatched(body)})}catch(e){}});
     listen(M.events.VARIABLE_UPDATE_ENDED,function(variables,before){if(!variables?.stat_data||!before?.stat_data)return;var ctx=contexts.get(variables);contexts.delete(variables);
       try{var row=ctx && read(ctx.floor,{include_swipes:true})[0];if(!ctx||scope()!==ctx.scope||last()!==ctx.floor||row?.swipe_id!==ctx.swipe){variables.stat_data.经济系统=ThomasEconomy.clone(before.stat_data.经济系统||ThomasEconomy.blank());variables.stat_data.神豪规则=ThomasEconomy.clone(before.stat_data.神豪规则||ThomasEconomy.defaults());return}
         ThomasEconomy.reconcile(variables.stat_data,before.stat_data,ctx.body,ctx);
+        applyOpeningCashFallback(variables.stat_data,before.stat_data,ctx);
       }catch(error){variables.stat_data.经济系统=ThomasEconomy.clone(before.stat_data.经济系统||ThomasEconomy.blank());variables.stat_data.神豪规则=ThomasEconomy.clone(before.stat_data.神豪规则||ThomasEconomy.defaults());console.error('[神豪V1.5.0] 钱物候选暂停：'+error.message)}
     });top.__thomasEconomyReady={version:'1.5.0',owner:window};
   }

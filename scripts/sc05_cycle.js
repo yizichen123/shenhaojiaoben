@@ -1,5 +1,5 @@
 (() => {
-  const CYCLE_VERSION = 'V1.5.10-consistent';
+  const CYCLE_VERSION = 'V1.8.9-protection';
 
   const PHASE_MENSTRUATION = '月经期';
   const PHASE_SAFE = '安全期';
@@ -122,11 +122,11 @@
     if (!raw || raw === '未知' || raw === '无' || raw === '从未' || raw === '--') return null;
     let s = raw;
     let es = 0, hp = false;
-    const bp = s.match(/(?:(?:大荒|史前|新石器|上古|远古|古朝|大晟|盛唐|斗罗历?)\s*)?(?:公元前|前|B\.?\s*C\.?\s*E?\.?)\s*/i);
+    const bp = s.match(/(?:(?:泽塔|大荒|史前|新石器|上古|远古|古朝|大晟|盛唐|斗罗历?)\s*)?(?:公元前|前|B\.?\s*C\.?\s*E?\.?)\s*/i);
     const hasBcPos = bp && bp.index < 6;
     if (hasBcPos) { es = -1; hp = true; s = s.slice(bp.index + bp[0].length); }
     else {
-      const ap = s.match(/(?:(?:公元|大荒历?|新石器|贞观|开元|天宝|大晟|盛唐|斗罗历?)\s*)(?:第\s*)?/);
+      const ap = s.match(/(?:(?:公元|泽塔纪元?|大荒历?|新石器|贞观|开元|天宝|大晟|盛唐|斗罗历?)\s*)(?:第\s*)?/);
       if (ap && ap.index < 6) { es = 1; hp = true; s = s.slice(ap.index + ap[0].length); }
     }
     const normYr = (tok, sufBc) => {
@@ -292,7 +292,8 @@
     const gDays = derivedGestationDays(name, raceNameOf(stat, name));
     for (const copy of femaleCopies(stat, name)) {
       if (isPlainObject(copy.私密档案)) {
-        const sexDate = parseDateValue(copy.私密档案.上次内射时间, null);
+        const lastCreamRaw = (isPlainObject(copy.私密档案.性经历) && isPlainObject(copy.私密档案.性经历.与user) && asStr(copy.私密档案.性经历.与user.最近一次内射)) || asStr(copy.私密档案.上次内射时间);
+        const sexDate = parseDateValue(lastCreamRaw, null);
         if (sexDate !== null) return { idx: sexDate.idx + gDays, type: '预估', source: '内射时间推算' };
       }
     }
@@ -553,6 +554,229 @@
     return removed;
   }
 
+
+  /* ---- V1.8.9: 轻量确定性「健康与防护」脚本联动 ---- */
+  function readProtectionStats(priv) {
+    const sh = isPlainObject(priv && priv.性经历) ? priv.性经历 : {};
+    const wu = isPlainObject(sh.与user) ? sh.与user : {};
+    const uCream = Math.max(0, Number(wu.内射次数 != null ? wu.内射次数 : (priv && priv.内射次数 || 0)) || 0);
+    const uSex = Math.max(uCream, Math.max(0, Number(wu.性交次数 || 0) || 0));
+    const ps = isPlainObject(sh.玩法统计) ? sh.玩法统计 : {};
+    const uAnal = Math.max(0, Number(isPlainObject(ps.肛交) ? ps.肛交.总计次数 : 0) || 0);
+    let otherPartners = 0;
+    if (isPlainObject(sh.他人)) {
+      Object.keys(sh.他人).forEach(k => { if (isPlainObject(sh.他人[k])) otherPartners++; });
+    }
+    const anon = isPlainObject(sh.未具名) ? sh.未具名 : {};
+    const anonPartners = Math.max(0, Number(anon.人数 || 0) || 0);
+    return { uSex, uCream, uAnal, otherPartners, anonPartners, totalPastPartners: otherPartners + anonPartners };
+  }
+
+  function calcPregnancyRefPct(baseType, phase, deltaCream, rec) {
+    if (phase === PHASE_PREGNANT) return '已妊娠';
+    const baseMap = { '无避孕内射': 25, '体外接触': 8, '失败或破损': 15, '有效避孕': 2, '事后补救': 6, '无': 0 };
+    const base = baseMap[baseType] != null ? baseMap[baseType] : 0;
+    if (base <= 0) return '0%';
+    const phaseMult = phase === PHASE_OVULATION ? 2.0 : (phase === PHASE_LUTEAL ? 0.7 : (phase === PHASE_SAFE ? 0.3 : (phase === PHASE_MENSTRUATION ? 0.1 : 1.0)));
+    const n = Math.max(1, Math.round(deltaCream || 1));
+    const cntMult = baseType === '无避孕内射' ? (1 + Math.min(Math.max(n - 1, 0), 3) * 0.25) : 1;
+    let timeMult = 1.0;
+    if (rec && Number(rec.排卵日) > 0 && Number(rec.周期第几天) > 0) {
+      const dist = Math.abs(Number(rec.周期第几天) - Number(rec.排卵日));
+      timeMult = dist <= 2 ? 1.6 : (dist <= 5 ? 1.3 : 0.5);
+    }
+    const pct = Math.min(95, Math.max(1, Math.round(base * phaseMult * cntMult * timeMult)));
+    return pct + '%';
+  }
+
+  function riskRankOf(txt) {
+    const s = asStr(txt);
+    if (!s || s === '未知') return -1;
+    if (/极高风险/.test(s)) return 3;
+    if (/高风险/.test(s)) return 2;
+    if (/低风险/.test(s)) return 1;
+    if (/无风险/.test(s)) return 0;
+    return -1;
+  }
+
+  function detectHealthRiskFloor(healthTxt, isAnal) {
+    const s = asStr(healthTxt);
+    if (!s || s === '未知' || s === '健康无异常') return { rank: -1, reason: '' };
+    if (/脓性|溃疡|水疱|赘生物|确诊未愈|急性出血|活动期病灶|梅毒|淋病|疱疹|尖锐湿疣|HIV|艾滋/.test(s)) {
+      return { rank: 3, reason: '明确急性/活动期病灶或确诊未愈隐患' };
+    }
+    if (/炎症|异味|异常分泌物|破损|出血|肛裂|痔疮充血|高危|未筛查|多伴侣无套|逾期未检/.test(s)) {
+      return { rank: 2, reason: isAnal ? '存在肛门破损/炎症或高危未筛查隐患' : '存在阴道炎症/破损或高危未筛查隐患' };
+    }
+    return { rank: -1, reason: '' };
+  }
+
+  function maintainProtectionAndHealth(stat, sys, names, todayIdx, todayStr, changed) {
+    if (!isPlainObject(sys.防护基线)) sys.防护基线 = {};
+    if (!isPlainObject(sys.防护提示)) sys.防护提示 = {};
+    const activeSet = {};
+    names.forEach(n => { activeSet[n] = true; });
+    Object.keys(sys.防护提示).forEach(k => { if (!activeSet[k]) delete sys.防护提示[k]; });
+
+    names.forEach(name => {
+      const copies = femaleCopies(stat, name);
+      if (!copies.length) return;
+      // Pick richest 私密档案 (prefer active copy)
+      let priv = null;
+      for (let i = 0; i < copies.length; i++) {
+        if (isPlainObject(copies[i].私密档案)) { priv = copies[i].私密档案; break; }
+      }
+      if (!priv) return;
+      const stats = readProtectionStats(priv);
+      const prev = isPlainObject(sys.防护基线[name]) ? sys.防护基线[name] : null;
+      const rec = isPlainObject(sys.角色[name]) ? sys.角色[name] : null;
+      const use = isPlainObject(priv.避孕使用情况) ? priv.避孕使用情况 : {};
+      const useState = asStr(use.状态);
+      const useMethod = asStr(use.方式);
+      const phase = asStr(priv.生理期 || (rec && rec.当前阶段));
+      const isPregnant = copies.some(copyIsPregnant) || trackedPregnancy(stat, name);
+      const isVirgin = asStr(priv.是否为处女) === '是';
+      const hasAnySex = stats.uSex > 0 || stats.uCream > 0 || stats.uAnal > 0 || stats.totalPastPartners > 0;
+
+      const patch = {};
+      const notes = [];
+      let pregRef = '';
+      let lastEvt = asStr(priv.最近防护事件);
+      let screenStatus = '';
+
+      // 1) Virgin zero-exposure baseline
+      if (isVirgin && !hasAnySex) {
+        if (!asStr(priv.阴道健康隐患) || asStr(priv.阴道健康隐患) === '未知') patch.阴道健康隐患 = '健康无异常';
+        if (!asStr(priv.肛门健康隐患) || asStr(priv.肛门健康隐患) === '未知') patch.肛门健康隐患 = '健康无异常';
+        if (!asStr(priv.无套阴道交风险) || asStr(priv.无套阴道交风险) === '未知') patch.无套阴道交风险 = '无风险：处女无既往暴露 → 无新增感染风险';
+        if (!asStr(priv.无套肛交风险) || asStr(priv.无套肛交风险) === '未知') patch.无套肛交风险 = '无风险：处女无既往暴露 → 无新增感染风险';
+      }
+
+      // 2) Detect new intimacy increment against stored baseline
+      if (prev) {
+        const dSex = stats.uSex - (Number(prev.uSex) || 0);
+        const dCream = stats.uCream - (Number(prev.uCream) || 0);
+        const dAnal = stats.uAnal - (Number(prev.uAnal) || 0);
+        if (dSex > 0 || dCream > 0 || dAnal > 0) {
+          const alreadyDatedToday = todayStr && lastEvt.indexOf(todayStr) >= 0;
+          let evtSummary = '';
+          let baseType = '无';
+          if (dCream > 0) {
+            if (useState === '失败或破损') {
+              baseType = '失败或破损';
+              evtSummary = todayStr + ' 避孕失败/破损并发生内射（' + (useMethod || '阻隔措施') + '，需评估事后补救与感染风险）';
+            } else if (useState === '已事后补救') {
+              baseType = '事后补救';
+              evtSummary = todayStr + ' 发生内射后已事后补救（' + (useMethod || '紧急措施') + '，仍需留意后续观察）';
+            } else if (useState === '有效使用') {
+              baseType = '有效避孕';
+              evtSummary = todayStr + ' 有效避孕下同房（' + (useMethod || '规范措施') + '）';
+            } else {
+              baseType = '无避孕内射';
+              evtSummary = todayStr + ' 与主角无套内射（未登记有效防护）';
+            }
+          } else if (dAnal > 0) {
+            evtSummary = todayStr + ' 与主角肛交互动（' + (useState === '有效使用' ? '全程戴套' : '无套/未登记阻隔') + '）';
+          } else {
+            evtSummary = todayStr + ' 与主角同房（' + (useState === '有效使用' ? ('全程规范防护：' + (useMethod || '避孕套')) : (useState === '失败或破损' ? '防护破损' : '未登记明确避孕措施')) + '）';
+          }
+          if (!alreadyDatedToday && evtSummary) {
+            patch.最近防护事件 = evtSummary;
+            lastEvt = evtSummary;
+            changed.push(name + ':自动登记防护事件');
+          }
+          if (!isPregnant && baseType !== '无') {
+            pregRef = calcPregnancyRefPct(baseType, phase, Math.max(1, dCream), rec);
+            notes.push('本次' + baseType + '受孕参考≈' + pregRef);
+          }
+          if ((dCream > 0 || dSex > 0) && useState !== '有效使用') {
+            const vagR = riskRankOf(priv.无套阴道交风险);
+            if (vagR >= 2) notes.push('无套暴露触发高风险提醒');
+          }
+          if (dAnal > 0 && useState !== '有效使用') {
+            const anR = riskRankOf(priv.无套肛交风险);
+            if (anR >= 2) notes.push('无套肛交高风险提醒');
+          }
+        }
+      }
+
+      // 3) Parse screening date & 180-day expiry check
+      let lastScreenDate = prev ? asStr(prev.lastScreenDate) : '';
+      if (/筛查|体检|阴性|复查/.test(lastEvt)) {
+        const sd = parseDateValue(lastEvt, null);
+        if (sd !== null) lastScreenDate = formatDateIdx(sd.idx);
+      }
+      if (lastScreenDate) {
+        const sd2 = parseDateValue(lastScreenDate, null);
+        if (sd2 !== null) {
+          const ageDays = todayIdx - sd2.idx;
+          if (ageDays > 180) {
+            screenStatus = '逾期' + ageDays + '天未复查';
+            notes.push('筛查已逾期' + ageDays + '天');
+          } else if (ageDays >= 0) {
+            screenStatus = '距上次' + ageDays + '天';
+          }
+        }
+      } else if (stats.totalPastPartners >= 5 || /从业|散客|加钱/.test(asStr(priv.套子态度) + lastEvt)) {
+        screenStatus = '暂无筛查记录';
+        notes.push('多伴侣/无筛查记录');
+      }
+
+      // 4) Consistency guard: health issue vs risk rank floor
+      const vFloor = detectHealthRiskFloor(priv.阴道健康隐患, false);
+      const aFloor = detectHealthRiskFloor(priv.肛门健康隐患, true);
+      const vCur = riskRankOf(patch.无套阴道交风险 || priv.无套阴道交风险);
+      const aCur = riskRankOf(patch.无套肛交风险 || priv.无套肛交风险);
+      let vCheck = vCur >= 0 ? ['无风险','低风险','高风险','极高风险'][vCur] : '未判定';
+      let aCheck = aCur >= 0 ? ['无风险','低风险','高风险','极高风险'][aCur] : '未判定';
+      if (vFloor.rank >= 2 && vCur < vFloor.rank) {
+        const lvl = vFloor.rank === 3 ? '极高风险' : '高风险';
+        vCheck = '建议升级→' + lvl;
+        notes.push('阴道风险核验:' + lvl);
+        if (vCur <= 0) {
+          patch.无套阴道交风险 = lvl + '：' + vFloor.reason + ' → 建议防护或医疗评估';
+          changed.push(name + ':阴道风险升档→' + lvl);
+        }
+      }
+      if (aFloor.rank >= 2 && aCur < aFloor.rank) {
+        const lvl = aFloor.rank === 3 ? '极高风险' : '高风险';
+        aCheck = '建议升级→' + lvl;
+        notes.push('肛交风险核验:' + lvl);
+        if (aCur <= 0) {
+          patch.无套肛交风险 = lvl + '：' + aFloor.reason + ' → 建议防护或医疗评估';
+          changed.push(name + ':肛交风险升档→' + lvl);
+        }
+      }
+      if (Object.keys(patch).length) syncPrivate(stat, name, patch);
+
+      // Persist baseline snapshot
+      sys.防护基线[name] = {
+        uSex: stats.uSex,
+        uCream: stats.uCream,
+        uAnal: stats.uAnal,
+        lastEventDate: lastEvt ? ((parseDateValue(lastEvt, null) && formatDateIdx(parseDateValue(lastEvt, null).idx)) || (prev ? asStr(prev.lastEventDate) : '')) : (prev ? asStr(prev.lastEventDate) : ''),
+        lastScreenDate: lastScreenDate
+      };
+
+      const prevTip = isPlainObject(sys.防护提示[name]) ? sys.防护提示[name] : {};
+      const finalPregRef = pregRef || asStr(prevTip.受孕参考率);
+      const summaryParts = [];
+      if (finalPregRef && !isPregnant && finalPregRef !== '0%') summaryParts.push('受孕参考≈' + finalPregRef);
+      if (screenStatus) summaryParts.push('筛查：' + screenStatus);
+      summaryParts.push('阴道：' + vCheck);
+      summaryParts.push('肛交：' + aCheck);
+      if (notes.length) summaryParts.push(notes[0]);
+      sys.防护提示[name] = {
+        受孕参考率: finalPregRef,
+        筛查状态: screenStatus,
+        阴道核验: vCheck,
+        肛门核验: aCheck,
+        提示: summaryParts.join(' ｜ '),
+        更新日期: todayStr
+      };
+    });
+  }
+
   function maintainCycles(stat) {
     if (!isPlainObject(stat)) return '';
     if (!isPlainObject(stat['生理周期系统'])) stat['生理周期系统'] = {};
@@ -668,6 +892,8 @@
         });
       });
     }
+
+    try { maintainProtectionAndHealth(stat, sys, names, todayIdx, formatDateIdx(todayIdx), changed); } catch (_pe) { console.warn('[都市神壕 生理周期调度] protection linkage failed:', _pe); }
 
     sys['待结算事件'] = collectDueChecks(stat, todayIdx);
     sys['待通知'] = collectPendingNotice(stat);

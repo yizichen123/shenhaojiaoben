@@ -30,6 +30,11 @@ var ThomasEconomy=(function(){
       {code:'XX_TAEL',name:'纹银',unit:'两纹银',symbol:'两银',rate:1000},
       {code:'XX_COPPER',name:'铜钱',unit:'文铜钱',symbol:'文',rate:1}
     ],
+    desert_stalker:[
+      {code:'DS_GOLD',name:'金币',unit:'枚金币',symbol:'金币',rate:1000},
+      {code:'DS_SILVER',name:'银币',unit:'枚银币',symbol:'银币',rate:100},
+      {code:'DS_COPPER',name:'铜币',unit:'枚铜币',symbol:'铜币',rate:10}
+    ],
     neolithic:[
       {code:'NE_SHELL',name:'海贝',unit:'枚海贝',symbol:'海贝',rate:100},
       {code:'NE_SALT',name:'精盐块',unit:'块精盐',symbol:'盐块',rate:1000},
@@ -546,7 +551,7 @@ var ThomasReputation = (function () {
     if(st.预算.楼层!==floor)st.预算={楼层:floor,日常名望:0,圈层:zeroCircles(),里程碑:false};
     if(incoming.length>16){st.待处理事件=clone(state(before).待处理事件).slice(0,16);st.提示='候选队列超过16项，本轮候选未接收；请减少新增事件，原待处理项保留';derive(rep);S.名望系统=rep;S.名望状态=st;return;}
     incoming=bindPending(incoming,st,S,ctx,floor);st.待处理事件=incoming;
-    if(st.基线.状态!=='已确认'){st.提示='基线尚未确认，事件保留待处理';derive(rep);S.名望系统=rep;S.名望状态=st;return;}
+    if(st.基线.状态!=='已确认'){if(!incoming.length){st.提示='基线尚未确认，发生公开事件时将自动激活，也可在名望页手动核对';derive(rep);S.名望系统=rep;S.名望状态=st;return;}var autoId=st.基线.身份||(rep.公众形象&&rep.公众形象!=='籍籍无名'?rep.公众形象:'普通人');st.基线=Object.assign({},st.基线,{状态:'已确认',身份:autoId,依据:st.基线.依据||'剧情触发公开事件，自动激活默认基线（可随时在状态栏名望页更正）',确认编号:'auto.baseline.'+floor,名望初值:num(rep.全网名望,0)});}
     var remaining=[],queue=incoming.slice(0,8);remaining.push.apply(remaining,incoming.slice(8));if(incoming.length>8)st.提示='每轮最多处理8项，其余保留待处理';
     queue.forEach(function(raw){var savedState=clone(st),savedRep=clone(rep),e=obj(raw),id='',rejected='';try{
       var anchor=text(e.事实锚点,240),origin=e.来源楼层==='本轮'?floor:Number(e.来源楼层),scope=SCOPES.indexOf(e.传播范围),kind=normalizeKind(e.类型),facts=text(e.事实),source=text(e.来源,240),original=text(e.原事件,140),showoff=kind==='装逼打脸'?parseShowoffGrade(e.装逼评分!==undefined?e.装逼评分:e.装逼档位):null;if(!Number.isInteger(origin)||origin<0||origin>floor||!anchor||anchor.length<4||!facts||!source||!Object.prototype.hasOwnProperty.call(WEIGHTS,kind)||scope<0)throw Error('事件字段或来源楼层无效');
@@ -1100,6 +1105,9 @@ var ThomasDelegation=(function(){
         }
         if (isObj(archPriv.性经历.未具名) && archPriv.性经历.未具名.人数 != null && (newlyEntered || !isObj(actPriv.性经历.未具名) || actPriv.性经历.未具名.人数 == null)) {
           actPriv.性经历.未具名 = deepClone(archPriv.性经历.未具名);
+        }
+        if (isObj(archPriv.性经历.玩法统计) && Object.keys(archPriv.性经历.玩法统计).length && (newlyEntered || !isObj(actPriv.性经历.玩法统计) || !Object.keys(actPriv.性经历.玩法统计).length)) {
+          actPriv.性经历.玩法统计 = deepClone(archPriv.性经历.玩法统计);
         }
       }
     }

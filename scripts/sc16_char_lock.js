@@ -12,7 +12,7 @@
   var RUNTIME_KEY = '__shnCharLockRuntime';
   var BRIDGE_KEY = '__shnCharLocks';
   var PREFIX = '[万界锁定]';
-  var LOCK_PACK_VERSION = 'v1.9.0';
+  var LOCK_PACK_VERSION = 'v2.0.0';
   var LOCK_CDN_URLS = [
     'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json',
     'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json'

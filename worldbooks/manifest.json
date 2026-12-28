@@ -1,6 +1,6 @@
 {
-  "version": "v1.9.0",
-  "totalOriginal": 360,
+  "version": "v2.0.0",
+  "totalOriginal": 400,
   "coreCount": 145,
   "packs": {
     "douluo": {
@@ -17,6 +17,11 @@
       "count": 31,
       "bytes": 120188,
       "sha256": "d51c9bbe572b051b91d5c540dcab8ab3e896e12210784fc36d797c5fe850c8e9"
+    },
+    "desert_stalker": {
+      "count": 40,
+      "bytes": 231001,
+      "sha256": "031f2ef90d576654ae22e51302928f7c6da33ad44590e76c03b0abf43e8eb36a"
     }
   }
 }

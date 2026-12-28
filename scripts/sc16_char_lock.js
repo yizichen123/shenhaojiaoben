@@ -8,11 +8,12 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var RUNTIME_KEY = '__shnCharLockRuntime';
   var BRIDGE_KEY = '__shnCharLocks';
   var PREFIX = '[万界锁定]';
-  var LOCK_PACK_VERSION = 'v2.0.0';
+  var LOCK_PACK_VERSION = 'v2.0.1';
+  var PROMPT_GUARD_ID = 'shn_char_lock_fm_guard_v1';
   var LOCK_CDN_URLS = [
     'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json',
     'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json'
@@ -21,7 +22,7 @@
   // 内置最新定稿兜底（首版：宁荣荣 v2），断网或未发版前亦可零配置运行
   var FALLBACK_REGISTRY = {
     "schemaVersion": 1,
-    "updatedAt": "2026-12-28T07:28:00.000Z",
+    "updatedAt": "2026-12-28T09:20:00.000Z",
     "globalRules": {
       "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown)\\b",
       "nsfwPattern": "\\b(nude|naked|completely nude|topless|bottomless|no clothes|undressed|undressing|bare breasts|nipples|pussy|vaginal|anal|sex|paizuri|fellatio|cunnilingus|blowjob|handjob|footjob|cowgirl|doggystyle|missionary|spread legs|penetration|nsfw|cum|creampie|ahegao)\\b"
@@ -95,6 +96,7 @@
           "qian renxue",
           "qian_renxue"
         ],
+        "excludePattern": "(雪清河|天斗太子|清河太子|太子殿下|太子常服|东宫太子|伪装太子|男装千仞雪|xue\\s*qinghe|xue_qinghe|crown\\s*prince|male\\s*disguise|disguised\\s+as\\s+(?:a\\s+)?(?:man|male|prince))",
         "appearance": {
           "core": "qian renxue, douluo dalu, regal cold young woman, {luminous pale champagne-blonde hair, soft creamy platinum-gold hair, very long straight waist-length flowing hair}, {clean center part without blunt bangs, long sleek straight face-framing sidelocks cascading past collarbones}, {vivid sapphire-blue crystal eyes, deep royal blue eyes, sharp piercing noble gaze}, straight sculpted brows, {proud aloof divine beauty, cold haughty expression, aristocratic composure}, fair porcelain skin, sculpted oval V-line face, glossy coral-red lips, delicate sheer pearl-champagne glossy nails",
           "body": "tall slender model-like young woman, {slim narrow hips, very slender long straight legs, thin graceful thighs}, narrow slender waist, shapely full lifted breasts, regal athletic silhouette",
@@ -348,13 +350,47 @@
       return { mode: 'default', triggerWord: '' };
     }
 
-    function findMatchesInText(text) {
+    function isSoloMalePrompt(text) {
+      var s = String(text || '');
+      return /\b1boy\b/i.test(s) && !/\b(?:1girl|2girls|3girls|4girls|multiple\s+girls)\b/i.test(s);
+    }
+
+    function isSingleFemalePrompt(text) {
+      var s = String(text || '');
+      return /\b1girl\b/i.test(s) && !/\b(?:2girls|3girls|4girls|multiple\s+girls)\b/i.test(s);
+    }
+
+    function isCharacterExcluded(ch, promptText, contextText) {
+      if (!ch) return true;
+      var pTxt = String(promptText || '');
+      if (isSoloMalePrompt(pTxt)) return true;
+      if (ch.excludePattern) {
+        try {
+          var exRe = new RegExp(ch.excludePattern, 'i');
+          if (exRe.test(pTxt)) return true;
+          // 当 prompt 本身未明确出现该角色名，仅靠上下文反推时，若上下文命中男装/伪装词也隔离
+          if (contextText && exRe.test(String(contextText))) {
+            var directNamed = false;
+            var aliases = (Array.isArray(ch.aliases) ? ch.aliases : []).concat([ch.nameCN, ch.nameEN]).filter(Boolean);
+            for (var i = 0; i < aliases.length; i++) {
+              if (buildAliasRegex(aliases[i]).test(pTxt)) { directNamed = true; break; }
+            }
+            if (!directNamed) return true;
+          }
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    function findMatchesInText(text, opts) {
+      opts = opts || {};
       var src = String(text || '');
       if (!src.trim()) return [];
       var chars = listCharacters();
       var hits = [];
       for (var i = 0; i < chars.length; i++) {
         var ch = chars[i];
+        if (isCharacterExcluded(ch, src, opts.contextText)) continue;
         var aliases = (Array.isArray(ch.aliases) ? ch.aliases : [])
           .concat([ch.nameCN, ch.nameEN])
           .filter(Boolean)
@@ -372,6 +408,128 @@
         }
       }
       return hits;
+    }
+
+    function stripMetaNoise(rawMsg) {
+      return String(rawMsg || '')
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/<thinking>[\s\S]*?<\/thinking>/gi, '')
+        .replace(/<UpdateVariable>[\s\S]*?<\/UpdateVariable>/gi, '')
+        .replace(/<!--FM_DNA:[\s\S]*?-->/gi, '')
+        .replace(/<logic_check>[\s\S]*?<\/logic_check>/gi, '');
+    }
+
+    // 针对 FilmMaster V38.2：当单女镜头 image### 内未写角色名时，结合同楼正文与 MVU 在场女角反推唯一锁定主体
+    function inferCharacterFromContext(innerPrompt, narrativeBefore, opts) {
+      opts = opts || {};
+      if (!isSingleFemalePrompt(innerPrompt)) return null;
+      var recent = String(narrativeBefore || '').slice(-600);
+      var chars = listCharacters();
+
+      // 1) 优先从紧邻前文（最近 600 字）找出现的已锁角色（严格受 excludePattern 隔离）
+      var nearHits = [];
+      for (var i = 0; i < chars.length; i++) {
+        var ch = chars[i];
+        if (isCharacterExcluded(ch, innerPrompt, recent)) continue;
+        var aliases = (Array.isArray(ch.aliases) ? ch.aliases : []).concat([ch.nameCN, ch.nameEN]).filter(Boolean);
+        var lastPos = -1;
+        var hitAlias = '';
+        for (var j = 0; j < aliases.length; j++) {
+          var a = aliases[j];
+          var idx = recent.toLowerCase().lastIndexOf(String(a).toLowerCase());
+          if (idx > lastPos) {
+            lastPos = idx;
+            hitAlias = a;
+          }
+        }
+        if (lastPos >= 0) {
+          nearHits.push({ character: ch, matchedAlias: hitAlias, lastPos: lastPos });
+        }
+      }
+      if (nearHits.length === 1) {
+        return { character: nearHits[0].character, matchedAlias: '', inferredFrom: 'narrative_unique' };
+      }
+      if (nearHits.length > 1) {
+        nearHits.sort(function (a, b) { return b.lastPos - a.lastPos; });
+        // 仅当最近角色显著更靠近当前插图且前文未出现其他已锁角色紧邻并列时才推断，避免多人误判
+        if (nearHits[0].lastPos - nearHits[1].lastPos >= 80) {
+          return { character: nearHits[0].character, matchedAlias: '', inferredFrom: 'narrative_nearest' };
+        }
+        return null;
+      }
+
+      // 2) 若前文未写名，回退检查 MVU 当前在场互动女性名单（仅当恰好 1 位已锁角色在场且未被隔离）
+      var activeFemales = Array.isArray(opts.activeFemales) ? opts.activeFemales : [];
+      var activeLocked = [];
+      for (var k = 0; k < activeFemales.length; k++) {
+        var resolved = resolveCharacter(activeFemales[k]);
+        if (resolved && !isCharacterExcluded(resolved, innerPrompt, recent)) {
+          if (!activeLocked.some(function (x) { return x.id === resolved.id; })) {
+            activeLocked.push(resolved);
+          }
+        }
+      }
+      if (activeLocked.length === 1) {
+        return { character: activeLocked[0], matchedAlias: '', inferredFrom: 'mvu_active_unique' };
+      }
+      return null;
+    }
+
+    // 针对 FilmMaster V38.2 自然语言句：保留电影机位/景别/光影/动作神态，按分句精准清洗脑补的冲突发色/瞳色/身材/常态衣服
+    function stripFilmMasterConflictTraits(promptText, sceneMode) {
+      var s = String(promptText || '');
+      var m = s.match(/([\s\S]*?\.\s*)A\s+[^.]{3,220}?\b(?:woman|girl|lady|maiden|empress)\b([\s\S]*)/i);
+      if (!m) return s;
+
+      var prefix = m[1];
+      var tail = String(m[2] || '').trim();
+      var actionRe = /^(?:stands|standing|sits|sitting|looks|looking|smiles|smiling|holds|holding|turns|turning|leans|leaning|walks|walking|reaches|reaching|gazes|gazing|rests|resting|kneels|kneeling|lies|lying|raises|raising|wraps|wrapping|pulls|pulling|pushes|pushing|embraces|embracing|kisses|kissing|laughs|laughing|blushes|blushing|frowns|frowning|stares|staring|glances|glancing|poses|posing|floats|floating|with\s+a\s+(?:calm|gentle|warm|cold|proud|soft|serene|confident|fierce|slight|shy|tender|playful|aloof|serious|seductive)|looking\s+at|facing\s+)/i;
+      var clothesOrNsfwRe = /^(?:wearing\b|dressed\b|completely\s+nude\b|nude\b|naked\b|topless\b|bottomless\b|bare\s+breasts\b|bare\s+body\b|undressed\b)/i;
+
+      // 拆出第一个句子（到下一个句号或结尾）做精准清洗，后续句子原样保留
+      var dotIdx = tail.indexOf('.');
+      var firstSent = dotIdx >= 0 ? tail.slice(0, dotIdx) : tail;
+      var afterFirst = dotIdx >= 0 ? tail.slice(dotIdx) : '';
+
+      // 去掉紧跟 woman 后的 "with <发色/肤色/五官...>" 冲突外貌引导词
+      firstSent = firstSent.replace(/^,?\s*with\s+/i, '');
+      var chunks = firstSent.split(',');
+      var kept = [];
+      var inAppearance = true;
+      var skippingDefaultWear = false;
+
+      for (var i = 0; i < chunks.length; i++) {
+        var part = chunks[i].trim();
+        if (!part) continue;
+
+        if (actionRe.test(part)) {
+          inAppearance = false;
+          skippingDefaultWear = false;
+          kept.push(part);
+          continue;
+        }
+        if (clothesOrNsfwRe.test(part)) {
+          inAppearance = false;
+          if (sceneMode === 'default' && /^(?:wearing\b|dressed\b)/i.test(part)) {
+            skippingDefaultWear = true;
+            continue;
+          }
+          skippingDefaultWear = false;
+          kept.push(part);
+          continue;
+        }
+        if (inAppearance || skippingDefaultWear) {
+          continue;
+        }
+        kept.push(part);
+      }
+
+      var rebuiltFirst = kept.length > 0 ? ('The woman, ' + kept.join(', ')) : 'The woman';
+      return (prefix + rebuiltFirst + afterFirst)
+        .replace(/\s*,\s*,\s*/g, ', ')
+        .replace(/\.\s*,/g, '. ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
     }
 
     function isAlreadyLocked(text, ch) {
@@ -444,7 +602,12 @@
     function applyToSingleSegment(segmentText, opts) {
       opts = opts || {};
       var mode = opts.outputMode || 'expand'; // 'expand' | 'chatu8_placeholder'
-      var hits = findMatchesInText(segmentText);
+      var hits = findMatchesInText(segmentText, opts);
+      var inferred = false;
+      if (hits.length === 0 && opts.inferredHit && opts.inferredHit.character) {
+        hits = [opts.inferredHit];
+        inferred = true;
+      }
       if (hits.length === 0) {
         return {
           changed: false,
@@ -461,9 +624,17 @@
       var matchSummaries = [];
       var changed = false;
 
+      // 单人命中锁定角色时，先清洗 FilmMaster 自然语言句中冲突的外貌/常态衣服词（保留机位/光影/动作与换装/NSFW）
+      if (hits.length === 1 && isSingleFemalePrompt(updated) && !isAlreadyLocked(updated, hits[0].character)) {
+        var cleaned = stripFilmMasterConflictTraits(updated, sceneInfo.mode);
+        if (cleaned !== updated) {
+          updated = cleaned;
+        }
+      }
+
       for (var i = 0; i < hits.length; i++) {
         var ch = hits[i].character;
-        var matchedAlias = hits[i].matchedAlias;
+        var matchedAlias = hits[i].matchedAlias || '';
         var tags = getTagsForCharacter(ch, sceneInfo.mode);
         var already = isAlreadyLocked(updated, ch);
 
@@ -472,7 +643,7 @@
           nameCN: ch.nameCN,
           nameEN: ch.nameEN,
           lockedVersion: ch.lockedVersion || 'v1',
-          matchedAlias: matchedAlias,
+          matchedAlias: matchedAlias || (inferred ? ('inferred:' + (hits[i].inferredFrom || 'context')) : ''),
           sceneMode: sceneInfo.mode,
           triggerWord: sceneInfo.triggerWord,
           outfitApplied: tags.outfitApplied,
@@ -490,11 +661,21 @@
           ? buildChatu8Placeholder(ch, sceneInfo.mode, angle)
           : tags.positiveTags;
 
-        var aliasRe = buildAliasRegex(matchedAlias);
-        if (aliasRe.test(updated)) {
-          updated = updated.replace(aliasRe, injection);
+        if (matchedAlias) {
+          var aliasRe = buildAliasRegex(matchedAlias);
+          if (aliasRe.test(updated)) {
+            updated = updated.replace(aliasRe, injection);
+          } else {
+            updated = injection + ', ' + updated;
+          }
         } else {
-          updated = injection + ', ' + updated;
+          // FilmMaster 无角色名自然语言句：将锁定词精准注入在 Tag 区开头（1girl, solo 后）以保证 NAI5 最高权重
+          var soloAnchor = /\b1girl\s*,\s*solo\b/i;
+          if (soloAnchor.test(updated)) {
+            updated = updated.replace(soloAnchor, function (m) { return m + ', ' + injection; });
+          } else {
+            updated = injection + ', ' + updated;
+          }
         }
         changed = true;
       }
@@ -624,8 +805,15 @@
       var pattern = new RegExp(escapeRegex(startTag) + '([\\s\\S]*?)' + escapeRegex(endTag), 'g');
       var allMatches = [];
       var changed = false;
-      var nextText = src.replace(pattern, function (full, inner) {
-        var res = applyLocksToPrompt(inner, opts);
+      var nextText = src.replace(pattern, function (full, inner, offset) {
+        var beforeNarrative = stripMetaNoise(src.slice(0, offset)).replace(pattern, ' ');
+        var blockOpts = Object.assign({}, opts, { contextText: beforeNarrative.slice(-600) });
+        var directHits = findMatchesInText(inner, blockOpts);
+        if (directHits.length === 0) {
+          var inferred = inferCharacterFromContext(inner, beforeNarrative, blockOpts);
+          if (inferred) blockOpts.inferredHit = inferred;
+        }
+        var res = applyLocksToPrompt(inner, blockOpts);
         if (res.matches.length > 0) allMatches = allMatches.concat(res.matches);
         if (res.changed) {
           changed = true;
@@ -815,6 +1003,52 @@
       return engine.syncToChatu8Settings(c8);
     }
 
+    function readActiveFemalesFromST() {
+      try {
+        var ctx = getSTContext();
+        if (!ctx || !Array.isArray(ctx.chat)) return [];
+        for (var i = ctx.chat.length - 1; i >= 0; i--) {
+          var m = ctx.chat[i];
+          var sv = m && m.variables && m.variables[m.swipe_id || 0];
+          var sd = sv && sv.stat_data;
+          if (sd && sd['当前在场互动女性'] && typeof sd['当前在场互动女性'] === 'object') {
+            return Object.keys(sd['当前在场互动女性']).filter(Boolean);
+          }
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function syncDynamicPromptGuard() {
+      try {
+        var injectFn = typeof helperWindow.injectPrompts === 'function' ? helperWindow.injectPrompts : (typeof hostWindow.injectPrompts === 'function' ? hostWindow.injectPrompts : null);
+        var uninjectFn = typeof helperWindow.uninjectPrompts === 'function' ? helperWindow.uninjectPrompts : (typeof hostWindow.uninjectPrompts === 'function' ? hostWindow.uninjectPrompts : null);
+        if (!injectFn || !uninjectFn) return;
+        var active = readActiveFemalesFromST();
+        var lockedInScene = [];
+        for (var i = 0; i < active.length; i++) {
+          var ch = engine.resolveCharacter(active[i]);
+          if (ch && !lockedInScene.some(function (x) { return x.id === ch.id; })) {
+            lockedInScene.push(ch);
+          }
+        }
+        if (lockedInScene.length === 0) {
+          try { uninjectFn([PROMPT_GUARD_ID]); } catch (_) {}
+          return;
+        }
+        var names = lockedInScene.map(function (c) { return c.nameCN + '(' + c.nameEN + ')'; }).join('、');
+        var guardText = '[万界角色外貌锁定护栏] 当前在场已锁形象角色：' + names + '。输出 image###...###（含 FilmMaster/智绘姬）时，必须在 Tag 区写上对应英文角色名；常态不得改写其发色/瞳色/经典服饰，仅换装或 NSFW 写对应服装/裸态；若为千仞雪男装伪装「雪清河」，务必写 1boy, xue qinghe 且禁套千仞雪女装。';
+        injectFn([{
+          id: PROMPT_GUARD_ID,
+          position: 'in_chat',
+          depth: 0,
+          should_scan: false,
+          role: 'system',
+          content: guardText
+        }]);
+      } catch (_) {}
+    }
+
     function handleMessageEvent(mesId) {
       if (destroyed) return;
       try {
@@ -831,14 +1065,17 @@
 
         if (c8) engine.syncToChatu8Settings(c8);
         var outputMode = c8 ? 'chatu8_placeholder' : 'expand';
+        var activeFemales = readActiveFemalesFromST();
         var res = engine.applyToMessageText(msg.mes, {
           startTag: startTag,
           endTag: endTag,
-          outputMode: outputMode
+          outputMode: outputMode,
+          activeFemales: activeFemales
         });
         if (res.changed) {
           msg.mes = res.text;
         }
+        syncDynamicPromptGuard();
       } catch (err) {
         if (hostWindow.console && hostWindow.console.warn) {
           hostWindow.console.warn('[sc16_char_lock] handleMessageEvent error:', err);
@@ -846,19 +1083,50 @@
       }
     }
 
+    var delayedCheckTimer = null;
+    function scheduleDelayedRecheck(mesId) {
+      if (destroyed) return;
+      if (delayedCheckTimer) clearTimeout(delayedCheckTimer);
+      // 兼容 FilmMaster DNA Manager（约 400ms 延迟定时改写），550ms 后做一次幂等复检
+      delayedCheckTimer = setTimeout(function () {
+        delayedCheckTimer = null;
+        handleMessageEvent(mesId);
+      }, 550);
+    }
+
     function bindEvents() {
       var ctx = getSTContext();
-      if (!ctx || !ctx.eventSource || !ctx.eventTypes) return;
+      var et = ctx && (ctx.event_types || ctx.eventTypes);
+      if (!ctx || !ctx.eventSource || !et) return;
       var es = ctx.eventSource;
-      var et = ctx.eventTypes;
-      var targets = [et.MESSAGE_RECEIVED, et.MESSAGE_UPDATED].filter(Boolean);
+      var targets = [
+        et.MESSAGE_RECEIVED,
+        et.MESSAGE_UPDATED,
+        et.MESSAGE_EDITED,
+        et.MESSAGE_SWIPED,
+        et.CHARACTER_MESSAGE_RENDERED
+      ].filter(Boolean);
       targets.forEach(function (evName) {
-        var fn = function (mesId) { handleMessageEvent(mesId); };
-        es.on(evName, fn);
+        var fn = function (mesId) {
+          handleMessageEvent(mesId);
+          if (evName === et.MESSAGE_RECEIVED || evName === et.MESSAGE_UPDATED) {
+            scheduleDelayedRecheck(mesId);
+          }
+        };
+        if (typeof es.makeFirst === 'function') {
+          es.makeFirst(evName, fn);
+        } else {
+          es.on(evName, fn);
+        }
         listeners.push({ es: es, evName: evName, fn: fn });
       });
+      if (et.GENERATION_STARTED) {
+        var genFn = function () { syncDynamicPromptGuard(); };
+        es.on(et.GENERATION_STARTED, genFn);
+        listeners.push({ es: es, evName: et.GENERATION_STARTED, fn: genFn });
+      }
       if (et.CHAT_CHANGED) {
-        var syncFn = function () { syncNow(); };
+        var syncFn = function () { syncNow(); syncDynamicPromptGuard(); };
         es.on(et.CHAT_CHANGED, syncFn);
         listeners.push({ es: es, evName: et.CHAT_CHANGED, fn: syncFn });
       }
@@ -887,6 +1155,11 @@
 
     function destroy() {
       destroyed = true;
+      if (delayedCheckTimer) { clearTimeout(delayedCheckTimer); delayedCheckTimer = null; }
+      try {
+        var uninjectFn = typeof helperWindow.uninjectPrompts === 'function' ? helperWindow.uninjectPrompts : (typeof hostWindow.uninjectPrompts === 'function' ? hostWindow.uninjectPrompts : null);
+        if (uninjectFn) uninjectFn([PROMPT_GUARD_ID]);
+      } catch (_) {}
       for (var i = 0; i < listeners.length; i++) {
         try {
           var l = listeners[i];

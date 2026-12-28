@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T07:28:00.000Z",
+  "updatedAt": "2026-12-28T09:20:00.000Z",
   "globalRules": {
     "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown)\\b",
     "nsfwPattern": "\\b(nude|naked|completely nude|topless|bottomless|no clothes|undressed|undressing|bare breasts|nipples|pussy|vaginal|anal|sex|paizuri|fellatio|cunnilingus|blowjob|handjob|footjob|cowgirl|doggystyle|missionary|spread legs|penetration|nsfw|cum|creampie|ahegao)\\b"
@@ -74,6 +74,7 @@
         "qian renxue",
         "qian_renxue"
       ],
+      "excludePattern": "(雪清河|天斗太子|清河太子|太子殿下|太子常服|东宫太子|伪装太子|男装千仞雪|xue\\s*qinghe|xue_qinghe|crown\\s*prince|male\\s*disguise|disguised\\s+as\\s+(?:a\\s+)?(?:man|male|prince))",
       "appearance": {
         "core": "qian renxue, douluo dalu, regal cold young woman, {luminous pale champagne-blonde hair, soft creamy platinum-gold hair, very long straight waist-length flowing hair}, {clean center part without blunt bangs, long sleek straight face-framing sidelocks cascading past collarbones}, {vivid sapphire-blue crystal eyes, deep royal blue eyes, sharp piercing noble gaze}, straight sculpted brows, {proud aloof divine beauty, cold haughty expression, aristocratic composure}, fair porcelain skin, sculpted oval V-line face, glossy coral-red lips, delicate sheer pearl-champagne glossy nails",
         "body": "tall slender model-like young woman, {slim narrow hips, very slender long straight legs, thin graceful thighs}, narrow slender waist, shapely full lifted breasts, regal athletic silhouette",

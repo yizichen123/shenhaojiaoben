@@ -8,23 +8,23 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var RUNTIME_KEY = '__shnCharLockRuntime';
   var BRIDGE_KEY = '__shnCharLocks';
   var PREFIX = '[万界锁定]';
-  var LOCK_PACK_VERSION = 'v2.0.1';
+  var LOCK_PACK_VERSION = 'v2.0.2';
   var PROMPT_GUARD_ID = 'shn_char_lock_fm_guard_v1';
   var LOCK_CDN_URLS = [
     'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json',
     'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + LOCK_PACK_VERSION + '/worldbooks/character_locks.json'
   ];
 
-  // 内置最新定稿兜底（首版：宁荣荣 v2），断网或未发版前亦可零配置运行
+  // 内置最新定稿兜底（与 character_locks.json 同步），断网或未发版前亦可零配置运行
   var FALLBACK_REGISTRY = {
     "schemaVersion": 1,
-    "updatedAt": "2026-12-28T09:20:00.000Z",
+    "updatedAt": "2026-12-28T09:55:00.000Z",
     "globalRules": {
-      "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown)\\b",
+      "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown|slipped off|half-open|partially undressed|unbuttoned|unfastened|pulled down|disheveled clothes|exposing her bare|bare collarbone and shoulders|strap slipping)\\b|\\bslipping\\s+(?:off|(?:[a-z-]+\\s+){0,6}(?:bustier|dress|gown|robe|tunic|corset|strap|sleeves?|clothes|top|skirt|shoulder))\\b|\\bloosened\\s+(?:[a-z-]+\\s+){0,3}(?:robe|gown|dress|clothes|tunic|bodice|collar|shirt|corset|bustier)\\b",
       "nsfwPattern": "\\b(nude|naked|completely nude|topless|bottomless|no clothes|undressed|undressing|bare breasts|nipples|pussy|vaginal|anal|sex|paizuri|fellatio|cunnilingus|blowjob|handjob|footjob|cowgirl|doggystyle|missionary|spread legs|penetration|nsfw|cum|creampie|ahegao)\\b"
     },
     "characters": {
@@ -360,6 +360,193 @@
       return /\b1girl\b/i.test(s) && !/\b(?:2girls|3girls|4girls|multiple\s+girls)\b/i.test(s);
     }
 
+    function isSoloFemalePrompt(text) {
+      return isSingleFemalePrompt(text) && !/\b(?:1boy|2boys|3boys|multiple\s+boys)\b/i.test(String(text || ''));
+    }
+
+    function isFlatMultiPersonPrompt(text) {
+      var s = String(text || '');
+      if (/Scene\s+Composition\s*:/i.test(s) && /Character\s+\d+\s+Prompt\s*:/i.test(s)) return false;
+      if (/\b(?:2girls|3girls|4girls|5girls|multiple\s+girls)\b/i.test(s)) return true;
+      if (/\b1girl\b/i.test(s) && /\b(?:1boy|2boys|3boys|multiple\s+boys)\b/i.test(s)) return true;
+      return false;
+    }
+
+    // 顶层逗号拆分：完整尊重 {...} / (...) / [...] / $...$ 配对层级，绝不拆碎 NAI5 加权花括号
+    function splitTopLevelCommas(str) {
+      var s = String(str || '');
+      var out = [];
+      var cur = '';
+      var braceDepth = 0;
+      var parenDepth = 0;
+      var bracketDepth = 0;
+      var inDollar = false;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (ch === '$') {
+          inDollar = !inDollar;
+          cur += ch;
+          continue;
+        }
+        if (!inDollar) {
+          if (ch === '{') braceDepth++;
+          else if (ch === '}' && braceDepth > 0) braceDepth--;
+          else if (ch === '(') parenDepth++;
+          else if (ch === ')' && parenDepth > 0) parenDepth--;
+          else if (ch === '[') bracketDepth++;
+          else if (ch === ']' && bracketDepth > 0) bracketDepth--;
+        }
+        if (ch === ',' && !inDollar && braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur !== '') out.push(cur);
+      return out;
+    }
+
+    function takeTopLevelGroups(tagStr, maxGroups, maxChars) {
+      var groups = splitTopLevelCommas(String(tagStr || ''))
+        .map(function (g) { return g.trim(); })
+        .filter(Boolean);
+      var out = [];
+      var used = 0;
+      for (var i = 0; i < groups.length && out.length < maxGroups; i++) {
+        var g = groups[i];
+        if (maxChars && out.length > 0 && (used + g.length + 2) > maxChars) break;
+        out.push(g);
+        used += g.length + 2;
+      }
+      return out.join(', ');
+    }
+
+    function splitPromptSentences(promptText) {
+      var s = String(promptText || '');
+      var out = [];
+      var cur = '';
+      var braceDepth = 0;
+      var inDollar = false;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        cur += ch;
+        if (ch === '$') inDollar = !inDollar;
+        else if (!inDollar && ch === '{') braceDepth++;
+        else if (!inDollar && ch === '}' && braceDepth > 0) braceDepth--;
+        if (!inDollar && braceDepth === 0 && ch === '.') {
+          var next = s[i + 1];
+          if (next === undefined || /\s/.test(next)) {
+            out.push(cur.trim());
+            cur = '';
+          }
+        }
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    }
+
+    // 预扫描保护禁区（思考区/变量块/对话标签/FM_DNA），禁区内残缺 startTag 一律跳过
+    function collectProtectedRanges(src) {
+      var ranges = [];
+      var tagRes = [
+        /<ta_plan\b[^>]*>[\s\S]*?<\/ta_plan>/gi,
+        /<think\b[^>]*>[\s\S]*?<\/think>/gi,
+        /<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi,
+        /<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable>/gi,
+        /<logic_check\b[^>]*>[\s\S]*?<\/logic_check>/gi,
+        /<sh-cot-dialog\b[^>]*>[\s\S]*?<\/sh-cot-dialog>/gi,
+        /<!--FM_DNA:[\s\S]*?-->/gi
+      ];
+      for (var i = 0; i < tagRes.length; i++) {
+        var re = tagRes[i];
+        var m;
+        while ((m = re.exec(src)) !== null) {
+          ranges.push([m.index, m.index + m[0].length]);
+        }
+      }
+      return ranges;
+    }
+
+    function isOffsetInRanges(offset, ranges) {
+      for (var i = 0; i < ranges.length; i++) {
+        if (offset >= ranges[i][0] && offset < ranges[i][1]) return true;
+      }
+      return false;
+    }
+
+    // 内容合法性门禁：严禁把任何含结构标签或中文叙述正文吞成生图块
+    function isValidImagePromptBlock(inner) {
+      var s = String(inner || '').trim();
+      if (!s) return false;
+      if (/<\/?(?:ta_plan|ta_zh|ta_time|think|thinking|UpdateVariable|logic_check|sh-cot-dialog|div|p|section|script)\b/i.test(s)) {
+        return false;
+      }
+      if (/\r?\n\s*\r?\n/.test(s)) return false;
+      // 去掉已有占位符后再检查正文中文占比，防止误杀中文叙事或纯中文提及
+      var plain = s.replace(/\$[^$]*\$/g, '');
+      var cjkMatches = plain.match(/[\u4e00-\u9fff]/g);
+      var cjkCount = cjkMatches ? cjkMatches.length : 0;
+      var asciiMatches = plain.match(/[a-zA-Z]/g);
+      var asciiCount = asciiMatches ? asciiMatches.length : 0;
+      if (cjkCount >= 4 && asciiCount < 6 && s.indexOf('$') === -1) return false;
+      if (cjkCount > 15) {
+        var hasImageAnchor = /\b(?:1girl|2girls|3girls|4girls|1boy|2boys|solo|safe|sensitive|nsfw|explicit|general|questionable|masterpiece|Scene\s+Composition|Character\s+\d+\s+Prompt|indoors|outdoors|from\s+(?:above|below|side|behind|front)|close-up|cowboy\s+shot|wide\s+shot|full\s+body)\b/i.test(plain);
+        if (!hasImageAnchor || cjkCount > 40) return false;
+      }
+      return true;
+    }
+
+    // 严格安全扫描所有合法 image###...### 区间：绝不跨未闭合 startTag 或结构标签吞并正文
+    function findValidImageBlocks(src, startTag, endTag) {
+      var blocks = [];
+      if (!src || !startTag || !endTag) return blocks;
+      var protectedRanges = collectProtectedRanges(src);
+      var sLen = startTag.length;
+      var eLen = endTag.length;
+      var pos = 0;
+
+      while (pos < src.length) {
+        var sIdx = src.indexOf(startTag, pos);
+        if (sIdx === -1) break;
+
+        // 若 startTag 位于思考区/变量区等禁区，跳过当前起点，继续扫描后续位置
+        if (isOffsetInRanges(sIdx, protectedRanges)) {
+          pos = sIdx + sLen;
+          continue;
+        }
+
+        var innerStart = sIdx + sLen;
+        var nextStart = src.indexOf(startTag, innerStart);
+        var eIdx = src.indexOf(endTag, innerStart);
+        if (eIdx === -1) break;
+
+        // 关键防串台护栏：若在闭合 endTag 前先遇到下一个 startTag，
+        // 说明前一个 startTag 是未闭合的孤立文本，放弃前一个并从下一个 startTag 重新起算
+        if (nextStart !== -1 && nextStart < eIdx) {
+          pos = nextStart;
+          continue;
+        }
+
+        var inner = src.slice(innerStart, eIdx);
+        var blockEnd = eIdx + eLen;
+        if (isValidImagePromptBlock(inner)) {
+          blocks.push({
+            start: sIdx,
+            end: blockEnd,
+            innerStart: innerStart,
+            innerEnd: eIdx,
+            inner: inner
+          });
+          pos = blockEnd;
+        } else {
+          // 异常假块：不吞噬其内部可能藏着的真实起点，仅推进过当前 startTag
+          pos = innerStart;
+        }
+      }
+      return blocks;
+    }
+
     function isCharacterExcluded(ch, promptText, contextText) {
       if (!ch) return true;
       var pTxt = String(promptText || '');
@@ -412,11 +599,12 @@
 
     function stripMetaNoise(rawMsg) {
       return String(rawMsg || '')
-        .replace(/<think>[\s\S]*?<\/think>/gi, '')
-        .replace(/<thinking>[\s\S]*?<\/thinking>/gi, '')
-        .replace(/<UpdateVariable>[\s\S]*?<\/UpdateVariable>/gi, '')
+        .replace(/<ta_plan\b[^>]*>[\s\S]*?<\/ta_plan>/gi, '')
+        .replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, '')
+        .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking>/gi, '')
+        .replace(/<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable>/gi, '')
         .replace(/<!--FM_DNA:[\s\S]*?-->/gi, '')
-        .replace(/<logic_check>[\s\S]*?<\/logic_check>/gi, '');
+        .replace(/<logic_check\b[^>]*>[\s\S]*?<\/logic_check>/gi, '');
     }
 
     // 针对 FilmMaster V38.2：当单女镜头 image### 内未写角色名时，结合同楼正文与 MVU 在场女角反推唯一锁定主体
@@ -475,61 +663,148 @@
       return null;
     }
 
-    // 针对 FilmMaster V38.2 自然语言句：保留电影机位/景别/光影/动作神态，按分句精准清洗脑补的冲突发色/瞳色/身材/常态衣服
+    // 冲突短语黑名单清洗：默认保留全部动作/神态/特写/亲密/换装描写，仅精准剥离冲突发色/瞳色与常态泛写衣服
+    var HAIR_CONFLICT_RE = /\b(?:hair|updo|bun|buns|ponytail|braid|braids|bangs|bob\s+cut|bob\s+hair|sidelocks|twin\s+tails|pixie-bob|haircut|locks)\b/i;
+    var EYE_COLOR_RE = /\b(?:(?:deep|vivid|bright|pale|dark|light|warm|cold|sharp|clear|soft|glowing|alluring|serene|fiery|crystal|royal|sapphire|emerald|crimson|burgundy|amber|hazel|violet|amethyst|purple|aqua|blue|green|red|brown|gold|golden|yellow|pink|rose|steel|ice|grey|gray|silver)[-\s]+){1,4}(?:fox[-\s]+|almond[-\s]+)?eyes\b/i;
+    var EYE_STATE_RE = /\b(?:half-closed|closed|narrowed|wide|teary|watery|wet|fluttering|looking|gazing|staring|glancing|shut|averted|locked|in\s+pleasure|in\s+tears|with\s+tears|misty)\b/i;
+    var GENERIC_WEAR_RE = /^(?:wearing|dressed\s+in)\b/i;
+    var GENERIC_OUTFIT_NOUN_RE = /\b(?:gown|dress|robe|outfit|uniform|armor|tunic|skirt|clothes|attire|costume|blouse|shirt|trousers|pants|bustier|corset|kimono|cheongsam|suit|coat|jacket)\b/i;
+
+    function cleanSingleChunkForLockedChar(rawChunk, sceneMode) {
+      var part = String(rawChunk || '').trim();
+      if (!part) return '';
+      // 保护已有占位符或动作主干
+      if (part.indexOf('$') !== -1) return part;
+
+      var plain = part.replace(/[{}]/g, '').trim();
+
+      // 1) 剥离以 "with <发色/发型>" 开头或纯描述发色/发型的短语（保留含明显动作动词的句子）
+      if (HAIR_CONFLICT_RE.test(plain) && !/\b(?:holding|kissing|gripping|pulling|clinging|embracing|leaning|resting|standing|sitting|lying|kneeling|pressing|pressed|brushing|tucking|stroking|touching)\b/i.test(plain)) {
+        return '';
+      }
+
+      // 2) 剥离纯瞳色短语；若同时带神态（如 "vivid sapphire-blue eyes half-closed"），仅剥瞳色形容词保留 "eyes half-closed"
+      if (EYE_COLOR_RE.test(plain)) {
+        if (EYE_STATE_RE.test(plain)) {
+          var keptState = plain.replace(EYE_COLOR_RE, 'eyes').replace(/^with\s+/i, '').replace(/\s{2,}/g, ' ').trim();
+          return keptState;
+        }
+        return '';
+      }
+
+      // 3) 仅在常态 (default) 剥离 AI 泛写常态衣服（wearing a white blouse...）；换装/半脱/NSFW 一律保留
+      if (sceneMode === 'default' && GENERIC_WEAR_RE.test(plain) && GENERIC_OUTFIT_NOUN_RE.test(plain)) {
+        return '';
+      }
+
+      return part;
+    }
+
+    // 针对单人 FilmMaster 句：清洗首句内冲突发色/瞳色/常态衣服，100% 保留动作、神态、特写与换装/NSFW 描写
     function stripFilmMasterConflictTraits(promptText, sceneMode) {
       var s = String(promptText || '');
-      var m = s.match(/([\s\S]*?\.\s*)A\s+[^.]{3,220}?\b(?:woman|girl|lady|maiden|empress)\b([\s\S]*)/i);
+      var m = s.match(/([\s\S]*?\.\s*)(A\s+[^.,]{3,140}?\b(?:woman|girl|lady|maiden|empress)\b)([\s\S]*)/i);
       if (!m) return s;
 
       var prefix = m[1];
-      var tail = String(m[2] || '').trim();
-      var actionRe = /^(?:stands|standing|sits|sitting|looks|looking|smiles|smiling|holds|holding|turns|turning|leans|leaning|walks|walking|reaches|reaching|gazes|gazing|rests|resting|kneels|kneeling|lies|lying|raises|raising|wraps|wrapping|pulls|pulling|pushes|pushing|embraces|embracing|kisses|kissing|laughs|laughing|blushes|blushing|frowns|frowning|stares|staring|glances|glancing|poses|posing|floats|floating|with\s+a\s+(?:calm|gentle|warm|cold|proud|soft|serene|confident|fierce|slight|shy|tender|playful|aloof|serious|seductive)|looking\s+at|facing\s+)/i;
-      var clothesOrNsfwRe = /^(?:wearing\b|dressed\b|completely\s+nude\b|nude\b|naked\b|topless\b|bottomless\b|bare\s+breasts\b|bare\s+body\b|undressed\b)/i;
+      var subjectHead = m[2];
+      var tail = String(m[3] || '').trim();
 
-      // 拆出第一个句子（到下一个句号或结尾）做精准清洗，后续句子原样保留
-      var dotIdx = tail.indexOf('.');
-      var firstSent = dotIdx >= 0 ? tail.slice(0, dotIdx) : tail;
-      var afterFirst = dotIdx >= 0 ? tail.slice(dotIdx) : '';
+      // 仅清洗紧跟的第一句，后续句子完全原样保留
+      var sentences = splitPromptSentences(subjectHead + (tail ? (tail.startsWith(',') ? tail : ' ' + tail) : ''));
+      if (sentences.length === 0) return s;
 
-      // 去掉紧跟 woman 后的 "with <发色/肤色/五官...>" 冲突外貌引导词
-      firstSent = firstSent.replace(/^,?\s*with\s+/i, '');
-      var chunks = firstSent.split(',');
-      var kept = [];
-      var inAppearance = true;
-      var skippingDefaultWear = false;
+      var firstSent = sentences[0];
+      var hadPeriod = /\.$/.test(firstSent);
+      var firstBody = hadPeriod ? firstSent.slice(0, -1) : firstSent;
+      var afterFirst = sentences.length > 1 ? (' ' + sentences.slice(1).join(' ')) : '';
 
-      for (var i = 0; i < chunks.length; i++) {
-        var part = chunks[i].trim();
-        if (!part) continue;
+      // 拆出主体与后面的 "with ..." 尾巴：例如 "A tall curvy woman with long wavy blonde hair, green eyes, ..."
+      var firstChunks = splitTopLevelCommas(firstBody);
+      if (firstChunks.length === 0) return s;
 
-        if (actionRe.test(part)) {
-          inAppearance = false;
-          skippingDefaultWear = false;
-          kept.push(part);
-          continue;
-        }
-        if (clothesOrNsfwRe.test(part)) {
-          inAppearance = false;
-          if (sceneMode === 'default' && /^(?:wearing\b|dressed\b)/i.test(part)) {
-            skippingDefaultWear = true;
-            continue;
-          }
-          skippingDefaultWear = false;
-          kept.push(part);
-          continue;
-        }
-        if (inAppearance || skippingDefaultWear) {
-          continue;
-        }
-        kept.push(part);
+      var headChunk = firstChunks[0].trim();
+      var extraFromHead = [];
+      var headWithMatch = headChunk.match(/^(A\s+[^,]{3,140}?\b(?:woman|girl|lady|maiden|empress)\b)\s+with\s+([\s\S]+)$/i);
+      if (headWithMatch) {
+        var cleanedWithTail = cleanSingleChunkForLockedChar('with ' + headWithMatch[2], sceneMode);
+        headChunk = 'The woman';
+        if (cleanedWithTail) extraFromHead.push(cleanedWithTail);
+      } else {
+        headChunk = 'The woman';
       }
 
-      var rebuiltFirst = kept.length > 0 ? ('The woman, ' + kept.join(', ')) : 'The woman';
+      var kept = extraFromHead.slice();
+      for (var i = 1; i < firstChunks.length; i++) {
+        var rawPart = firstChunks[i].trim();
+        if (!rawPart) continue;
+        // 去掉紧跟 subject 后孤立的 "with " 前导，但保留 "with a calm smile" 这类神态短语
+        var probe = rawPart;
+        var cleaned = cleanSingleChunkForLockedChar(probe, sceneMode);
+        if (cleaned) kept.push(cleaned);
+      }
+
+      // 安全兜底：如果清洗后把整句信息掏空（绝不允许退化成孤立 "The woman."），保留原句动作部分
+      if (kept.length === 0 && firstChunks.length > 1) {
+        return s;
+      }
+
+      var rebuiltFirst = (kept.length > 0 ? (headChunk + ', ' + kept.join(', ')) : headChunk) + (hadPeriod ? '.' : '');
       return (prefix + rebuiltFirst + afterFirst)
         .replace(/\s*,\s*,\s*/g, ', ')
         .replace(/\.\s*,/g, '. ')
         .replace(/\s{2,}/g, ' ')
         .trim();
+    }
+
+    // 针对平铺多人自然语言图（如 "On the left, a tall ... woman, bibi dong, with {...}, wearing ..., holding ..."）的单句清洗
+    function cleanFlatMultiCharSentence(sentence, ch, matchedAlias, sceneMode, replacementTags) {
+      var s = String(sentence || '').trim();
+      if (!s) return s;
+      var hadPeriod = /\.$/.test(s);
+      var body = hadPeriod ? s.slice(0, -1) : s;
+      var chunks = splitTopLevelCommas(body);
+      var aliasRe = matchedAlias ? buildAliasRegex(matchedAlias) : null;
+      var injected = false;
+      var out = [];
+
+      for (var i = 0; i < chunks.length; i++) {
+        var raw = chunks[i].trim();
+        if (!raw) continue;
+
+        if (!injected && aliasRe && aliasRe.test(raw)) {
+          // 如果别名后紧跟 "with <冲突发色/外貌>"（中间无逗号），一并清洗 "with ..." 尾巴
+          var aliasWithTail = raw.match(new RegExp('^([\\s\\S]*?' + aliasRe.source + ')\\s+with\\s+([\\s\\S]+)$', 'i'));
+          if (aliasWithTail) {
+            var beforeWith = aliasWithTail[1].replace(aliasRe, replacementTags);
+            var cleanedTail = cleanSingleChunkForLockedChar('with ' + aliasWithTail[2], sceneMode);
+            out.push(cleanedTail ? (beforeWith + ', ' + cleanedTail) : beforeWith);
+          } else if (raw.replace(aliasRe, '').replace(/[,.\s{}()]/g, '') === '') {
+            out.push(replacementTags);
+          } else {
+            out.push(raw.replace(aliasRe, replacementTags));
+          }
+          injected = true;
+          continue;
+        }
+
+        // 若某分块包含 "woman with <hair>"（别名和发色连在一起），仅清发色保留主语
+        var inlineWithHair = raw.match(/^([\s\S]*?\b(?:woman|girl|lady|maiden|empress)\b)\s+with\s+([\s\S]+)$/i);
+        if (inlineWithHair) {
+          var keptTail = cleanSingleChunkForLockedChar('with ' + inlineWithHair[2], sceneMode);
+          out.push(keptTail ? (inlineWithHair[1].trim() + ', ' + keptTail) : inlineWithHair[1].trim());
+          continue;
+        }
+
+        var cleaned = cleanSingleChunkForLockedChar(raw, sceneMode);
+        if (cleaned) out.push(cleaned);
+      }
+
+      if (!injected) {
+        out.unshift(replacementTags);
+      }
+
+      return out.join(', ').replace(/\s*,\s*,\s*/g, ', ').replace(/\s{2,}/g, ' ').trim() + (hadPeriod ? '.' : '');
     }
 
     function isAlreadyLocked(text, ch) {
@@ -625,7 +900,7 @@
       var changed = false;
 
       // 单人命中锁定角色时，先清洗 FilmMaster 自然语言句中冲突的外貌/常态衣服词（保留机位/光影/动作与换装/NSFW）
-      if (hits.length === 1 && isSingleFemalePrompt(updated) && !isAlreadyLocked(updated, hits[0].character)) {
+      if (hits.length === 1 && isSoloFemalePrompt(updated) && !isAlreadyLocked(updated, hits[0].character)) {
         var cleaned = stripFilmMasterConflictTraits(updated, sceneInfo.mode);
         if (cleaned !== updated) {
           updated = cleaned;
@@ -689,6 +964,181 @@
       };
     }
 
+    // 平铺多人安全锁定词构造：仅输出高权正面特征，绝不走全局 negative 占位符，且控制长度避免超过 NAI5 T5 窗口
+    function buildMultiSafePositiveTags(ch, sceneMode, lockedCountInBlock, fullPrompt) {
+      var appCore = String(ch.appearance && ch.appearance.core || '').trim();
+      if (sceneMode !== 'default') {
+        return appCore;
+      }
+      var outUpper = String(ch.defaultOutfit && ch.defaultOutfit.upper || '').trim();
+      var outLower = String(ch.defaultOutfit && ch.defaultOutfit.lower || '').trim();
+      if (lockedCountInBlock >= 2) {
+        var compactUpper = takeTopLevelGroups(outUpper, 5, 780);
+        return [appCore, compactUpper].filter(Boolean).join(', ');
+      }
+      var needsLower = /\b(?:full\s+body|wide\s+shot|long\s+shot|from\s+below|kneeling|standing\s+full)\b/i.test(String(fullPrompt || ''));
+      var lowerChunk = needsLower ? takeTopLevelGroups(outLower, 2, 260) : '';
+      return [appCore, outUpper, lowerChunk].filter(Boolean).join(', ');
+    }
+
+    // 平铺多人图（如 FilmMaster 2girls, 1boy / 1girl, 1boy）按人物分句独立锁定，零全局负向词互杀、不伤男主/他人分句
+    function applyFlatMultiPersonLocks(promptText, opts) {
+      opts = opts || {};
+      var raw = String(promptText || '');
+      var globalHits = findMatchesInText(raw, opts);
+      var sentences = splitPromptSentences(raw);
+      // 句首 Tag 区（第一句）用来检测整图级 nsfw 标记，但绝不用别的角色的服饰词污染当前角色
+      var tagHeader = sentences.length > 1 ? sentences[0] : '';
+      var headerNsfwRe = new RegExp(registry.globalRules.nsfwPattern, 'i');
+      var globalNsfwMatch = tagHeader ? tagHeader.match(headerNsfwRe) : null;
+
+      // 兼容 1girl, 1boy 无角色名自然语言句：若经正文/MVU反推得到唯一已锁女主，仅锁入女性分句，绝不碰男主分句
+      if (globalHits.length === 0 && opts.inferredHit && opts.inferredHit.character && isSingleFemalePrompt(raw)) {
+        var infCh = opts.inferredHit.character;
+        var femaleSentIdx = -1;
+        for (var fi = 1; fi < sentences.length; fi++) {
+          var cand = sentences[fi];
+          if (/\b(?:woman|girl|lady|maiden|empress)\b/i.test(cand) &&
+              !/\b(?:young\s+man|tall\s+lean[^.,]*man|handsome\s+man|1boy|boy\s+with|gentleman|prince|male\s+figure)\b/i.test(cand)) {
+            femaleSentIdx = fi;
+            break;
+          }
+        }
+        if (femaleSentIdx !== -1) {
+          var fSent = sentences[femaleSentIdx];
+          var fAlready = isAlreadyLocked(fSent, infCh);
+          var fScene = globalNsfwMatch
+            ? { mode: 'nsfw', triggerWord: globalNsfwMatch[0] }
+            : detectSceneMode(fSent, opts);
+          var fSummary = {
+            id: infCh.id,
+            nameCN: infCh.nameCN,
+            nameEN: infCh.nameEN,
+            lockedVersion: infCh.lockedVersion || 'v1',
+            matchedAlias: 'inferred:' + (opts.inferredHit.inferredFrom || 'context'),
+            sceneMode: fScene.mode,
+            triggerWord: fScene.triggerWord,
+            outfitApplied: fScene.mode === 'default',
+            alreadyPresent: fAlready,
+            multiSafe: true,
+            negativeTags: ''
+          };
+          if (fAlready) {
+            return { changed: false, isMultiRole: false, prompt: raw, negativeToAdd: '', matches: [fSummary] };
+          }
+          var fPos = buildMultiSafePositiveTags(infCh, fScene.mode, 1, raw);
+          var fNext = cleanFlatMultiCharSentence(fSent, infCh, '', fScene.mode, fPos);
+          // 优先放到女性主语后面而非句首位置词之前，保持空间叙事自然
+          if (fNext.indexOf(fPos) === 0) {
+            var subjRe = /(\b(?:woman|girl|lady|maiden|empress)\b)/i;
+            if (subjRe.test(fSent)) {
+              var cleanedBody = cleanFlatMultiCharSentence(fSent.replace(subjRe, '$1, __SHN_SLOT__,'), infCh, '__SHN_SLOT__', fScene.mode, fPos);
+              fNext = cleanedBody;
+            }
+          }
+          sentences[femaleSentIdx] = fNext;
+          return {
+            changed: fNext !== fSent,
+            isMultiRole: false,
+            prompt: sentences.join(' ').replace(/\s*,\s*,\s*/g, ', ').replace(/\s{2,}/g, ' ').trim(),
+            negativeToAdd: '',
+            matches: [fSummary]
+          };
+        }
+      }
+
+      if (globalHits.length === 0) {
+        return { changed: false, isMultiRole: false, prompt: raw, negativeToAdd: '', matches: [] };
+      }
+
+      var lockedCountInBlock = globalHits.length;
+      var changedAny = false;
+      var matchSummaries = [];
+      var handledIds = Object.create(null);
+
+      for (var sIdx = 0; sIdx < sentences.length; sIdx++) {
+        var sent = sentences[sIdx];
+        var sentHits = findMatchesInText(sent, opts);
+        if (sentHits.length === 0) continue;
+
+        if (sentHits.length === 1) {
+          var hit = sentHits[0];
+          var ch = hit.character;
+          var already = isAlreadyLocked(sent, ch);
+          var localScene = globalNsfwMatch
+            ? { mode: 'nsfw', triggerWord: globalNsfwMatch[0] }
+            : detectSceneMode(sent, opts);
+
+          matchSummaries.push({
+            id: ch.id,
+            nameCN: ch.nameCN,
+            nameEN: ch.nameEN,
+            lockedVersion: ch.lockedVersion || 'v1',
+            matchedAlias: hit.matchedAlias,
+            sceneMode: localScene.mode,
+            triggerWord: localScene.triggerWord,
+            outfitApplied: localScene.mode === 'default',
+            alreadyPresent: already,
+            multiSafe: true,
+            negativeTags: ''
+          });
+          handledIds[ch.id] = true;
+
+          if (!already) {
+            var multiPos = buildMultiSafePositiveTags(ch, localScene.mode, lockedCountInBlock, raw);
+            var nextSent = cleanFlatMultiCharSentence(sent, ch, hit.matchedAlias, localScene.mode, multiPos);
+            if (nextSent !== sent) {
+              sentences[sIdx] = nextSent;
+              changedAny = true;
+            }
+          }
+        } else {
+          // 同一句里出现多位已锁角色（如纯逗号平铺图）：各自原地替换且不删除同句他人描写
+          var curSent = sent;
+          for (var h = 0; h < sentHits.length; h++) {
+            var mh = sentHits[h];
+            var mch = mh.character;
+            var malready = isAlreadyLocked(curSent, mch);
+            var mScene = globalNsfwMatch
+              ? { mode: 'nsfw', triggerWord: globalNsfwMatch[0] }
+              : detectSceneMode(curSent, opts);
+            matchSummaries.push({
+              id: mch.id,
+              nameCN: mch.nameCN,
+              nameEN: mch.nameEN,
+              lockedVersion: mch.lockedVersion || 'v1',
+              matchedAlias: mh.matchedAlias,
+              sceneMode: mScene.mode,
+              triggerWord: mScene.triggerWord,
+              outfitApplied: mScene.mode === 'default',
+              alreadyPresent: malready,
+              multiSafe: true,
+              negativeTags: ''
+            });
+            handledIds[mch.id] = true;
+            if (!malready) {
+              var mPos = buildMultiSafePositiveTags(mch, mScene.mode, lockedCountInBlock, raw);
+              var aRe = buildAliasRegex(mh.matchedAlias);
+              if (aRe.test(curSent)) {
+                curSent = curSent.replace(aRe, mPos);
+                changedAny = true;
+              }
+            }
+          }
+          sentences[sIdx] = curSent;
+        }
+      }
+
+      var rebuilt = sentences.join(' ').replace(/\s*,\s*,\s*/g, ', ').replace(/\s{2,}/g, ' ').trim();
+      return {
+        changed: changedAny,
+        isMultiRole: false,
+        prompt: rebuilt,
+        negativeToAdd: '',
+        matches: matchSummaries
+      };
+    }
+
     // 支持智绘姬分角色格式：Scene Composition: ...; Character 1 Prompt: ...; Character 1 UC: ...; Character 2 Prompt: ...
     function applyLocksToPrompt(promptText, opts) {
       opts = opts || {};
@@ -699,6 +1149,9 @@
 
       var isMultiRole = /Scene\s+Composition\s*:/i.test(raw) && /Character\s+\d+\s+Prompt\s*:/i.test(raw);
       if (!isMultiRole) {
+        if (isFlatMultiPersonPrompt(raw)) {
+          return applyFlatMultiPersonLocks(raw, opts);
+        }
         var single = applyToSingleSegment(raw, opts);
         return {
           changed: single.changed,
@@ -802,27 +1255,61 @@
         return { changed: false, text: src, matches: [] };
       }
 
-      var pattern = new RegExp(escapeRegex(startTag) + '([\\s\\S]*?)' + escapeRegex(endTag), 'g');
+      var blocks = findValidImageBlocks(src, startTag, endTag);
+      if (blocks.length === 0) {
+        return { changed: false, text: src, matches: [] };
+      }
+
       var allMatches = [];
       var changed = false;
-      var nextText = src.replace(pattern, function (full, inner, offset) {
-        var beforeNarrative = stripMetaNoise(src.slice(0, offset)).replace(pattern, ' ');
-        var blockOpts = Object.assign({}, opts, { contextText: beforeNarrative.slice(-600) });
-        var directHits = findMatchesInText(inner, blockOpts);
+      var outParts = [];
+      var cursor = 0;
+
+      for (var i = 0; i < blocks.length; i++) {
+        var blk = blocks[i];
+        outParts.push(src.slice(cursor, blk.start));
+
+        var beforeRaw = src.slice(0, blk.start);
+        var prevBlkEnd = i > 0 ? blocks[i - 1].end : 0;
+        var currentBeatNarrative = stripMetaNoise(src.slice(prevBlkEnd, blk.start));
+        // 剥离此前已识别的合法生图块与思考/元数据噪声，仅保留真实叙事正文供单女反推
+        var beforeNarrative = stripMetaNoise(beforeRaw);
+        var prevBlocks = findValidImageBlocks(beforeNarrative, startTag, endTag);
+        if (prevBlocks.length > 0) {
+          var cleanBuf = [];
+          var pCur = 0;
+          for (var p = 0; p < prevBlocks.length; p++) {
+            cleanBuf.push(beforeNarrative.slice(pCur, prevBlocks[p].start));
+            pCur = prevBlocks[p].end;
+          }
+          cleanBuf.push(beforeNarrative.slice(pCur));
+          beforeNarrative = cleanBuf.join(' ');
+        }
+
+        var blockOpts = Object.assign({}, opts, { contextText: (currentBeatNarrative || beforeNarrative).slice(-600) });
+        var directHits = findMatchesInText(blk.inner, blockOpts);
         if (directHits.length === 0) {
-          var inferred = inferCharacterFromContext(inner, beforeNarrative, blockOpts);
+          // 优先仅用“上一张图之后到本图之前”的当前拍正文反推，避免被上一拍出场角色稀释
+          var inferred = inferCharacterFromContext(blk.inner, currentBeatNarrative, blockOpts);
+          if (!inferred) {
+            inferred = inferCharacterFromContext(blk.inner, beforeNarrative, blockOpts);
+          }
           if (inferred) blockOpts.inferredHit = inferred;
         }
-        var res = applyLocksToPrompt(inner, blockOpts);
+
+        var res = applyLocksToPrompt(blk.inner, blockOpts);
         if (res.matches.length > 0) allMatches = allMatches.concat(res.matches);
         if (res.changed) {
           changed = true;
-          return startTag + res.prompt + endTag;
+          outParts.push(startTag + res.prompt + endTag);
+        } else {
+          outParts.push(src.slice(blk.start, blk.end));
         }
-        return full;
-      });
+        cursor = blk.end;
+      }
 
-      return { changed: changed, text: nextText, matches: allMatches };
+      outParts.push(src.slice(cursor));
+      return { changed: changed, text: outParts.join(''), matches: allMatches };
     }
 
     // 非破坏性写入智绘姬扩展配置（仅触碰 [万界锁定] 命名空间）
@@ -1037,7 +1524,7 @@
           return;
         }
         var names = lockedInScene.map(function (c) { return c.nameCN + '(' + c.nameEN + ')'; }).join('、');
-        var guardText = '[万界角色外貌锁定护栏] 当前在场已锁形象角色：' + names + '。输出 image###...###（含 FilmMaster/智绘姬）时，必须在 Tag 区写上对应英文角色名；常态不得改写其发色/瞳色/经典服饰，仅换装或 NSFW 写对应服装/裸态；若为千仞雪男装伪装「雪清河」，务必写 1boy, xue qinghe 且禁套千仞雪女装。';
+        var guardText = '[万界角色外貌锁定护栏] 当前在场已锁形象角色：' + names + '。输出 image###...###（含 FilmMaster/智绘姬）时，必须在 Tag 区或对应人物分句写上对应英文角色名；常态不得改写其发色/瞳色/经典服饰，仅换装/半脱或 NSFW 写对应服装/裸态；若为千仞雪男装伪装「雪清河」，务必写 1boy, xue qinghe 且禁套千仞雪女装；严禁在 <ta_plan>/<think>/正文叙事中出现裸 image### 或 ### 字符（仅允许作为完整生图块起止标记）。';
         injectFn([{
           id: PROMPT_GUARD_ID,
           position: 'in_chat',

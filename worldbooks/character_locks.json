@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T09:20:00.000Z",
+  "updatedAt": "2026-12-28T09:55:00.000Z",
   "globalRules": {
-    "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown)\\b",
+    "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown|slipped off|half-open|partially undressed|unbuttoned|unfastened|pulled down|disheveled clothes|exposing her bare|bare collarbone and shoulders|strap slipping)\\b|\\bslipping\\s+(?:off|(?:[a-z-]+\\s+){0,6}(?:bustier|dress|gown|robe|tunic|corset|strap|sleeves?|clothes|top|skirt|shoulder))\\b|\\bloosened\\s+(?:[a-z-]+\\s+){0,3}(?:robe|gown|dress|clothes|tunic|bodice|collar|shirt|corset|bustier)\\b",
     "nsfwPattern": "\\b(nude|naked|completely nude|topless|bottomless|no clothes|undressed|undressing|bare breasts|nipples|pussy|vaginal|anal|sex|paizuri|fellatio|cunnilingus|blowjob|handjob|footjob|cowgirl|doggystyle|missionary|spread legs|penetration|nsfw|cum|creampie|ahegao)\\b"
   },
   "characters": {

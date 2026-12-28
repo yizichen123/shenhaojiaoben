@@ -1,16 +1,17 @@
-// shenhaojiaoben/chat-migrator v1.4.1 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（酒馆助手全局脚本 · 全面适配 v1.8.1 + 星探全量迁移）
+// shenhaojiaoben/chat-migrator v1.5.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（全面兼容减负轻卡云端世界书自动按世界观补齐与回读核验）
 // 功能：
 //   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、神豪星探全部内容、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
-//   2. 星探全量搬运：无损迁移 kdn_char_agent（人设档案/成长记录/失败与忽略名单/抽样池/开局设定），自动从旧世界书回捞孤儿 [人物] 条目并在切卡后触发 syncWorldbook 立即重建；
-//   3. v1.8.x 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
-//   4. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
-//   5. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
-//   6. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
-//   7. 末楼 MVU 重处理：按当前世界观 stage 精准过滤规则（非斗罗局不再塞 10KB 斗罗规则）、裁剪只读长期档案与空槽位、剥离 <logic_check>，支持一键撤销回退。
+//   2. 减负轻卡全兼容（v1.5.0 新增）：五源自动识别 16 大世界观/同人模式/异界族裔与模块开关，迁入减负轻卡（v1.8.11~v2.0.6+）时按需双镜像拉取 douluo/desert_stalker/fanfic/races 云端世界书写入主世界书、精确切换条目开关并回读 100% 核验（双镜像断网时自动从旧卡世界书兜底捞取），支持轻卡云端脚本等待重试与「一键补全当前卡世界书」直修；
+//   3. 星探全量搬运：无损迁移 kdn_char_agent（人设档案/成长记录/失败与忽略名单/抽样池/开局设定/世界观与商城档位），自动从旧世界书回捞孤儿 [人物] 与【开局设定】条目并在切卡后触发 syncWorldbook 立即重建；
+//   4. v1.8.x 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
+//   5. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
+//   6. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
+//   7. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
+//   8. 末楼 MVU 重处理：优先读取已补全的实时云端主世界书并按当前世界观 stage 精准过滤规则、裁剪只读长期档案与空槽位、剥离 <logic_check>，支持一键撤销回退。
 (function () {
   'use strict';
 
-  var VERSION = '1.4.1';
+  var VERSION = '1.5.0';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -1452,7 +1453,7 @@
         });
       }
     });
-    ['traitPool', 'opening', 'worldview', 'races', 'worldRules', 'persona', 'difficulty', 'cashbackMode', 'cashbackRefresh', 'neoStoreTier', 'growthSkip'].forEach(function (k) {
+    ['traitPool', 'opening', 'worldview', 'races', 'raceEnabled', 'hostRace', 'worldRules', 'persona', 'difficulty', 'cashback', 'cashbackMode', 'cashbackRefresh', 'guwuMode', 'neoStoreTier', 'dsStoreTier', 'growthSkip', 'dismissedTasks', 'opportunityCue'].forEach(function (k) {
       if (out[k] === undefined && extraObj[k] !== undefined) out[k] = cloneDeep(extraObj[k]);
     });
     return out;
@@ -1495,16 +1496,20 @@
     return merged;
   }
 
-  async function harvestStarScoutFromWorldbook(ctx, srcWorldName, chatArr) {
+  async function harvestStarScoutFromWorldbook(ctx, srcWorldName, chatArr, preloadedEntries) {
     var header = (Array.isArray(chatArr) && chatArr[0] && typeof chatArr[0] === 'object') ? chatArr[0] : null;
     var recovered = 0;
-    if (!header || !srcWorldName) return { recovered: 0 };
-    var srcWorld = null;
-    try { srcWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: srcWorldName }); } catch (e) { return { recovered: 0 }; }
-    if (!srcWorld || !srcWorld.entries) return { recovered: 0 };
-    var list = Array.isArray(srcWorld.entries)
-      ? srcWorld.entries
-      : Object.keys(srcWorld.entries).map(function (k) { return srcWorld.entries[k]; });
+    var recoveredOpening = false;
+    if (!header || (!srcWorldName && !Array.isArray(preloadedEntries))) return { recovered: 0, recoveredOpening: false };
+    var list = Array.isArray(preloadedEntries) ? preloadedEntries : null;
+    if (!list) {
+      var srcWorld = null;
+      try { srcWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: srcWorldName }); } catch (e) { return { recovered: 0, recoveredOpening: false }; }
+      if (!srcWorld || !srcWorld.entries) return { recovered: 0, recoveredOpening: false };
+      list = Array.isArray(srcWorld.entries)
+        ? srcWorld.entries
+        : Object.keys(srcWorld.entries).map(function (k) { return srcWorld.entries[k]; });
+    }
 
     if (!header.chat_metadata || typeof header.chat_metadata !== 'object') header.chat_metadata = {};
     if (!header.chat_metadata.variables || typeof header.chat_metadata.variables !== 'object') header.chat_metadata.variables = {};
@@ -1516,10 +1521,15 @@
     list.forEach(function (ent) {
       if (!ent || typeof ent !== 'object') return;
       var rawName = String(ent.comment || ent.name || '').trim();
-      var isScoutChar = (rawName.indexOf('[人物] ') === 0) || (ent.extra && ent.extra.source === 'kdn_char_agent');
-      if (!isScoutChar) return;
       var content = String(ent.content || '').trim();
       if (!content) return;
+      if ((rawName.indexOf('【开局设定】') >= 0 || (ent.extra && ent.extra.source === 'kdn_custom_opening')) && (!agent.opening || !String(agent.opening.content || '').trim())) {
+        agent.opening = { content: content, updatedAt: Date.now() };
+        recoveredOpening = true;
+        return;
+      }
+      var isScoutChar = (rawName.indexOf('[人物] ') === 0) || (ent.extra && ent.extra.source === 'kdn_char_agent');
+      if (!isScoutChar) return;
       var cleanName = rawName.replace(/^\[人物\]\s*/, '').trim();
       if (!cleanName || cleanName.indexOf('【开局设定】') >= 0 || /^\[(?:族裔|世界观|难度\/法则|返现池)\]/.test(cleanName)) return;
       var existed = agent.characters[cleanName];
@@ -1541,10 +1551,10 @@
       }
     });
 
-    if (recovered > 0) {
+    if (recovered > 0 || recoveredOpening) {
       header.chat_metadata.variables.kdn_char_agent = agent;
     }
-    return { recovered: recovered };
+    return { recovered: recovered, recoveredOpening: recoveredOpening };
   }
 
   function hasMeaningfulScoutData(agentObj) {
@@ -1556,15 +1566,20 @@
     if (agentObj.assignedCups && Object.keys(agentObj.assignedCups).length > 0) return true;
     if (agentObj.opening && typeof agentObj.opening === 'object' && agentObj.opening.content) return true;
     if (agentObj.worldview && typeof agentObj.worldview === 'object' && agentObj.worldview.stage) return true;
+    if (Array.isArray(agentObj.races) && agentObj.races.length > 0) return true;
     return false;
   }
 
-  async function hydrateStarScoutInNewChat(agentSnapshot) {
-    if (!hasMeaningfulScoutData(agentSnapshot)) {
+  async function hydrateStarScoutInNewChat(agentSnapshot, opts) {
+    var forceSync = !!(opts && opts.forceSync);
+    var maxWaitRounds = (opts && typeof opts.maxWaitRounds === 'number' && opts.maxWaitRounds >= 0) ? opts.maxWaitRounds : 10;
+    var waitIntervalMs = (opts && Number(opts.waitIntervalMs) > 0) ? Number(opts.waitIntervalMs) : 120;
+    var hasData = hasMeaningfulScoutData(agentSnapshot);
+    if (!hasData && !forceSync) {
       return { synced: false, reason: '无星探数据' };
     }
     var th = getTavernHelperApi();
-    if (th && typeof th.getVariables === 'function' && typeof th.replaceVariables === 'function') {
+    if (hasData && th && typeof th.getVariables === 'function' && typeof th.replaceVariables === 'function') {
       try {
         var curVars = th.getVariables({ type: 'chat' }) || {};
         if (typeof curVars !== 'object' || Array.isArray(curVars)) curVars = {};
@@ -1572,25 +1587,24 @@
         await th.replaceVariables(curVars, { type: 'chat' });
       } catch (eVar) {}
     }
-    // 等待目标卡的小手机 __kdnCharAgent 挂载并触发 syncWorldbook() 重建 [人物] 条目
-    var bridge = null;
-    for (var i = 0; i < 10; i++) {
+    // 兼容减负轻卡异步拉取 phone/index.js，按卡片类型等待 __kdnCharAgent 挂载并触发 syncWorldbook()
+    var bridge = (hostWindow && hostWindow.__kdnCharAgent) || (helperWindow && helperWindow.__kdnCharAgent) || null;
+    for (var i = 0; i < maxWaitRounds && !(bridge && typeof bridge.syncWorldbook === 'function'); i++) {
+      await new Promise(function (r) { setTimeout(r, waitIntervalMs); });
       bridge = (hostWindow && hostWindow.__kdnCharAgent) || (helperWindow && helperWindow.__kdnCharAgent) || null;
-      if (bridge && typeof bridge.syncWorldbook === 'function') break;
-      await new Promise(function (r) { setTimeout(r, 150); });
     }
     if (bridge) {
       try { if (typeof bridge.invalidateProfileCache === 'function') bridge.invalidateProfileCache(); } catch (e0) {}
       if (typeof bridge.syncWorldbook === 'function') {
         try {
           await bridge.syncWorldbook();
-          return { synced: true, method: 'replaceVariables + __kdnCharAgent.syncWorldbook' };
+          return { synced: true, method: hasData ? 'replaceVariables + __kdnCharAgent.syncWorldbook' : '__kdnCharAgent.syncWorldbook' };
         } catch (eSync) {
           return { synced: false, reason: 'syncWorldbook 异常：' + (eSync && eSync.message ? eSync.message : String(eSync)) };
         }
       }
     }
-    return { synced: false, reason: '已写入会话变量 kdn_char_agent（待小手机就绪后自动同步世界书）' };
+    return { synced: false, reason: '已写入会话变量与目标主世界书（待小手机脚本就绪后将自动二次同步）' };
   }
 
   async function syncAcuExternalWorldbook(ctx, srcWorldName, dstWorldName, includeStarScout) {
@@ -1659,6 +1673,1061 @@
     return { copied: copied, skipped: skipped, reason: 'ok' };
   }
 
+  // ==================== v1.5.0 减负轻卡全兼容：按世界观自动拉齐云端世界书 + 精确切换 + 回读硬核验 ====================
+
+  var SHN_WB_PACK_VERSION = 'v2.0.1';
+  var SHN_WB_PACK_MIRRORS = [
+    'https://gcore.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + SHN_WB_PACK_VERSION + '/worldbooks/',
+    'https://testingcf.jsdelivr.net/gh/yizichen123/shenhaojiaoben@' + SHN_WB_PACK_VERSION + '/worldbooks/'
+  ];
+  var SHN_WB_PACK_META = {
+    douluo: {
+      label: '斗罗大陆扩展世界书',
+      expectedCount: 130,
+      anchors: ['斗罗 · NPC修炼与魂兽MVU更新规则（在场斗罗配置）', '斗罗 · 修炼体系（原装1~100级公式与独立时间戳）']
+    },
+    fanfic: {
+      label: '同人角色扩展世界书',
+      expectedCount: 54,
+      anchors: ['【同人世界观与角色总纲】', '[同人] 冷清秋', '[同人] 华雪凝']
+    },
+    races: {
+      label: '异界族裔扩展世界书',
+      expectedCount: 31,
+      anchors: ['族裔共居总则', '族裔 · 呈现引擎']
+    },
+    desert_stalker: {
+      label: '沙漠潜行者扩展世界书',
+      expectedCount: 40,
+      anchors: ['世界观 · 沙漠潜行者 · 废土埃及', 'NPC生成 · 沙漠潜行者 · 废土埃及']
+    }
+  };
+  var SHN_STAGES = [
+    { id: 'modern', name: '现实平行都市', shortName: '现实都市', isUrban: true },
+    { id: 'huaguo', name: '架空华国 · 门阀暗流', shortName: '架空华国', isUrban: true },
+    { id: 'xiuxian', name: '诸天灵汐 · 修仙百态', shortName: '诸天修仙', isUrban: false },
+    { id: 'cyberpunk', name: '霓虹义体 · 赛博巨企', shortName: '赛博巨企', isUrban: false },
+    { id: 'kaidan', name: '里界回响 · 都市怪谈', shortName: '都市怪谈', isUrban: true },
+    { id: 'wasteland', name: '红月余烬 · 末世废土', shortName: '末世废土', isUrban: false },
+    { id: 'fantasy', name: '魔导王国 · 剑与魔法', shortName: '剑与魔法', isUrban: false },
+    { id: 'retro', name: '黄金千禧 · 复古风华', shortName: '黄金千禧', isUrban: false },
+    { id: 'steampunk', name: '维多利亚 · 蒸汽克系', shortName: '蒸汽克系', isUrban: false },
+    { id: 'interstellar', name: '星际帝国 · 机甲星海', shortName: '星际机甲', isUrban: false },
+    { id: 'infinite', name: '无限轮回 · 主神试炼', shortName: '无限试炼', isUrban: false },
+    { id: 'ancient', name: '架空古朝 · 皇权江湖', shortName: '架空古朝', isUrban: false },
+    { id: 'neolithic', name: '文明初曙 · 史前部落', shortName: '史前部落', isUrban: false },
+    { id: 'desert_stalker', name: '沙漠潜行者 · 废土埃及', shortName: '沙漠潜行者', isUrban: false },
+    { id: 'academy', name: '青春学园 · 异能学院', shortName: '青春学园', isUrban: true },
+    { id: 'douluo', name: '斗罗大陆 · 武魂纪元', shortName: '斗罗大陆', isUrban: false }
+  ];
+  var SHN_STAGE_BY_ID = Object.create(null);
+  var SHN_STAGE_BY_NAME = Object.create(null);
+  SHN_STAGES.forEach(function (st) {
+    SHN_STAGE_BY_ID[st.id] = st;
+    SHN_STAGE_BY_NAME[st.name] = st;
+  });
+  var SHN_RACES_MAP = {
+    mao: '猫裔', quan: '犬裔', hu: '狐裔', tu: '兔裔', she: '蛇裔',
+    yu: '羽裔', jiao: '角裔', cao: '草木裔', qi: '器物裔', shui: '水裔',
+    you: '幽灵', shen: '神裔', mo: '魔裔', xue: '血族'
+  };
+  var SHN_RACE_LOOKUP = Object.create(null);
+  Object.keys(SHN_RACES_MAP).forEach(function (k) {
+    SHN_RACE_LOOKUP[SHN_RACES_MAP[k]] = k;
+    SHN_RACE_LOOKUP[k] = k;
+  });
+  var SHN_DIFF_BY_ENTRY = {
+    '难度 · 休闲模式': 'casual',
+    '难度 · 普通模式': 'normal',
+    '难度 · 困难模式': 'hard',
+    '难度 · 极限模式': 'extreme'
+  };
+  var SHN_RULE_BY_ENTRY = {
+    '法则 · 天命狩猎（反派视角）': 'villain',
+    '法则 · 幕后操盘（多重马甲）': 'mastermind',
+    '法则 · 欢愉至上（色色社会）': 'pleasure',
+    '法则 · 修罗场（宿命纠葛）': 'shura',
+    '法则 · 体质共鸣（信息素躁动）': 'pheromone',
+    '法则 · 灾变倒计时（前夜囤货）': 'countdown',
+    '法则 · 规则怪谈（暗影禁忌）': 'anomaly_rule',
+    '法则 · 女主尊权（逆位秩序）': 'matriarchy'
+  };
+  var SHN_RULE_RES = [
+    { id: 'villain', re: /天命狩猎|反派/ },
+    { id: 'mastermind', re: /幕后操盘|马甲/ },
+    { id: 'pleasure', re: /欢愉至上|色色社会/ },
+    { id: 'shura', re: /修罗场|宿命纠葛/ },
+    { id: 'pheromone', re: /体质共鸣|信息素/ },
+    { id: 'countdown', re: /灾变倒计时|灾变倒数|前夜囤货/ },
+    { id: 'anomaly_rule', re: /规则怪谈|暗影禁忌|规则禁忌/ },
+    { id: 'matriarchy', re: /女主尊权|逆位秩序/ }
+  ];
+  var SHN_GUWU_REMOVED_STAGES = { modern: 1, retro: 1, ancient: 1, neolithic: 1, desert_stalker: 1, steampunk: 1 };
+  var SHN_TONGREN_ALLOWED_STAGES = { modern: 1, huaguo: 1 };
+  var SHN_NO_GUWU_OVERRIDE_STAGES = { modern: 1, retro: 1, huaguo: 1 };
+  var SHN_STAGE_REALM_WB = {
+    xiuxian: '境界体系 · 诸天修仙',
+    fantasy: '境界体系 · 剑与魔法',
+    cyberpunk: '境界体系 · 赛博巨企',
+    kaidan: '境界体系 · 都市怪谈',
+    wasteland: '境界体系 · 末世废土',
+    interstellar: '境界体系 · 星际机甲',
+    infinite: '境界体系 · 无限轮回',
+    academy: '境界体系 · 青春学园',
+    douluo: '境界体系 · 斗罗武魂',
+    desert_stalker: '境界体系 · 沙漠潜行者'
+  };
+  var SHN_REALM_WB_SET = Object.create(null);
+  Object.keys(SHN_STAGE_REALM_WB).forEach(function (k) { SHN_REALM_WB_SET[SHN_STAGE_REALM_WB[k]] = 1; });
+  var SHN_CURRENCY_TO_STAGE = {
+    DL_GOLD: 'douluo', DL_SILVER: 'douluo', DL_COPPER: 'douluo',
+    DS_GOLD: 'desert_stalker', DS_SILVER: 'desert_stalker', DS_COPPER: 'desert_stalker',
+    NE_SHELL: 'neolithic', NE_SALT: 'neolithic', NE_GRAIN: 'neolithic', NE_JADE: 'neolithic',
+    LS_LOW: 'xiuxian', LS_MID: 'xiuxian', LS_HIGH: 'xiuxian', LS_TOP: 'xiuxian', XX_TAEL: 'xiuxian', XX_COPPER: 'xiuxian',
+    FN_GOLD: 'fantasy', FN_SILVER: 'fantasy', FN_COPPER: 'fantasy', FN_CRYSTAL: 'fantasy',
+    AN_TAEL: 'ancient', AN_GOLD: 'ancient', AN_GUAN: 'ancient', AN_WEN: 'ancient',
+    SP_GBP: 'steampunk', SP_SHIL: 'steampunk', SP_PENCE: 'steampunk', SP_MITHRIL: 'steampunk',
+    WL_EP: 'wasteland', WL_CORE1: 'wasteland', WL_CORE2: 'wasteland', WL_CAP: 'wasteland',
+    CP_CRED: 'cyberpunk', CP_KCRED: 'cyberpunk', CP_CORP: 'cyberpunk',
+    IS_CRED: 'interstellar', IS_KCRED: 'interstellar', IS_GEM: 'interstellar',
+    IN_RP: 'infinite', IN_D: 'infinite', IN_C: 'infinite', IN_B: 'infinite'
+  };
+  var SHN_CLOUD_CORE_MODULES = [
+    { id: 'sc01_schema', name: '结构新 (MVU Schema)' },
+    { id: 'sc03_migration', name: '变量树迁移' },
+    { id: 'sc04_narrative', name: '叙事调度计数' },
+    { id: 'sc05_cycle', name: '生理周期调度' },
+    { id: 'sc06_affinity_clamp', name: '数值夹取' },
+    { id: 'sc07_reputation', name: '名望舆论调度' },
+    { id: 'sc08_phone', name: '小手机/平板' },
+    { id: 'sc09_media_library', name: '媒体库' },
+    { id: 'sc10_dialog_bubbles', name: '正文对话气泡' },
+    { id: 'sc11_world_runtime', name: '世界运行调度' },
+    { id: 'sc12_business', name: '经营调度' },
+    { id: 'sc13_delegation', name: '委派任务调度' },
+    { id: 'sc14_economy', name: '神豪经济' },
+    { id: 'sc15_card_widgets', name: '正文卡片美化' },
+    { id: 'sc16_scout_jailbreak', name: '星探破限增强' },
+    { id: 'sc19_char_lock', name: '角色外貌锁定' }
+  ];
+  var _shnCloudPackMemCache = Object.create(null);
+
+  function normWbEntryName(entryOrStr) {
+    var raw = typeof entryOrStr === 'string'
+      ? entryOrStr
+      : String((entryOrStr && (entryOrStr.comment || entryOrStr.name)) || '');
+    return raw.replace(/\[mvu_(?:plot|update)\]\s*/gi, '').trim();
+  }
+
+  function isEntryEnabled(ent) {
+    if (!ent || typeof ent !== 'object') return false;
+    if (typeof ent.disable === 'boolean') return !ent.disable;
+    if (typeof ent.enabled === 'boolean') return ent.enabled;
+    return true;
+  }
+
+  function getRequiredCoreEntries(stage) {
+    var st = SHN_STAGE_BY_ID[stage] || SHN_STAGES[0];
+    var req = ['基础世界观', '变量更新规则', '变量输出格式', '世界观 · ' + st.name, 'NPC生成 · ' + st.name];
+    if (st.id !== 'modern') req.push('金融 · ' + st.name);
+    if (SHN_STAGE_REALM_WB[st.id]) req.push(SHN_STAGE_REALM_WB[st.id]);
+    if (st.id === 'ancient') {
+      req.push('古朝 · 盛唐舆图与十五道风物', '古朝 · 盛唐官制品级、权力与俸禄', '古朝 · 官声清议与坊间流言', '古朝 · 宫闱恩宠与后宫生态');
+    } else if (st.id === 'neolithic') {
+      req.push('史前 · 大荒四域舆图与四季物候', '史前 · 盐贝粮玉价锚与大集物价', '史前 · 母系氏族礼俗与对偶婚制');
+    }
+    return req;
+  }
+
+  function getRequiredCloudModules(stage) {
+    var list = SHN_CLOUD_CORE_MODULES.slice();
+    if (stage === 'ancient') list.push({ id: 'sc17_ancient_atlas', name: '盛唐舆图与皇城后宫' });
+    if (stage === 'modern') list.push({ id: 'sc18_earth_map', name: '都市地图' });
+    return list;
+  }
+
+  function parseOpeningSwitches(openingText) {
+    var out = {
+      同人模式: '关闭',
+      古武体系: '开启',
+      世界舞台: 'modern',
+      启用族裔: [],
+      返现模式: 'classic',
+      返现刷新: 'daily',
+      世界难度: 'normal',
+      叠加法则: [],
+      合理性审查: '关闭',
+      史前商城科技: 'mild',
+      潜行者商城科技: 'tech',
+      _hasExplicitStage: false,
+      _hasExplicitFanfic: false,
+      _hasExplicitRaces: false,
+      _hasExplicitGuwu: false
+    };
+    var lines = String(openingText || '').split(/\r?\n/);
+    function lastVal(keys) {
+      for (var r = lines.length - 1; r >= 0; r--) {
+        var line = lines[r].trim();
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (line.indexOf(k + ':') === 0 || line.indexOf(k + '：') === 0) {
+            return line.slice(k.length + 1).trim();
+          }
+        }
+      }
+      return '';
+    }
+    var tr = lastVal(['同人模式']);
+    if (tr === '开启' || tr === '关闭') { out.同人模式 = tr; out._hasExplicitFanfic = true; }
+    var gw = lastVal(['古武体系']);
+    if (gw === '开启' || gw === '关闭') { out.古武体系 = gw; out._hasExplicitGuwu = true; }
+    var stRaw = lastVal(['世界观', '世界舞台']);
+    if (stRaw) {
+      for (var si = 0; si < SHN_STAGES.length; si++) {
+        var st = SHN_STAGES[si];
+        if (stRaw === st.id || stRaw === st.name || stRaw === st.shortName || stRaw.indexOf(st.name) >= 0) {
+          out.世界舞台 = st.id;
+          out._hasExplicitStage = true;
+          break;
+        }
+      }
+    }
+    if (out._hasExplicitStage && SHN_GUWU_REMOVED_STAGES[out.世界舞台]) out.古武体系 = '关闭';
+    if (out._hasExplicitStage && !SHN_TONGREN_ALLOWED_STAGES[out.世界舞台]) out.同人模式 = '关闭';
+    var rc = lastVal(['族裔共居', '共居族裔', '启用族裔']);
+    if (rc) {
+      out._hasExplicitRaces = true;
+      if (rc !== '无' && rc !== '关闭') {
+        rc.split(/[、,，\s]+/).forEach(function (tok) {
+          var rid = SHN_RACE_LOOKUP[tok.trim()];
+          if (rid && out.启用族裔.indexOf(rid) < 0) out.启用族裔.push(rid);
+        });
+      }
+    }
+    var cb = lastVal(['返现模式', '返现机制']);
+    if (cb) {
+      if (/豪赌|高风险|prob_high/.test(cb)) out.返现模式 = 'prob_high';
+      else if (/稳健|prob_low/.test(cb)) out.返现模式 = 'prob_low';
+      else if (/标准|概率|prob_normal/.test(cb)) out.返现模式 = 'prob_normal';
+      else if (/经典|classic/.test(cb)) out.返现模式 = 'classic';
+      if (/按次|每次|per_order/.test(cb)) out.返现刷新 = 'per_order';
+    }
+    var cbr = lastVal(['返现刷新']);
+    if (cbr && /按次|每次|per_order/.test(cbr)) out.返现刷新 = 'per_order';
+    var df = lastVal(['世界难度', '难度等级']);
+    if (df) {
+      if (/休闲|casual/.test(df)) out.世界难度 = 'casual';
+      else if (/困难|hard/.test(df)) out.世界难度 = 'hard';
+      else if (/极限|extreme/.test(df)) out.世界难度 = 'extreme';
+      else out.世界难度 = 'normal';
+    }
+    var rl = lastVal(['叠加法则', '玩法法则', '特殊法则']);
+    if (rl && rl !== '无' && rl !== '关闭') {
+      var seenRule = Object.create(null);
+      SHN_RULE_RES.forEach(function (item) {
+        if (item.re.test(rl) && !seenRule[item.id]) {
+          seenRule[item.id] = 1;
+          out.叠加法则.push(item.id);
+        }
+      });
+    }
+    var la = lastVal(['合理性审查']);
+    if (la === '开启' || /启用/.test(la)) out.合理性审查 = '开启';
+    var ns = lastVal(['史前商城科技', '天赐秘藏科技']);
+    if (ns) {
+      if (/pure|写实|纯考据/.test(ns)) out.史前商城科技 = 'pure';
+      else if (/modern|现代|全开/.test(ns)) out.史前商城科技 = 'modern';
+      else if (/mild|微跨|平衡/.test(ns)) out.史前商城科技 = 'mild';
+    }
+    var ds = lastVal(['潜行者商城科技', '沙漠商城科技']);
+    if (ds) {
+      if (/miracle|神迹|文明重塑|全开/.test(ds)) out.潜行者商城科技 = 'miracle';
+      else if (/relic|奇物|共鸣|禁区/.test(ds)) out.潜行者商城科技 = 'relic';
+      else if (/pure|写实|纯原味|硬核/.test(ds)) out.潜行者商城科技 = 'pure';
+      else if (/tech|军工|遗迹|平衡/.test(ds)) out.潜行者商城科技 = 'tech';
+    }
+    return out;
+  }
+
+  function extractLatestStatDataFromChat(chatArr) {
+    if (!Array.isArray(chatArr)) return null;
+    for (var i = chatArr.length - 1; i >= 0; i--) {
+      var m = chatArr[i];
+      if (!m || typeof m !== 'object') continue;
+      var sw = Number(m.swipe_id) || 0;
+      var v = Array.isArray(m.variables)
+        ? (m.variables[sw] || m.variables[0])
+        : (m.variables && typeof m.variables === 'object' ? m.variables : null);
+      if (v && v.stat_data && typeof v.stat_data === 'object') return v.stat_data;
+    }
+    return null;
+  }
+
+  function detectChatWorldviewProfile(chatArr, srcWorldEntries) {
+    var sources = [];
+    var header = (Array.isArray(chatArr) && chatArr[0] && typeof chatArr[0] === 'object') ? chatArr[0] : null;
+    var agent = (header && header.chat_metadata && header.chat_metadata.variables && header.chat_metadata.variables.kdn_char_agent && typeof header.chat_metadata.variables.kdn_char_agent === 'object')
+      ? header.chat_metadata.variables.kdn_char_agent
+      : null;
+
+    var openingContent = (agent && agent.opening && typeof agent.opening.content === 'string') ? agent.opening.content : '';
+    if (!openingContent && Array.isArray(chatArr)) {
+      for (var ui = 1; ui < Math.min(chatArr.length, 6); ui++) {
+        var um = chatArr[ui];
+        if (um && um.is_user && typeof um.mes === 'string' && /(?:世界观|世界舞台|同人模式|族裔共居)[:：]/.test(um.mes)) {
+          openingContent = um.mes;
+          sources.push('floor1_user_opening');
+          break;
+        }
+      }
+    } else if (openingContent) {
+      sources.push('kdn_char_agent.opening');
+    }
+
+    var sw = parseOpeningSwitches(openingContent);
+    var stage = sw._hasExplicitStage ? sw.世界舞台 : '';
+    var fanficEnabled = sw._hasExplicitFanfic ? (sw.同人模式 === '开启') : false;
+    var races = sw.启用族裔.slice();
+    var raceEnabled = true;
+    var guwuMode = sw._hasExplicitGuwu ? sw.古武体系 : '';
+    var difficulty = sw.世界难度;
+    var cashbackMode = sw.返现模式;
+    var cashbackRefresh = sw.返现刷新;
+    var rules = sw.叠加法则.slice();
+    var logicAudit = sw.合理性审查;
+    var neoStoreTier = sw.史前商城科技;
+    var dsStoreTier = sw.潜行者商城科技;
+    var persona = (agent && typeof agent.persona === 'string') ? agent.persona : '';
+    var takenDsChars = Object.create(null);
+
+    if (agent) {
+      if (agent.worldview && typeof agent.worldview.stage === 'string' && SHN_STAGE_BY_ID[agent.worldview.stage]) {
+        stage = agent.worldview.stage;
+        sources.push('kdn_char_agent.worldview');
+      }
+      if (agent.worldview && Array.isArray(agent.worldview.rules)) rules = agent.worldview.rules.slice();
+      if (Array.isArray(agent.worldRules)) rules = agent.worldRules.slice();
+      if (agent.raceEnabled === false) {
+        raceEnabled = false;
+        races = [];
+      } else if (Array.isArray(agent.races) && agent.races.length > 0) {
+        races = agent.races.map(function (r) { return SHN_RACE_LOOKUP[String(r || '').trim()] || ''; }).filter(Boolean);
+        sources.push('kdn_char_agent.races');
+      }
+      if (agent.cashback && agent.cashback.mode) cashbackMode = agent.cashback.mode;
+      else if (agent.cashbackMode) cashbackMode = agent.cashbackMode;
+      if (agent.cashback && agent.cashback.refresh) cashbackRefresh = agent.cashback.refresh;
+      else if (agent.cashbackRefresh) cashbackRefresh = agent.cashbackRefresh;
+      if (agent.difficulty) difficulty = agent.difficulty;
+      if (agent.neoStoreTier === 'pure' || agent.neoStoreTier === 'mild' || agent.neoStoreTier === 'modern') neoStoreTier = agent.neoStoreTier;
+      if (agent.dsStoreTier === 'pure' || agent.dsStoreTier === 'tech' || agent.dsStoreTier === 'relic' || agent.dsStoreTier === 'miracle') dsStoreTier = agent.dsStoreTier;
+      if (agent.guwuMode === '开启' || agent.guwuMode === '关闭') guwuMode = agent.guwuMode;
+      if (agent.characters && typeof agent.characters === 'object') {
+        Object.keys(agent.characters).forEach(function (k) {
+          var rec = agent.characters[k];
+          if (!rec) return;
+          takenDsChars[String(k || '').trim()] = 1;
+          if (rec.name) takenDsChars[String(rec.name).trim()] = 1;
+          if (rec.originalName) takenDsChars[String(rec.originalName).trim()] = 1;
+        });
+      }
+    }
+
+    // 3. 最新楼层 stat_data 兜底识别（覆盖老版 v1.7.x 未写 kdn_char_agent.worldview 的存档）
+    var latestStat = extractLatestStatDataFromChat(chatArr);
+    if (!stage && latestStat) {
+      var hasDouluo = (latestStat.斗罗修炼 && typeof latestStat.斗罗修炼 === 'object' && Object.keys(latestStat.斗罗修炼).length > 0);
+      if (!hasDouluo) {
+        ['当前在场互动女性', '女性角色档案', '男性角色档案'].forEach(function (rk) {
+          var dict = latestStat[rk];
+          if (!dict || typeof dict !== 'object') return;
+          Object.keys(dict).forEach(function (nm) {
+            var rObj = dict[nm];
+            if (rObj && rObj.斗罗配置 && typeof rObj.斗罗配置 === 'object' && Object.keys(rObj.斗罗配置).length > 0) hasDouluo = true;
+          });
+        });
+      }
+      if (hasDouluo) {
+        stage = 'douluo';
+        sources.push('stat_data.douluo');
+      } else if (latestStat.皇城后宫 && typeof latestStat.皇城后宫 === 'object' && Object.keys(latestStat.皇城后宫).length > 0) {
+        stage = 'ancient';
+        sources.push('stat_data.ancient');
+      } else if (latestStat.神豪规则 && typeof latestStat.神豪规则.显示币种 === 'string' && SHN_CURRENCY_TO_STAGE[latestStat.神豪规则.显示币种]) {
+        stage = SHN_CURRENCY_TO_STAGE[latestStat.神豪规则.显示币种];
+        sources.push('stat_data.currency:' + latestStat.神豪规则.显示币种);
+      } else if (typeof latestStat.时间 === 'string' && /泽塔/.test(latestStat.时间)) {
+        stage = 'desert_stalker';
+        sources.push('stat_data.time:zeta');
+      }
+    }
+
+    // 4. 旧卡世界书启用条目兜底识别（仅在上方未明确指定时补充，避免跨聊污染）
+    if (Array.isArray(srcWorldEntries) && srcWorldEntries.length) {
+      var wbStages = [];
+      var wbHasFanfic = false;
+      var wbRaces = [];
+      srcWorldEntries.forEach(function (ent) {
+        if (!isEntryEnabled(ent)) return;
+        var nm = normWbEntryName(ent);
+        if (!nm) return;
+        if (nm.indexOf('世界观 · ') === 0) {
+          var stObj = SHN_STAGE_BY_NAME[nm.slice(6).trim()];
+          if (stObj && wbStages.indexOf(stObj.id) < 0) wbStages.push(stObj.id);
+        } else if (nm === '【同人世界观与角色总纲】' || nm.indexOf('[同人] ') === 0) {
+          wbHasFanfic = true;
+        } else if (nm.indexOf('族裔 · ') === 0 && nm !== '族裔 · 呈现引擎') {
+          var rid = SHN_RACE_LOOKUP[nm.slice(5).trim()];
+          if (rid && wbRaces.indexOf(rid) < 0) wbRaces.push(rid);
+        }
+      });
+      if (!stage && wbStages.length === 1) {
+        stage = wbStages[0];
+        sources.push('src_worldbook.stage');
+      } else if (!stage && wbStages.length > 1) {
+        var nonModern = wbStages.filter(function (id) { return id !== 'modern'; });
+        if (nonModern.length === 1) {
+          stage = nonModern[0];
+          sources.push('src_worldbook.stage');
+        }
+      }
+      if (!sw._hasExplicitFanfic && wbHasFanfic) {
+        fanficEnabled = true;
+        sources.push('src_worldbook.fanfic');
+      }
+      if (!sw._hasExplicitRaces && raceEnabled && !races.length && wbRaces.length) {
+        races = wbRaces;
+        sources.push('src_worldbook.races');
+      }
+    }
+
+    if (!stage || !SHN_STAGE_BY_ID[stage]) stage = 'modern';
+    var stageMeta = SHN_STAGE_BY_ID[stage];
+    if (SHN_GUWU_REMOVED_STAGES[stage]) guwuMode = '关闭';
+    else if (guwuMode !== '开启' && guwuMode !== '关闭') guwuMode = '开启';
+    if (!SHN_TONGREN_ALLOWED_STAGES[stage]) fanficEnabled = false;
+
+    var uniqRaces = [];
+    if (raceEnabled) {
+      races.forEach(function (r) {
+        if (SHN_RACES_MAP[r] && uniqRaces.indexOf(r) < 0) uniqRaces.push(r);
+      });
+    }
+
+    var neededPacks = [];
+    if (stage === 'douluo') neededPacks.push('douluo');
+    if (stage === 'desert_stalker') neededPacks.push('desert_stalker');
+    if (fanficEnabled) neededPacks.push('fanfic');
+    if (uniqRaces.length > 0) neededPacks.push('races');
+
+    return {
+      stage: stage,
+      stageName: stageMeta.name,
+      stageShortName: stageMeta.shortName,
+      isUrban: !!stageMeta.isUrban,
+      fanficEnabled: !!fanficEnabled,
+      races: uniqRaces,
+      raceEnabled: raceEnabled,
+      guwuMode: guwuMode,
+      difficulty: difficulty,
+      cashbackMode: cashbackMode,
+      cashbackRefresh: cashbackRefresh,
+      rules: rules,
+      logicAudit: logicAudit,
+      neoStoreTier: neoStoreTier,
+      dsStoreTier: dsStoreTier,
+      persona: persona,
+      openingContent: openingContent,
+      takenDsChars: takenDsChars,
+      neededPacks: neededPacks,
+      detectionSources: sources
+    };
+  }
+
+  function backfillAgentWorldviewInChat(chatArr, profile) {
+    if (!Array.isArray(chatArr) || !chatArr[0] || !profile) return false;
+    var header = chatArr[0];
+    if (!header.chat_metadata || typeof header.chat_metadata !== 'object') header.chat_metadata = {};
+    if (!header.chat_metadata.variables || typeof header.chat_metadata.variables !== 'object') header.chat_metadata.variables = {};
+    var agent = header.chat_metadata.variables.kdn_char_agent;
+    var needWrite = false;
+    if (!agent || typeof agent !== 'object' || Array.isArray(agent)) {
+      if (profile.stage === 'modern' && !profile.fanficEnabled && !profile.races.length && !profile.openingContent) {
+        return false;
+      }
+      agent = { version: 1, characters: {}, failures: {}, ignored: {} };
+      needWrite = true;
+    }
+    if (!agent.worldview || typeof agent.worldview !== 'object' || !agent.worldview.stage) {
+      if (profile.stage && (profile.stage !== 'modern' || needWrite || (agent.worldview && typeof agent.worldview === 'object'))) {
+        agent.worldview = Object.assign({}, agent.worldview || {}, { stage: profile.stage, rules: Array.isArray(profile.rules) ? profile.rules.slice() : [] });
+        needWrite = true;
+      }
+    }
+    if (profile.races.length > 0 && (!Array.isArray(agent.races) || !agent.races.length) && agent.raceEnabled !== false) {
+      agent.races = profile.races.slice();
+      agent.raceEnabled = true;
+      needWrite = true;
+    }
+    if (profile.openingContent && (!agent.opening || !String(agent.opening.content || '').trim())) {
+      agent.opening = { content: profile.openingContent, updatedAt: Date.now() };
+      needWrite = true;
+    }
+    if (needWrite) header.chat_metadata.variables.kdn_char_agent = agent;
+    return needWrite;
+  }
+
+  function desiredWorldbookEntryState(cleanName, profile) {
+    var st = SHN_STAGE_BY_ID[profile.stage] || SHN_STAGES[0];
+    var g = st.id;
+    var p = !!SHN_TONGREN_ALLOWED_STAGES[g] && !!profile.fanficEnabled;
+    var h = !!SHN_GUWU_REMOVED_STAGES[g];
+    var v = !h && profile.guwuMode === '开启';
+    var y = g === 'huaguo';
+    var k = SHN_STAGE_REALM_WB[g] || '';
+    var w = Array.isArray(profile.races) && profile.races.length > 0;
+    var raceNames = Object.create(null);
+    (profile.races || []).forEach(function (rid) { if (SHN_RACES_MAP[rid]) raceNames[SHN_RACES_MAP[rid]] = 1; });
+    var x = profile.cashbackMode !== 'classic';
+    var M = profile.difficulty || 'normal';
+    var rules = Array.isArray(profile.rules) ? profile.rules : [];
+    var C = profile.logicAudit === '开启';
+    var NT = { pure: '史前商城 · 写实史前顶配', mild: '史前商城 · 微跨时代降维', modern: '史前商城 · 现代降维好物' };
+    var N = NT[profile.neoStoreTier] ? profile.neoStoreTier : 'mild';
+    var DT = { pure: '潜行者商城 · 废土写实顶配', tech: '潜行者商城 · 旧日遗迹军工', relic: '潜行者商城 · 禁区奇物共鸣', miracle: '潜行者商城 · 文明重塑神迹' };
+    var DS = DT[profile.dsStoreTier] ? profile.dsStoreTier : 'tech';
+
+    if (cleanName === '【同人世界观与角色总纲】' || cleanName.indexOf('[同人] ') === 0) return p;
+    if (cleanName === '古武境界体系' || cleanName === '角色境界初始表' || cleanName === '【古武境界字段规则】' || cleanName === '古武境界字段规则') return !(!y || !v);
+    if (cleanName === '【无古武·纯现实都市降维覆写律】') return !(!SHN_NO_GUWU_OVERRIDE_STAGES[g] || v);
+    if (cleanName === '境界体系 · 沙漠潜行者') return g === 'desert_stalker';
+    if (SHN_REALM_WB_SET[cleanName]) return !(!k || cleanName !== k || !v);
+    if (cleanName.indexOf('世界观 · ') === 0) return cleanName.slice(6) === st.name;
+    if (cleanName.indexOf('NPC生成 · ') === 0) return cleanName.slice(8) === st.name;
+    if (cleanName.indexOf('斗罗 · ') === 0) return g === 'douluo';
+    if (cleanName.indexOf('古朝 · ') === 0) return g === 'ancient';
+    if (cleanName.indexOf('史前 · ') === 0) return g === 'neolithic';
+    if (cleanName.indexOf('史前商城 · ') === 0) return g === 'neolithic' && cleanName === NT[N];
+    if (cleanName.indexOf('潜行者 · 人物·') === 0) {
+      if (g !== 'desert_stalker') return false;
+      var bn = cleanName.slice('潜行者 · 人物·'.length).trim();
+      if (bn && profile.takenDsChars && profile.takenDsChars[bn]) return false;
+      return true;
+    }
+    if (cleanName.indexOf('潜行者 · ') === 0) return g === 'desert_stalker';
+    if (cleanName.indexOf('潜行者商城 · ') === 0) return g === 'desert_stalker' && cleanName === DT[DS];
+    if (cleanName.indexOf('金融 · ') === 0) return cleanName.slice(5) === st.name;
+    if (cleanName === '族裔共居总则' || cleanName === '族裔社会志') return !(!w || !st.isUrban);
+    if (cleanName === '族裔 · 呈现引擎') return w;
+    if (cleanName.indexOf('族裔 · ') === 0) return !!raceNames[cleanName.slice(5)];
+    if (cleanName.indexOf('族裔志 · ') === 0) return !(!st.isUrban || !raceNames[cleanName.slice(6)]);
+    if (cleanName === '玩法 · 概率返现与负债机制' || cleanName === '玩法 · 红颜气运与赐福窗口' || cleanName === '玩法 · 商业帝国与实业现金流') return x;
+    if (SHN_DIFF_BY_ENTRY[cleanName]) return M === SHN_DIFF_BY_ENTRY[cleanName];
+    if (SHN_RULE_BY_ENTRY[cleanName]) return rules.indexOf(SHN_RULE_BY_ENTRY[cleanName]) >= 0;
+    if (cleanName === '合理性审查（精炼版）') return C;
+    return null;
+  }
+
+  function applyWorldviewTogglesToEntries(entriesList, profile) {
+    var toggled = 0;
+    (Array.isArray(entriesList) ? entriesList : []).forEach(function (ent) {
+      if (!ent || typeof ent !== 'object') return;
+      var nm = normWbEntryName(ent);
+      if (!nm) return;
+      var desired = desiredWorldbookEntryState(nm, profile);
+      if (desired === null) return;
+      var wasEnabled = isEntryEnabled(ent);
+      if (wasEnabled !== desired) toggled++;
+      ent.disable = !desired;
+      if ('enabled' in ent) ent.enabled = desired;
+    });
+    return toggled;
+  }
+
+  function rawPackEntryToNativeStEntry(raw, uid, displayIndex) {
+    var ext = (raw && raw.extensions && typeof raw.extensions === 'object') ? raw.extensions : {};
+    var keys = Array.isArray(raw && raw.keys) ? raw.keys.slice() : (Array.isArray(raw && raw.key) ? raw.key.slice() : []);
+    var secKeys = Array.isArray(raw && raw.secondary_keys) ? raw.secondary_keys.slice() : (Array.isArray(raw && raw.keysecondary) ? raw.keysecondary.slice() : []);
+    var posNum = typeof ext.position === 'number' ? ext.position : (raw && raw.position === 'before_char' ? 0 : 1);
+    var isEnabled = Boolean(raw && raw.enabled);
+    return {
+      uid: uid,
+      displayIndex: displayIndex,
+      comment: String((raw && (raw.comment || raw.name)) || ''),
+      disable: !isEnabled,
+      constant: Boolean(raw && raw.constant),
+      selective: raw && raw.selective !== undefined ? Boolean(raw.selective) : true,
+      key: keys,
+      selectiveLogic: typeof ext.selectiveLogic === 'number' ? ext.selectiveLogic : 0,
+      keysecondary: secKeys,
+      scanDepth: ext.scan_depth != null ? ext.scan_depth : 2,
+      vectorized: Boolean(ext.vectorized),
+      position: posNum,
+      role: typeof ext.role === 'number' ? ext.role : 0,
+      depth: ext.depth != null ? ext.depth : 4,
+      order: raw && raw.insertion_order != null ? raw.insertion_order : 100,
+      content: String((raw && raw.content) || ''),
+      useProbability: ext.useProbability !== false,
+      probability: ext.probability != null ? ext.probability : 100,
+      excludeRecursion: ext.exclude_recursion !== false,
+      preventRecursion: ext.prevent_recursion !== false,
+      delayUntilRecursion: Boolean(ext.delay_until_recursion),
+      sticky: ext.sticky != null ? ext.sticky : null,
+      cooldown: ext.cooldown != null ? ext.cooldown : null,
+      delay: ext.delay != null ? ext.delay : null,
+      addMemo: true,
+      matchPersonaDescription: Boolean(ext.match_persona_description),
+      matchCharacterDescription: Boolean(ext.match_character_description),
+      matchCharacterPersonality: Boolean(ext.match_character_personality),
+      matchCharacterDepthPrompt: Boolean(ext.match_character_depth_prompt),
+      matchScenario: Boolean(ext.match_scenario),
+      matchCreatorNotes: Boolean(ext.match_creator_notes),
+      group: String(ext.group || ''),
+      groupOverride: Boolean(ext.group_override),
+      groupWeight: ext.group_weight != null ? ext.group_weight : 100,
+      caseSensitive: ext.case_sensitive != null ? ext.case_sensitive : null,
+      matchWholeWords: ext.match_whole_words != null ? ext.match_whole_words : null,
+      useGroupScoring: Boolean(ext.use_group_scoring),
+      automationId: String(ext.automation_id || ''),
+      ignoreBudget: Boolean(ext.ignore_budget),
+      outletName: String(ext.outlet_name || ''),
+      triggers: Array.isArray(ext.triggers) ? ext.triggers.slice() : [],
+      characterFilter: { isExclude: false, names: [], tags: [] }
+    };
+  }
+
+  function matchPackEntryByComment(packName, cleanName) {
+    if (!cleanName) return false;
+    if (packName === 'douluo') return cleanName.indexOf('斗罗 · ') === 0;
+    if (packName === 'fanfic') return cleanName.indexOf('[同人] ') === 0 || cleanName === '【同人世界观与角色总纲】';
+    if (packName === 'races') return /^(?:族裔共居总则|族裔社会志|族裔 · |族裔志 · )/.test(cleanName);
+    if (packName === 'desert_stalker') {
+      return cleanName.indexOf('潜行者 · ') === 0
+        || cleanName.indexOf('潜行者商城 · ') === 0
+        || cleanName === '世界观 · 沙漠潜行者 · 废土埃及'
+        || cleanName === 'NPC生成 · 沙漠潜行者 · 废土埃及'
+        || cleanName === '金融 · 沙漠潜行者 · 废土埃及'
+        || cleanName === '境界体系 · 沙漠潜行者';
+    }
+    return false;
+  }
+
+  async function fetchCloudWorldbookPack(packName, forceNetwork) {
+    var meta = SHN_WB_PACK_META[packName];
+    if (!meta) throw new Error('未知扩展世界书包：' + packName);
+    var minLen = meta.expectedCount || 1;
+    if (!forceNetwork && Array.isArray(_shnCloudPackMemCache[packName]) && _shnCloudPackMemCache[packName].length >= minLen) {
+      return _shnCloudPackMemCache[packName];
+    }
+    var cacheKey = 'shn-wb-pack-' + SHN_WB_PACK_VERSION + '-' + packName;
+    if (!forceNetwork) {
+      try {
+        var cachesApi = (hostWindow && hostWindow.caches) || (typeof caches !== 'undefined' ? caches : null);
+        if (cachesApi) {
+          var c = await cachesApi.open('shn-worldbooks-' + SHN_WB_PACK_VERSION);
+          var hit = await c.match(cacheKey);
+          if (hit && hit.ok) {
+            var parsedHit = await hit.json();
+            if (Array.isArray(parsedHit) && parsedHit.length >= minLen) {
+              _shnCloudPackMemCache[packName] = parsedHit;
+              return parsedHit;
+            }
+          }
+        }
+      } catch (eC) {}
+    }
+    var lastErr = null;
+    for (var i = 0; i < SHN_WB_PACK_MIRRORS.length; i++) {
+      try {
+        var url = SHN_WB_PACK_MIRRORS[i] + packName + '.json' + (forceNetwork ? ('?r=' + Date.now()) : '');
+        var res = await hostFetch(url, { mode: 'cors', cache: forceNetwork ? 'reload' : 'default' });
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+        var data = await res.json();
+        if (!Array.isArray(data) || data.length < minLen) {
+          throw new Error('条数不足（实得 ' + (Array.isArray(data) ? data.length : 0) + '，需至少 ' + minLen + ' 条）');
+        }
+        _shnCloudPackMemCache[packName] = data;
+        try {
+          var cachesApi2 = (hostWindow && hostWindow.caches) || (typeof caches !== 'undefined' ? caches : null);
+          if (cachesApi2 && typeof Response !== 'undefined') {
+            var c2 = await cachesApi2.open('shn-worldbooks-' + SHN_WB_PACK_VERSION);
+            await c2.put(cacheKey, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }));
+          }
+        } catch (eC2) {}
+        return data;
+      } catch (eNet) {
+        lastErr = eNet;
+      }
+    }
+    throw lastErr || new Error('双镜像拉取失败：' + meta.label);
+  }
+
+  function countPackCoverageInList(packName, entriesList, loadedRawPack) {
+    var meta = SHN_WB_PACK_META[packName] || { label: packName, expectedCount: 1, anchors: [] };
+    var normSet = Object.create(null);
+    (Array.isArray(entriesList) ? entriesList : []).forEach(function (e) {
+      var nm = normWbEntryName(e);
+      if (nm) normSet[nm] = true;
+    });
+    var refArr = Array.isArray(loadedRawPack) && loadedRawPack.length >= meta.expectedCount
+      ? loadedRawPack
+      : (Array.isArray(_shnCloudPackMemCache[packName]) && _shnCloudPackMemCache[packName].length >= meta.expectedCount ? _shnCloudPackMemCache[packName] : null);
+    if (refArr) {
+      var missing = [];
+      refArr.forEach(function (raw) {
+        var nm = normWbEntryName(raw);
+        if (nm && !normSet[nm]) missing.push(nm);
+      });
+      return {
+        name: packName,
+        label: meta.label,
+        expectedCount: refArr.length,
+        presentCount: refArr.length - missing.length,
+        missingNames: missing,
+        ok: missing.length === 0
+      };
+    }
+    var matched = 0;
+    Object.keys(normSet).forEach(function (nm) {
+      if (matchPackEntryByComment(packName, nm)) matched++;
+    });
+    var anchorsOk = (meta.anchors || []).every(function (a) { return !!normSet[a]; });
+    var ok = anchorsOk && matched >= meta.expectedCount;
+    return {
+      name: packName,
+      label: meta.label,
+      expectedCount: meta.expectedCount,
+      presentCount: Math.min(matched, meta.expectedCount),
+      missingNames: ok ? [] : [meta.label + '（当前 ' + matched + '/' + meta.expectedCount + ' 条）'],
+      ok: ok
+    };
+  }
+
+  async function hydrateTargetWorldbookForProfiles(ctx, dstWorldName, profiles, srcWorldEntries, onProgress, forceNetwork) {
+    var reportStep = typeof onProgress === 'function' ? onProgress : function () {};
+    var profList = Array.isArray(profiles) && profiles.length ? profiles : [detectChatWorldviewProfile([], srcWorldEntries)];
+    var activeProfile = profList[profList.length - 1];
+    var neededPacks = [];
+    profList.forEach(function (pr) {
+      (pr && Array.isArray(pr.neededPacks) ? pr.neededPacks : []).forEach(function (pk) {
+        if (pk && SHN_WB_PACK_META[pk] && neededPacks.indexOf(pk) < 0) neededPacks.push(pk);
+      });
+    });
+
+    if (!dstWorldName) {
+      return {
+        ok: neededPacks.length === 0,
+        activeStage: activeProfile.stage,
+        activeStageName: activeProfile.stageName,
+        neededPacks: neededPacks,
+        hydratedPacks: [],
+        alreadyPresentPacks: [],
+        fallbackPacks: [],
+        addedEntries: 0,
+        toggledCount: 0,
+        missingCoreEntries: [],
+        missingPackEntries: neededPacks.map(function (p) { return (SHN_WB_PACK_META[p] && SHN_WB_PACK_META[p].label) || p; }),
+        warnings: ['目标卡未绑定主世界书，无法写入云端扩展世界书'],
+        packDetails: []
+      };
+    }
+
+    var dstWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: dstWorldName });
+    if (!dstWorld || !dstWorld.entries) {
+      return {
+        ok: false,
+        activeStage: activeProfile.stage,
+        activeStageName: activeProfile.stageName,
+        neededPacks: neededPacks,
+        hydratedPacks: [],
+        alreadyPresentPacks: [],
+        fallbackPacks: [],
+        addedEntries: 0,
+        toggledCount: 0,
+        missingCoreEntries: [],
+        missingPackEntries: neededPacks.slice(),
+        warnings: ['读取目标主世界书「' + dstWorldName + '」失败或为空'],
+        packDetails: []
+      };
+    }
+
+    var dstIsArray = Array.isArray(dstWorld.entries);
+    var dstList = dstIsArray
+      ? dstWorld.entries
+      : Object.keys(dstWorld.entries).map(function (k) { return dstWorld.entries[k]; });
+
+    var existingSet = Object.create(null);
+    var maxUid = 1500;
+    var maxDisplayIdx = dstList.length;
+    dstList.forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var nm = normWbEntryName(e);
+      if (nm) existingSet[nm] = true;
+      var u = Number(e.uid);
+      if (Number.isFinite(u) && u > maxUid) maxUid = u;
+      var di = Number(e.displayIndex);
+      if (Number.isFinite(di) && di >= maxDisplayIdx) maxDisplayIdx = di + 1;
+    });
+
+    var loadedPacksMap = Object.create(null);
+    var hydratedPacks = [];
+    var alreadyPresentPacks = [];
+    var fallbackPacks = [];
+    var warnings = [];
+    var addedEntries = 0;
+
+    for (var pi = 0; pi < neededPacks.length; pi++) {
+      var pName = neededPacks[pi];
+      var pMeta = SHN_WB_PACK_META[pName];
+      var beforeCov = countPackCoverageInList(pName, dstList, null);
+      if (!forceNetwork && beforeCov.ok) {
+        alreadyPresentPacks.push(pName);
+        continue;
+      }
+      reportStep('按世界观补全云端世界书（' + (pi + 1) + '/' + neededPacks.length + '）：拉取「' + pMeta.label + '」...');
+      var rawArr = null;
+      try {
+        rawArr = await fetchCloudWorldbookPack(pName, !!forceNetwork);
+        loadedPacksMap[pName] = rawArr;
+      } catch (eFetch) {
+        // 双镜像失败时尝试从旧卡世界书兜底捞取对应条目，尽量保证不丢设定
+        var salvaged = Array.isArray(srcWorldEntries)
+          ? srcWorldEntries.filter(function (ent) { return matchPackEntryByComment(pName, normWbEntryName(ent)); })
+          : [];
+        if (salvaged.length > 0) {
+          var addedHereFb = 0;
+          salvaged.forEach(function (oldEnt) {
+            var nm = normWbEntryName(oldEnt);
+            if (!nm || existingSet[nm]) return;
+            maxUid++;
+            var cp = cloneDeep(oldEnt);
+            cp.uid = maxUid;
+            cp.displayIndex = maxDisplayIdx++;
+            if (dstIsArray) dstWorld.entries.push(cp);
+            else dstWorld.entries[String(maxUid)] = cp;
+            dstList.push(cp);
+            existingSet[nm] = true;
+            addedEntries++;
+            addedHereFb++;
+          });
+          fallbackPacks.push(pName);
+          warnings.push('云端拉取「' + pMeta.label + '」失败（' + (eFetch && eFetch.message ? eFetch.message : String(eFetch)) + '），已从旧卡世界书离线兜底抢救 ' + addedHereFb + ' 条（建议联网后点「补全当前卡世界书」更新至最新版）');
+        } else {
+          warnings.push('云端拉取「' + pMeta.label + '」失败：' + (eFetch && eFetch.message ? eFetch.message : String(eFetch)) + '（请检查网络/代理后点击「补全当前卡世界书」重试）');
+        }
+        continue;
+      }
+
+      var addedHere = 0;
+      rawArr.forEach(function (raw) {
+        var nm = normWbEntryName(raw);
+        if (!nm || existingSet[nm]) return;
+        maxUid++;
+        var stEntry = rawPackEntryToNativeStEntry(raw, maxUid, maxDisplayIdx++);
+        if (dstIsArray) dstWorld.entries.push(stEntry);
+        else dstWorld.entries[String(maxUid)] = stEntry;
+        dstList.push(stEntry);
+        existingSet[nm] = true;
+        addedEntries++;
+        addedHere++;
+      });
+      if (addedHere > 0) hydratedPacks.push(pName);
+      else alreadyPresentPacks.push(pName);
+    }
+
+    // 精确按主迁移聊天的世界观与模块开关刷新全部条目启用状态
+    var toggledCount = applyWorldviewTogglesToEntries(dstList, activeProfile);
+
+    if (addedEntries > 0 || toggledCount > 0) {
+      reportStep('正在写入目标主世界书「' + dstWorldName + '」并执行回读核验...');
+      await apiPostJson(ctx, '/api/worldinfo/edit', {
+        name: dstWorldName,
+        data: dstWorld
+      });
+    }
+
+    // 强制回读目标主世界书进行完整性核验
+    var afterWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: dstWorldName });
+    var afterList = (afterWorld && afterWorld.entries)
+      ? (Array.isArray(afterWorld.entries) ? afterWorld.entries : Object.keys(afterWorld.entries).map(function (k) { return afterWorld.entries[k]; }))
+      : dstList;
+    var afterSet = Object.create(null);
+    afterList.forEach(function (e) {
+      var nm = normWbEntryName(e);
+      if (nm) afterSet[nm] = true;
+    });
+
+    // 仅当目标世界书看起来是本系列正式世界书（含基础世界观）时检查核心条目，避免误报精简测试 mock
+    var hasSeriesCoreBase = !!afterSet['基础世界观'];
+    var missingCoreEntries = hasSeriesCoreBase
+      ? getRequiredCoreEntries(activeProfile.stage).filter(function (nm) { return !afterSet[nm]; })
+      : [];
+    var packDetails = [];
+    var missingPackEntries = [];
+    neededPacks.forEach(function (pName) {
+      var cov = countPackCoverageInList(pName, afterList, loadedPacksMap[pName] || null);
+      packDetails.push(cov);
+      if (!cov.ok) {
+        missingPackEntries.push(cov.label + '（实有 ' + cov.presentCount + '/' + cov.expectedCount + '）');
+      }
+    });
+
+    var ok = missingCoreEntries.length === 0 && missingPackEntries.length === 0;
+    return {
+      ok: ok,
+      activeStage: activeProfile.stage,
+      activeStageName: activeProfile.stageName,
+      neededPacks: neededPacks,
+      hydratedPacks: hydratedPacks,
+      alreadyPresentPacks: alreadyPresentPacks,
+      fallbackPacks: fallbackPacks,
+      addedEntries: addedEntries,
+      toggledCount: toggledCount,
+      missingCoreEntries: missingCoreEntries,
+      missingPackEntries: missingPackEntries,
+      warnings: warnings,
+      packDetails: packDetails
+    };
+  }
+
+  function isLightweightCloudCard(charObj) {
+    if (hostWindow && hostWindow.__SHN_CLOUD_REGISTRY__ && typeof hostWindow.__SHN_CLOUD_REGISTRY__ === 'object' && Object.keys(hostWindow.__SHN_CLOUD_REGISTRY__).length > 0) {
+      return true;
+    }
+    if (!charObj || typeof charObj !== 'object') return false;
+    var thExt = charObj.data && charObj.data.extensions && charObj.data.extensions.tavern_helper;
+    if (thExt && typeof thExt === 'object') {
+      try {
+        var raw = JSON.stringify(thExt);
+        if (raw.indexOf('__SHN_CLOUD_REGISTRY__') >= 0 || raw.indexOf('yizichen123/shenhaojiaoben') >= 0) return true;
+      } catch (e) {}
+    }
+    var cbEntries = charObj.data && charObj.data.character_book && charObj.data.character_book.entries;
+    var cnt = Array.isArray(cbEntries) ? cbEntries.length : (cbEntries && typeof cbEntries === 'object' ? Object.keys(cbEntries).length : 0);
+    var meta = parseCardVersionMeta(charObj);
+    if (meta && meta.isSeries && cnt >= 80 && cnt <= 180) {
+      var p0 = meta.parts[0] || 0;
+      var p1 = meta.parts[1] || 0;
+      var p2 = meta.parts[2] || 0;
+      if (p0 > 1 || (p0 === 1 && (p1 > 8 || (p1 === 8 && p2 >= 11)))) return true;
+    }
+    return false;
+  }
+
+  async function waitForCloudModulesAndSync(activeProfile, scoutSnapshot, onProgress, targetCharObj, hadPreExistingScout) {
+    var reportStep = typeof onProgress === 'function' ? onProgress : function () {};
+    var stage = (activeProfile && activeProfile.stage) || 'modern';
+    var reqMods = getRequiredCloudModules(stage);
+    var isCloudCard = isLightweightCloudCard(targetCharObj);
+    var reg = (hostWindow && hostWindow.__SHN_CLOUD_REGISTRY__ && typeof hostWindow.__SHN_CLOUD_REGISTRY__ === 'object')
+      ? hostWindow.__SHN_CLOUD_REGISTRY__
+      : null;
+
+    // 若目标卡明确为减负轻卡但注册表刚在挂载路上，短暂等待其创建
+    if (isCloudCard && (!reg || Object.keys(reg).length === 0)) {
+      for (var wReg = 0; wReg < 15; wReg++) {
+        await new Promise(function (r) { setTimeout(r, 150); });
+        reg = (hostWindow && hostWindow.__SHN_CLOUD_REGISTRY__ && typeof hostWindow.__SHN_CLOUD_REGISTRY__ === 'object')
+          ? hostWindow.__SHN_CLOUD_REGISTRY__
+          : null;
+        if (reg && Object.keys(reg).length > 0) break;
+      }
+    }
+
+    var retried = Object.create(null);
+    var retriedCount = 0;
+    var readyCount = 0;
+    var failedModules = [];
+    var pendingModules = [];
+
+    if (reg && Object.keys(reg).length > 0) {
+      isCloudCard = true;
+      reportStep('正在核验减负轻卡云端脚本加载状态...');
+      for (var round = 0; round < 35; round++) {
+        readyCount = 0;
+        failedModules = [];
+        pendingModules = [];
+        reqMods.forEach(function (m) {
+          var rec = reg[m.id];
+          if (rec && rec.status === 'ready') {
+            readyCount++;
+          } else if (rec && rec.status === 'failed') {
+            if (!retried[m.id] && typeof rec.retry === 'function') {
+              retried[m.id] = true;
+              retriedCount++;
+              try { rec.retry(); } catch (eRt) {}
+              pendingModules.push(m.name);
+            } else {
+              failedModules.push(m.name);
+            }
+          } else {
+            pendingModules.push(m.name);
+          }
+        });
+        if (readyCount === reqMods.length) break;
+        if (pendingModules.length === 0 && failedModules.length > 0) break;
+        await new Promise(function (r) { setTimeout(r, 200); });
+      }
+    }
+
+    var scoutSync = { synced: false, reason: '未触发' };
+    var hasBridgeNow = !!((hostWindow && hostWindow.__kdnCharAgent && typeof hostWindow.__kdnCharAgent.syncWorldbook === 'function') || (helperWindow && helperWindow.__kdnCharAgent && typeof helperWindow.__kdnCharAgent.syncWorldbook === 'function'));
+    var shouldSync = hasMeaningfulScoutData(scoutSnapshot) || isCloudCard || hasBridgeNow;
+    if (shouldSync) {
+      reportStep('正在将星探档案与世界观开关同步至新卡运行态...');
+      try {
+        var waitRounds = isCloudCard ? 25 : (hadPreExistingScout === false ? 0 : 10);
+        var waitMs = isCloudCard ? 200 : 120;
+        scoutSync = await hydrateStarScoutInNewChat(scoutSnapshot, {
+          forceSync: isCloudCard || hasBridgeNow,
+          maxWaitRounds: waitRounds,
+          waitIntervalMs: waitMs
+        });
+      } catch (eSc) {
+        scoutSync = { synced: false, reason: String((eSc && eSc.message) || eSc) };
+      }
+    }
+
+    return {
+      isCloudCard: isCloudCard,
+      totalRequired: reqMods.length,
+      readyCount: readyCount,
+      failedModules: failedModules,
+      pendingModules: pendingModules,
+      retriedCount: retriedCount,
+      scoutSync: scoutSync
+    };
+  }
+
+  async function repairCurrentCardCloudWorldbook(ctx, onProgress) {
+    var reportStep = typeof onProgress === 'function' ? onProgress : function () {};
+    if (!ctx) throw new Error('未检测到 SillyTavern 上下文');
+    var chid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
+    var ch = Array.isArray(ctx.characters) ? ctx.characters[chid] : null;
+    if (!ch) throw new Error('请先打开一张《万界神豪》角色卡及其聊天记录');
+    var worldName = getPrimaryWorldName(ch);
+    if (!worldName) throw new Error('当前角色卡未绑定主世界书');
+
+    var chatArr = Array.isArray(ctx.chat) ? cloneDeep(ctx.chat) : [];
+    var curChatId = '';
+    try { curChatId = String((typeof ctx.getCurrentChatId === 'function' ? ctx.getCurrentChatId() : ctx.chatId) || '').replace(/\.jsonl$/i, ''); } catch (e) {}
+    if (chatArr.length > 0) captureLiveStarScoutForChat(ctx, curChatId, chatArr);
+
+    reportStep('正在识别当前聊天世界观与所需云端世界书...');
+    var profile = detectChatWorldviewProfile(chatArr, null);
+    var cloudWb = await hydrateTargetWorldbookForProfiles(ctx, worldName, [profile], null, reportStep, false);
+    var scoutObj = chatArr[0] && chatArr[0].chat_metadata && chatArr[0].chat_metadata.variables && chatArr[0].chat_metadata.variables.kdn_char_agent;
+    var cloudScripts = await waitForCloudModulesAndSync(profile, scoutObj || null, reportStep, ch, hasMeaningfulScoutData(scoutObj));
+
+    return {
+      charName: ch.name || '',
+      worldName: worldName,
+      profile: profile,
+      cloudWorldbook: cloudWb,
+      cloudScripts: cloudScripts
+    };
+  }
+
   async function hydrateAcuInNewChat(newFileId, acuSnapshot, isTrimmed) {
     var api = await waitForAcuChatMatch(newFileId, 2800);
     if (!api) {
@@ -1708,9 +2777,24 @@
     dstChats.forEach(function (c) { existingIdsSet[c.fileId] = true; });
 
     var results = [];
+    var detectedProfiles = [];
     var lastAcuSnapshot = null;
     var lastScoutSnapshot = null;
+    var lastHadPreExistingScout = false;
     var lastTrimmed = false;
+
+    // 预读一次旧卡主世界书条目（供星探孤儿回捞、世界观识别兜底及断网抢救共用）
+    var srcWorldEntries = null;
+    if (!isSameCardSlim && srcItem.worldName) {
+      try {
+        var preSrcWorld = await apiPostJson(ctx, '/api/worldinfo/get', { name: srcItem.worldName });
+        if (preSrcWorld && preSrcWorld.entries) {
+          srcWorldEntries = Array.isArray(preSrcWorld.entries)
+            ? preSrcWorld.entries
+            : Object.keys(preSrcWorld.entries).map(function (k) { return preSrcWorld.entries[k]; });
+        }
+      } catch (ePreWb) {}
+    }
 
     for (var idx = 0; idx < selectedFileIds.length; idx++) {
       var oldFileId = selectedFileIds[idx];
@@ -1739,13 +2823,24 @@
         onProgress('迁移 (' + (idx + 1) + '/' + selectedFileIds.length + ')：捕获神豪星探生成内容与旧世界书 [人物] 条目...');
         captureLiveStarScoutForChat(ctx, oldFileId, xform.chatArr);
         if (!isSameCardSlim && srcItem.worldName) {
-          var hvRes = await harvestStarScoutFromWorldbook(ctx, srcItem.worldName, xform.chatArr);
+          var hvRes = await harvestStarScoutFromWorldbook(ctx, srcItem.worldName, xform.chatArr, srcWorldEntries);
           scoutRecovered = hvRes.recovered || 0;
         }
+      }
+
+      // 识别该聊天对应的世界观、同人模式与异界族裔，并向老存档回填元数据确保轻卡首帧精准识别
+      var preBackfillAgent = xform.chatArr[0] && xform.chatArr[0].chat_metadata && xform.chatArr[0].chat_metadata.variables && xform.chatArr[0].chat_metadata.variables.kdn_char_agent;
+      var hadPreExistingScout = hasMeaningfulScoutData(preBackfillAgent);
+      var wvProfile = detectChatWorldviewProfile(xform.chatArr, srcWorldEntries);
+      backfillAgentWorldviewInChat(xform.chatArr, wvProfile);
+      detectedProfiles.push(wvProfile);
+
+      if (params.preserveScout !== false) {
         var scoutObj = xform.chatArr[0] && xform.chatArr[0].chat_metadata && xform.chatArr[0].chat_metadata.variables && xform.chatArr[0].chat_metadata.variables.kdn_char_agent;
         if (hasMeaningfulScoutData(scoutObj)) {
           scoutStats = countStarScoutStats(scoutObj);
           lastScoutSnapshot = cloneDeep(scoutObj);
+          lastHadPreExistingScout = hadPreExistingScout;
         }
       }
 
@@ -1783,6 +2878,9 @@
         trimmed: sliceRes.trimmed,
         rawBytes: rawBytes,
         dstBytes: dstBytes,
+        stage: wvProfile.stage,
+        stageName: wvProfile.stageName,
+        neededPacks: wvProfile.neededPacks.slice(),
         acuMsgCount: origStats.acuMsgCount,
         acuGuideFound: origStats.acuGuideFound,
         acuVectorEnabled: origStats.acuVectorEnabled,
@@ -1824,15 +2922,45 @@
       } catch (eWb) {
         wbResult = { copied: 0, skipped: 0, reason: '世界书同步异常：' + (eWb && eWb.message ? eWb.message : String(eWb)) };
       }
+    }
 
+    // 减负轻卡全兼容：按检测到的世界观/同人/族裔自动从云端补齐目标主世界书、精确切换条目开关并回读核验
+    var cloudWbResult = {
+      ok: true,
+      activeStage: detectedProfiles.length ? detectedProfiles[detectedProfiles.length - 1].stage : 'modern',
+      activeStageName: detectedProfiles.length ? detectedProfiles[detectedProfiles.length - 1].stageName : '现实平行都市',
+      neededPacks: [],
+      hydratedPacks: [],
+      alreadyPresentPacks: [],
+      fallbackPacks: [],
+      addedEntries: 0,
+      toggledCount: 0,
+      missingCoreEntries: [],
+      missingPackEntries: [],
+      warnings: [],
+      packDetails: []
+    };
+    if (dstItem.worldName) {
+      onProgress('按世界观核验并补全目标卡云端世界书（防减负轻卡内容缺失）...');
+      try {
+        cloudWbResult = await hydrateTargetWorldbookForProfiles(ctx, dstItem.worldName, detectedProfiles, srcWorldEntries, onProgress, false);
+      } catch (eCloudWb) {
+        cloudWbResult.ok = false;
+        cloudWbResult.warnings.push('云端世界书补全异常：' + (eCloudWb && eCloudWb.message ? eCloudWb.message : String(eCloudWb)));
+      }
+    }
+
+    if (!isSameCardSlim) {
       onProgress('取消全局旧世界书勾选' + (params.deleteOldWorldbook ? '并删除旧版世界书...' : '...'));
       oldWbCleanup = await unbindOrDeleteOldWorldbook(ctx, srcItem.worldName, dstItem.worldName, !!params.deleteOldWorldbook);
     }
 
     var openTargetFileId = results[results.length - 1].newFileId;
+    var activeProfile = detectedProfiles[detectedProfiles.length - 1] || null;
     var switched = false;
     var acuSync = { triggered: false, imported: false, reason: '未触发' };
     var scoutSync = { synced: false, reason: '未触发' };
+    var cloudScripts = { isCloudCard: false, totalRequired: 0, readyCount: 0, failedModules: [], pendingModules: [], retriedCount: 0 };
     var mediaLiveApplied = false;
     if (params.autoOpen !== false) {
       onProgress('切换到目标新会话「' + openTargetFileId + '」...');
@@ -1848,14 +2976,22 @@
         switched = false;
       }
       if (switched) {
-        if (params.preserveScout !== false && lastScoutSnapshot) {
-          onProgress('正在将神豪星探档案与 [人物] 条目同步进新卡世界书...');
-          try {
-            scoutSync = await hydrateStarScoutInNewChat(lastScoutSnapshot);
-          } catch (eSc) {
-            scoutSync = { synced: false, reason: String((eSc && eSc.message) || eSc) };
-          }
-        }
+        var syncWaitRes = await waitForCloudModulesAndSync(
+          activeProfile,
+          params.preserveScout !== false ? lastScoutSnapshot : null,
+          onProgress,
+          dstItem.char,
+          lastHadPreExistingScout
+        );
+        cloudScripts = {
+          isCloudCard: syncWaitRes.isCloudCard,
+          totalRequired: syncWaitRes.totalRequired,
+          readyCount: syncWaitRes.readyCount,
+          failedModules: syncWaitRes.failedModules,
+          pendingModules: syncWaitRes.pendingModules,
+          retriedCount: syncWaitRes.retriedCount
+        };
+        scoutSync = syncWaitRes.scoutSync || scoutSync;
         if (params.preserveMedia !== false && (mediaSyncRes.dstKdn || Object.keys(mediaSyncRes.scriptAssets || {}).length)) {
           onProgress('正在同步已迁入的角色立绘与媒体索引...');
           try {
@@ -1875,6 +3011,8 @@
       media: mediaSyncRes.stats,
       mediaLiveApplied: mediaLiveApplied,
       worldbook: wbResult,
+      cloudWorldbook: cloudWbResult,
+      cloudScripts: cloudScripts,
       oldWbCleanup: oldWbCleanup,
       switched: switched,
       openedFileId: openTargetFileId,
@@ -2251,31 +3389,75 @@
     return out;
   }
 
+  function filterMvuRuleEntries(entries, activeStage) {
+    var picks = [];
+    var totalLen = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (!e || typeof e !== 'object') continue;
+      var cm = String(e.comment || e.name || '');
+      if (!/\[mvu_update\]|MVU更新规则|修炼体系/i.test(cm)) continue;
+      var isDouluoEntry = /^斗罗 · /.test(cm);
+      var isAncientEntry = /^古朝 · /.test(cm);
+      var isDesertEntry = /^潜行者 · |沙漠潜行者/.test(cm);
+      if (isDouluoEntry && activeStage !== 'douluo') continue;
+      if (isAncientEntry && activeStage !== 'ancient') continue;
+      if (isDesertEntry && activeStage !== 'desert_stalker') continue;
+      var en = isEntryEnabled(e);
+      if (!en && !(isDouluoEntry && activeStage === 'douluo') && !(isAncientEntry && activeStage === 'ancient') && !(isDesertEntry && activeStage === 'desert_stalker')) continue;
+      var chunk = '### ' + cm + '\n' + String(e.content || '').trim();
+      if (totalLen + chunk.length > 26000) continue;
+      picks.push(chunk);
+      totalLen += chunk.length;
+    }
+    return picks.join('\n\n');
+  }
+
   function collectActiveMvuRulesText(ctx, stage) {
     try {
       var activeStage = stage || detectActiveStageForMvu(ctx);
       var chid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
       var ch = Array.isArray(ctx.characters) ? ctx.characters[chid] : null;
       var entries = (ch && ch.data && ch.data.character_book && Array.isArray(ch.data.character_book.entries)) ? ch.data.character_book.entries : [];
-      var picks = [];
-      var totalLen = 0;
-      for (var i = 0; i < entries.length; i++) {
-        var e = entries[i];
-        var cm = String((e && e.comment) || '');
-        if (!/\[mvu_update\]|MVU更新规则|修炼体系/i.test(cm)) continue;
-        var isDouluoEntry = /^斗罗 · /.test(cm);
-        var isAncientEntry = /^古朝 · /.test(cm);
-        if (isDouluoEntry && activeStage !== 'douluo') continue;
-        if (isAncientEntry && activeStage !== 'ancient') continue;
-        if (!e.enabled && !(isDouluoEntry && activeStage === 'douluo') && !(isAncientEntry && activeStage === 'ancient')) continue;
-        var chunk = '### ' + cm + '\n' + String(e.content || '').trim();
-        if (totalLen + chunk.length > 26000) continue;
-        picks.push(chunk);
-        totalLen += chunk.length;
-      }
-      return picks.join('\n\n');
+      return filterMvuRuleEntries(entries, activeStage);
     } catch (e) {
       return '';
+    }
+  }
+
+  async function collectActiveMvuRulesTextAsync(ctx, stage) {
+    try {
+      var activeStage = stage || detectActiveStageForMvu(ctx);
+      var chid = ctx.characterId !== undefined ? Number(ctx.characterId) : Number(ctx.this_chid);
+      var ch = Array.isArray(ctx.characters) ? ctx.characters[chid] : null;
+      var primaryWorld = ch ? getPrimaryWorldName(ch) : '';
+      var liveEntries = null;
+      if (primaryWorld) {
+        try {
+          var th = getTavernHelperApi();
+          if (th && typeof th.getWorldbook === 'function') {
+            var thWb = await th.getWorldbook(primaryWorld);
+            if (Array.isArray(thWb) && thWb.length) liveEntries = thWb;
+          }
+        } catch (eTh) {}
+        if (!liveEntries) {
+          try {
+            var stWb = await apiPostJson(ctx, '/api/worldinfo/get', { name: primaryWorld });
+            if (stWb && stWb.entries) {
+              liveEntries = Array.isArray(stWb.entries)
+                ? stWb.entries
+                : Object.keys(stWb.entries).map(function (k) { return stWb.entries[k]; });
+            }
+          } catch (eSt) {}
+        }
+      }
+      if (Array.isArray(liveEntries) && liveEntries.length) {
+        var liveRes = filterMvuRuleEntries(liveEntries, activeStage);
+        if (liveRes) return liveRes;
+      }
+      return collectActiveMvuRulesText(ctx, activeStage);
+    } catch (e) {
+      return collectActiveMvuRulesText(ctx, stage);
     }
   }
 
@@ -2319,9 +3501,9 @@
     var baseStat = cloneDeep(baseMvu.stat_data || {});
     var backup = { idx: targetIdx, swipeId: swipeId, prevVars: cloneDeep(curMvu) };
 
-    reportStep('正在收集本卡 MVU 规则与第 #' + targetIdx + ' 楼正文...');
+    reportStep('正在收集本卡（含云端扩展）MVU 规则与第 #' + targetIdx + ' 楼正文...');
     var activeStage = detectActiveStageForMvu(ctx);
-    var rulesText = collectActiveMvuRulesText(ctx, activeStage);
+    var rulesText = await collectActiveMvuRulesTextAsync(ctx, activeStage);
     var promptStat = pruneStatForMvuPrompt(baseStat, activeStage);
     var sysPrompt = '你是 SillyTavern MVU（MagVarUpdate）变量结算引擎。请严格根据【上一状态 stat_data】、【本楼剧情正文】以及【变量更新规则】，生成精确的 RFC-6902 JSONPatch 变量更新指令。\n'
       + '硬要求：\n'
@@ -2582,7 +3764,7 @@
           + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-scout"' + (state.preserveScout ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并同步神豪星探生成内容（人设档案 / 成长记录 / 忽略名单 / 世界书 [人物] 条目）</span></label>'
           + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--SmartThemeQuoteColor,#f3d778);"><input type="checkbox" id="shn-mig-media"' + (state.preserveMedia ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>保留并迁移已生成的立绘 / 头像与图册媒体（含软删历史，原卡完好保留）</span></label>'
           + '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;"><input type="checkbox" id="shn-mig-prunevars"' + (state.pruneOldFloorVars ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>顺带瘦身更早楼层的冗余变量快照（保留 0 楼与近 10 楼并限窗旧账本，防大存档卡顿）</span></label>'
-          + '<div style="font-size:11.5px;opacity:.88;">✓ 自动完成 v1.8.0 字段自愈（婚恋状态/防护6字段/历史最高身价/斗罗武魂/美臀缓存）并清理旧世界书残键。</div>'
+          + '<div style="font-size:11.5px;opacity:.88;">✓ 自动识别 16 大世界观 / 同人 / 族裔：迁入减负轻卡时自动双镜像拉齐并回读核验云端世界书，绝不缺内容；同时完成 v1.8.x 字段自愈与旧世界书清理。</div>'
           + (canDelWb
             ? '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:#e58a8a;"><input type="checkbox" id="shn-mig-delwb"' + (state.deleteOldWorldbook ? ' checked' : '') + (state.busy ? ' disabled' : '') + '><span>同时从世界书库彻底删除旧版主世界书「' + escHtml(srcItem.worldName) + '」（慎选）</span></label>'
             : '')
@@ -2603,7 +3785,7 @@
           + '</div>'
           + '</div>'
           + renderFloorChipsHtml(true)
-          + '<div class="shn-mig-box" style="font-size:11.5px;opacity:.88;">原理：提取全部楼层合并后的完整 <b>ACU 数据库</b> ＋ 最新完整 <b>MVU 变量与星探档案</b> ＋ <b>9 组本地状态</b> 写入新轻量化会话，彻底消除数百楼加载/发消息卡顿，原旧会话毫发无损。</div>';
+          + '<div class="shn-mig-box" style="font-size:11.5px;opacity:.88;">原理：提取全部楼层合并后的完整 <b>ACU 数据库</b> ＋ 最新完整 <b>MVU 变量与星探档案</b> ＋ <b>10 组本地状态</b> 写入新轻量化会话，并自动校验补全减负轻卡对应世界观的云端世界书，原旧会话毫发无损。</div>';
       }
 
       var footLeft = isMvu
@@ -2627,7 +3809,8 @@
         + '</div>'
         + '<div class="shn-mig-foot">'
         + '<span style="font-size:12px;opacity:.85;font-weight:600;">' + footLeft + '</span>'
-        + '<div style="display:flex;gap:8px;">'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">'
+        + (!isMvu ? '<button type="button" class="shn-mig-btn" id="shn-mig-repair-wb" title="已迁移到减负轻卡？点此按当前聊天世界观一键核验并补全缺失的云端世界书"' + (state.busy ? ' disabled' : '') + '>🩹 补全当前卡世界书</button>' : '')
         + '<button type="button" class="shn-mig-btn" id="shn-mig-cancel"' + (state.busy ? ' disabled' : '') + '>关闭</button>'
         + '<button type="button" class="shn-mig-btn is-primary" id="shn-mig-go"' + (state.busy || sameCardErr || !selCount ? ' disabled' : '') + '>' + (state.busy ? '处理中...' : (isMvu ? '⚡ 重新处理末楼 MVU' : (isSlim ? '⚡ 一键瘦身并开新会话' : '一键迁移并打开'))) + '</button>'
         + '</div></div></div>';
@@ -2894,6 +4077,51 @@
       var delWbChk = doc.getElementById('shn-mig-delwb');
       if (delWbChk) delWbChk.onchange = function () { state.deleteOldWorldbook = !!delWbChk.checked; };
 
+      var repairWbBtn = doc.getElementById('shn-mig-repair-wb');
+      if (repairWbBtn) repairWbBtn.onclick = async function () {
+        if (state.busy) return;
+        state.busy = true;
+        state.statusType = '';
+        state.statusText = '正在检测当前聊天世界观并补全云端世界书...';
+        render();
+        try {
+          var rep = await repairCurrentCardCloudWorldbook(ctx, function (msg) {
+            state.statusText = msg;
+            var stBox = overlay.querySelector('.shn-mig-status');
+            if (stBox) stBox.textContent = msg;
+          });
+          var cw = rep.cloudWorldbook;
+          var rl = [];
+          rl.push((cw.ok ? '✔ ' : '⚠ ') + '当前卡【' + rep.charName + '】世界书核验完成（世界观：' + cw.activeStageName + '）');
+          if (cw.neededPacks.length) {
+            var pkTxt = (cw.packDetails || []).map(function (d) { return d.label + '(' + d.presentCount + '/' + d.expectedCount + ')'; }).join('、');
+            rl.push('• 扩展世界书：' + pkTxt + (cw.addedEntries > 0 ? ('，本次新补齐 ' + cw.addedEntries + ' 条') : '，均已完整就位'));
+          } else {
+            rl.push('• 当前世界观仅需卡内核心世界书，已按设定同步 ' + cw.toggledCount + ' 条条目开关');
+          }
+          if (cw.missingCoreEntries && cw.missingCoreEntries.length) {
+            rl.push('• ⚠ 缺少核心条目：' + cw.missingCoreEntries.join('、'));
+          }
+          if (cw.missingPackEntries && cw.missingPackEntries.length) {
+            rl.push('• ⚠ 仍未补齐的扩展包：' + cw.missingPackEntries.join('、'));
+          }
+          if (cw.warnings && cw.warnings.length) {
+            rl.push('• ⚠ 提示：' + cw.warnings.join('；'));
+          }
+          if (rep.cloudScripts && rep.cloudScripts.isCloudCard) {
+            rl.push('• 轻卡云端脚本：' + rep.cloudScripts.readyCount + '/' + rep.cloudScripts.totalRequired + ' 就绪' + (rep.cloudScripts.failedModules.length ? ('（⚠ 失败：' + rep.cloudScripts.failedModules.join('、') + '）') : ''));
+          }
+          state.statusType = cw.ok ? 'ok' : 'err';
+          state.statusText = rl.join('\n');
+        } catch (err) {
+          state.statusType = 'err';
+          state.statusText = '✘ 补全当前卡世界书失败：' + (err && err.message ? err.message : String(err));
+        } finally {
+          state.busy = false;
+          render();
+        }
+      };
+
       var goBtn = doc.getElementById('shn-mig-go');
       if (goBtn) goBtn.onclick = async function () {
         if (state.busy) return;
@@ -2968,16 +4196,39 @@
             var acuPart = r.trimmed && r.acuSnapshotSheets
               ? ('全量 ACU ' + r.acuSnapshotSheets + ' 表已保真')
               : ('ACU表 ' + r.acuMsgCount + ' 楼');
+            var stagePart = r.stageName ? (' | 世界观：' + r.stageName) : '';
             var v180Part = (r.prunedVarFloors ? (' | 预瘦身旧变量 ' + r.prunedVarFloors + ' 楼') : '')
               + (r.v180UpgradedFloors ? (' | v1.8.x自愈 ' + r.v180UpgradedFloors + ' 楼') : '')
               + (r.scoutCharacters ? (' | 星探档案 ' + r.scoutCharacters + ' 位' + (r.scoutGrowth ? ('(成长' + r.scoutGrowth + ')') : '') + (r.scoutRecovered ? ('(世界书回捞' + r.scoutRecovered + ')') : '')) : '');
             lines.push(
               '• 「' + r.oldFileId + '」➔「' + r.newFileId + '」：' +
-              floorPart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote + v180Part +
+              floorPart + stagePart + ' | MVU ' + r.mvuFloorCount + ' 楼 | ' + acuPart + lsNote + v180Part +
               (r.removedLorebooks && r.removedLorebooks.length ? (' | 已清旧世界书残键：' + r.removedLorebooks.join('、')) : '') +
               (r.acuVectorEnabled ? '（⚠ 旧聊启用过向量索引，请在新聊中点一次 ACU 重建向量）' : '')
             );
           });
+          if (report.cloudWorldbook) {
+            var cw = report.cloudWorldbook;
+            if (cw.neededPacks && cw.neededPacks.length) {
+              var pkSummary = (cw.packDetails || []).map(function (d) { return d.label + '(' + d.presentCount + '/' + d.expectedCount + ')'; }).join('、');
+              lines.push('• 减负轻卡云端世界书：' + (cw.ok ? '✔ 回读核验完整' : '⚠ 存在缺项') + ' — ' + pkSummary + (cw.addedEntries > 0 ? ('（新补齐 ' + cw.addedEntries + ' 条）') : ''));
+            } else {
+              lines.push('• 世界观世界书：已按「' + cw.activeStageName + '」核验核心条目' + (cw.toggledCount > 0 ? ('并精确切换 ' + cw.toggledCount + ' 条开关') : '完整就位'));
+            }
+            if (cw.missingCoreEntries && cw.missingCoreEntries.length) {
+              lines.push('  （⚠ 缺少核心世界书条目：' + cw.missingCoreEntries.join('、') + '）');
+            }
+            if (cw.missingPackEntries && cw.missingPackEntries.length) {
+              lines.push('  （⚠ 仍缺失扩展包：' + cw.missingPackEntries.join('、') + '，可点左下「补全当前卡世界书」重试）');
+            }
+            if (cw.warnings && cw.warnings.length) {
+              lines.push('  （⚠ ' + cw.warnings.join('；') + '）');
+            }
+          }
+          if (report.cloudScripts && report.cloudScripts.isCloudCard) {
+            var cs = report.cloudScripts;
+            lines.push('• 轻卡云端脚本：' + cs.readyCount + '/' + cs.totalRequired + ' 就绪' + (cs.retriedCount > 0 ? ('（自动重试 ' + cs.retriedCount + ' 路）') : '') + (cs.failedModules.length ? ('（⚠ 加载失败：' + cs.failedModules.join('、') + '）') : '') + (cs.pendingModules.length ? ('（仍在加载：' + cs.pendingModules.join('、') + '）') : ''));
+          }
           if (!report.isSameCardSlim && report.worldbook && (report.worldbook.copied > 0 || report.worldbook.skipped > 0)) {
             lines.push('• 外部导入世界书：复制 ' + report.worldbook.copied + ' 条，跳过同名 ' + report.worldbook.skipped + ' 条');
           }
@@ -3005,7 +4256,7 @@
           }
           lines.push('• 跳转打开：' + (report.switched ? ('已切至【' + report.dstName + '】并打开「' + report.openedFileId + '」') : ('请手动切至【' + report.dstName + '】查看「' + report.openedFileId + '」')));
           lines.push('• ACU 同步：' + (report.acuSync && report.acuSync.triggered ? ('已执行 ' + report.acuSync.method) : (report.acuSync && report.acuSync.reason ? report.acuSync.reason : '未触发')));
-          state.statusType = 'ok';
+          state.statusType = (report.cloudWorldbook && !report.cloudWorldbook.ok) ? 'err' : 'ok';
           state.statusText = lines.join('\n');
         } catch (err) {
           state.statusType = 'err';
@@ -3116,11 +4367,24 @@
     pruneOldFloorVariablesInChat: pruneOldFloorVariablesInChat,
     upgradeSensualCacheJson: upgradeSensualCacheJson,
     collectActiveMvuRulesText: collectActiveMvuRulesText,
+    collectActiveMvuRulesTextAsync: collectActiveMvuRulesTextAsync,
     pruneStatForMvuPrompt: pruneStatForMvuPrompt,
     mergeStarScoutAgentObjects: mergeStarScoutAgentObjects,
     harvestStarScoutFromWorldbook: harvestStarScoutFromWorldbook,
     hydrateStarScoutInNewChat: hydrateStarScoutInNewChat,
-    isStarScoutWorldbookEntry: isStarScoutWorldbookEntry
+    isStarScoutWorldbookEntry: isStarScoutWorldbookEntry,
+    parseOpeningSwitches: parseOpeningSwitches,
+    detectChatWorldviewProfile: detectChatWorldviewProfile,
+    backfillAgentWorldviewInChat: backfillAgentWorldviewInChat,
+    desiredWorldbookEntryState: desiredWorldbookEntryState,
+    applyWorldviewTogglesToEntries: applyWorldviewTogglesToEntries,
+    rawPackEntryToNativeStEntry: rawPackEntryToNativeStEntry,
+    fetchCloudWorldbookPack: fetchCloudWorldbookPack,
+    hydrateTargetWorldbookForProfiles: hydrateTargetWorldbookForProfiles,
+    isLightweightCloudCard: isLightweightCloudCard,
+    waitForCloudModulesAndSync: waitForCloudModulesAndSync,
+    repairCurrentCardCloudWorldbook: repairCurrentCardCloudWorldbook,
+    clearCloudPackMemCache: function () { _shnCloudPackMemCache = Object.create(null); }
   };
 
   bindHostEntries();

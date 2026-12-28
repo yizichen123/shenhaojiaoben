@@ -1,12 +1,12 @@
 {
-  "version": "v1.8.17",
+  "version": "v1.9.0",
   "totalOriginal": 360,
   "coreCount": 145,
   "packs": {
     "douluo": {
       "count": 130,
-      "bytes": 543349,
-      "sha256": "36271d9ab44f843e938daf9264ae35483489400523c8a47074a03ae0148985df"
+      "bytes": 646572,
+      "sha256": "93334475aa1f6ee9ee8f74d83c19b58e0f33ccf07a55252ff411ec51cbf36726"
     },
     "fanfic": {
       "count": 54,

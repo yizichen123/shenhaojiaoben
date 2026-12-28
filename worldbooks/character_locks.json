@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T07:28:00.000Z",
+  "globalRules": {
+    "outfitOverridePattern": "\\b(swimsuit|bikini|one-piece swimsuit|pajamas|nightgown|lingerie|underwear|bra|panties|maid|maid headdress|school uniform|serafuku|kimono|yukata|cheongsam|qipao|hoodie|t-shirt|jeans|shorts|sweater|wedding dress|bunny girl|sportswear|gym uniform|bathrobe|towel|casual clothes|tracksuit|bikini armor|apron|office lady|suit|coat|jacket|hanfu|sundress|evening gown)\\b",
+    "nsfwPattern": "\\b(nude|naked|completely nude|topless|bottomless|no clothes|undressed|undressing|bare breasts|nipples|pussy|vaginal|anal|sex|paizuri|fellatio|cunnilingus|blowjob|handjob|footjob|cowgirl|doggystyle|missionary|spread legs|penetration|nsfw|cum|creampie|ahegao)\\b"
+  },
+  "characters": {
+    "ning_rongrong": {
+      "id": "ning_rongrong",
+      "nameCN": "宁荣荣",
+      "nameEN": "ning rongrong",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·宁荣荣",
+      "lockedVersion": "v2",
+      "aliases": [
+        "宁荣荣",
+        "荣荣",
+        "ning rongrong",
+        "ning_rongrong"
+      ],
+      "appearance": {
+        "core": "ning rongrong, douluo dalu, {dark brown hair, glossy silvery sheen on hair, metallic silver-grey hair highlights}, very long straight waist-length hair, clean center part, parted sweeping curtain bangs, thin straight sidelocks, {delicate silver filigree curved tiara headband with sky-blue center diamond connecting to symmetrical silver-blue butterfly hairpins above both ears}, {two long thin tight braids hanging down behind back spaced wide apart behind left and right shoulders with tiny cyan bead tips}, clear pale aqua-blue crystal eyes, fair porcelain skin, delicate oval face, glossy peach-coral lips, delicate glossy sheer pale-pink natural nails",
+        "body": "graceful slender figure, medium perky breasts, narrow waist, very long slender legs",
+        "negative": "light brown hair, blonde hair, golden hair, pure jet black hair, twin tails, braids over shoulder, front braids, braids on chest, chest braids"
+      },
+      "defaultOutfit": {
+        "name": "天青广袖礼裙",
+        "upper": "{sky pale cyan-blue silk brocade high-low fantasy dress, tonal floral jacquard}, {tall open-front sheer silver-white pleated lace stand collar}, {large ornate vertical silver filigree diamond chest brooch medallion inlaid with sky-blue diamond crystal and hanging blue teardrop gems}, narrow sheer pale-cyan center bodice inset, {symmetrical full-length wide flared bell sleeves with sheer pleated ice-white ruffled lace inner cuffs}, {wide silver-embroidered teal-blue waist sash with short pleated ice-white lace ruffle beneath}",
+        "lower": "{closed-front high-low swallowtail skirt, smooth arched knee-length front hem covering thighs and curving down to flowing lower-calf back hem, delicate embroidered silver-blue scalloped lace border hem}, {{pale ice-blue sheer lace ankle socks, pointed triangular V-peak scalloped lace top cuffs, intricate ice-blue diamond lattice pattern on socks}}, {{dark grey-brown charcoal leather slip-on low ankle booties, full-coverage closed leather vamp covering entire instep up to ankle bone, seamless flat ankle collar, subtle dark embossed diamond relief down center shoe vamp, chunky dark charcoal block heels}}",
+        "negative": "asymmetric sleeves, off-shoulder, bare shoulder, detached sleeves, sleeveless, mini skirt, short uniform skirt, diagonal shoulder sash, sailor collar, big waist bow, floor-length gown, front slit, center slit, open front skirt, high-cut bodysuit, leotard, crotchless, detached feathers on hem, barefoot, bare ankles, no socks, thighhighs, knee-highs, pantyhose, tall boots, calf boots, knee boots, combat boots, chunky platform boots, lace-up boots, boot laces, shoe straps, mary janes, low-cut pumps, shallow pumps, visible instep, bare instep, plain white socks, plain socks, ribbed cotton socks, silver chain on socks, reddish-brown shoes, brown pumps, stiletto heels, red heels, open-top pumps"
+      }
+    },
+    "bibi_dong": {
+      "id": "bibi_dong",
+      "nameCN": "比比东",
+      "nameEN": "bibi dong",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·比比东",
+      "lockedVersion": "v4",
+      "aliases": [
+        "比比东",
+        "教皇比比东",
+        "教皇冕下",
+        "bibi dong",
+        "bibi_dong"
+      ],
+      "appearance": {
+        "core": "bibi dong, douluo dalu, mature icy empress woman, {purple-tinted rose-gold hair, soft lilac-lavender rose-gold hair with luminous metallic pink-gold and pale violet sheen}, {long hair elegantly tied up in a regal updo bun, voluminous pinned-up long hair, center-parted softly wavy face-framing curtain bangs with delicate long wispy sidelocks}, {deep burgundy-amber crimson-brown eyes, sharp piercing aloof gaze, smoky burgundy eyeshadow, dark winged eyeliner}, {icy cold queen expression, stern authoritative noble aura, slightly raised chin, aristocratic composure}, fair porcelain skin, sculpted sharp oval face, glossy rose-crimson lips, long glossy dark plum-purple nail polish",
+        "body": "tall slender model-like mature woman, {slim narrow hips, very slender long straight legs, thin graceful thighs, toned slim calves}, narrow slender waist, shapely balanced breasts, regal elongated silhouette",
+        "negative": "short hair, bob cut, pixie cut, dark brown hair, chestnut brown hair, black hair, pure yellow blonde hair, neon magenta hair, loose hanging hair covering chest, twin tails, braided hair, blunt bangs, childish face, loli, cute cheerful smile, shy expression, timid look, submissive expression, dreamy sleepy eyes, blue eyes, green eyes, thick thighs, wide hips, huge hips, plump thighs, chubby legs, thick legs, large ass, heavy bottom, pear-shaped body, voluptuous hips"
+      },
+      "defaultOutfit": {
+        "name": "银紫羽翼教皇礼服",
+        "upper": "{tall sculpted silver-white metallic papal mitre crown with crescent twin-peak notched top and vivid purple diamond gems along brow rim}, {tall open-front sculpted silver metallic stand collar with purple oval gems at base}, {delicate double silver chain necklace with three dangling purple teardrop crystal pendants on bare collarbone}, {sharp layered silver metallic feathered wing pauldrons}, {fitted pale lavender-lilac satin bodice with deep sweetheart V-neckline and silver filigree platinum corset waist armor inlaid with central vertical purple diamond crystal and purple lotus waist relief, delicate silver bead waist chains}, {small shoulder cutouts with purple diamond upper-arm bands, flowing pale lilac-silver pleated sheer wide bell sleeves tapering into long pointed feather-like cuffs}",
+        "lower": "{flared structured silver-platinum A-line hip peplum panels flaring gracefully outward from waist over hips, loose draped layered pale lavender-lilac silk short V-hem overskirt falling smoothly over upper thighs with soft natural folds}, {dramatic floor-length sweeping rear train cape with silver-lilac outer and deep dark plum-purple inner lining}, {glossy sheer pale lavender-lilac full-length pantyhose tights}, {symmetrical silver filigree diamond knee ornaments inlaid with vivid purple diamond crystals, delicate vertical silver beaded chain running straight down front center of both shins to ankles}, {dark plum-brown pointed-toe high heels with silver crossover instep and ankle straps inlaid with vivid purple diamond crystal at front ankle}",
+        "negative": "modern clothes, casual clothes, pants, trousers, jeans, flat shoes, boots, bare legs, bare skin legs, no pantyhose, black stockings, white stockings, fishnets, plain floor-length front skirt, long front skirt hiding legs, sleeveless, short sleeves, simple round collar, golden yellow armor, red dress, blue dress, skintight hips, tight leotard, bodysuit, high-cut leotard, tight stretched fabric over pelvis, crotch flap"
+      }
+    },
+    "qian_renxue": {
+      "id": "qian_renxue",
+      "nameCN": "千仞雪",
+      "nameEN": "qian renxue",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·千仞雪",
+      "lockedVersion": "v1",
+      "aliases": [
+        "千仞雪",
+        "仞雪",
+        "天使神千仞雪",
+        "qian renxue",
+        "qian_renxue"
+      ],
+      "appearance": {
+        "core": "qian renxue, douluo dalu, regal cold young woman, {luminous pale champagne-blonde hair, soft creamy platinum-gold hair, very long straight waist-length flowing hair}, {clean center part without blunt bangs, long sleek straight face-framing sidelocks cascading past collarbones}, {vivid sapphire-blue crystal eyes, deep royal blue eyes, sharp piercing noble gaze}, straight sculpted brows, {proud aloof divine beauty, cold haughty expression, aristocratic composure}, fair porcelain skin, sculpted oval V-line face, glossy coral-red lips, delicate sheer pearl-champagne glossy nails",
+        "body": "tall slender model-like young woman, {slim narrow hips, very slender long straight legs, thin graceful thighs}, narrow slender waist, shapely full lifted breasts, regal athletic silhouette",
+        "negative": "orange hair, bright yellow hair, dark brown hair, black hair, silver-grey hair, pink hair, purple hair, short hair, bob cut, twin tails, blunt bangs, red eyes, brown eyes, green eyes, childish face, loli, shy expression, timid look, cute cheerful smile, thick thighs, wide hips, huge hips, plump thighs, chubby legs, large ass, heavy bottom"
+      },
+      "defaultOutfit": {
+        "name": "白紫金六翼天使圣裙",
+        "upper": "{delicate warm-gold winged branch circlet crown curving around temples, ornate golden winged diamond forehead ornament centered between brows}, {sculpted warm-gold winged choker collar over pale lavender feather-edge neckband with twin pale-lilac trailing front ribbons}, {strapless bare-shoulder pearl-white and pale-lavender feathered petal bustier with ornate gilded gold filigree wing bodice armor, subtle triangular side waist cutouts revealing bare waist skin}, {detached sheer pale pearl-lavender fitted long sleeves starting from upper arms with white-lavender feathered upper-arm bracers and ornate gold filigree trim}",
+        "lower": "{flared gilded gold and pearl-lavender feathered hip armor plates, elongated V-pointed pale pearl-lavender front skirt panel with vertical gold filigree trim ending at mid-thigh, high side slits exposing bare slender upper thighs}, {flowing sheer pale lavender-white swallowtail rear skirt train with gold filigree borders and dramatic curved cutout tails}, {over-the-knee thigh-high armored heeled boots, pointed V-cut white-lavender and gold thigh cuff, sculpted gold teardrop knee guards, sleek metallic bronze-gold greave shin armor with central pale-lavender stripe, metallic bronze-gold pointed-toe high heels}",
+        "negative": "modern clothes, casual clothes, pants, trousers, jeans, sneakers, flat shoes, sandals, barefoot, bare legs below knees, white socks, black stockings, pantyhose, shoulder straps, covered shoulders, high collar covering collarbone, floor-length front skirt hiding legs, plain white dress, red dress, blue dress, dark black armor"
+      }
+    },
+    "xiao_wu": {
+      "id": "xiao_wu",
+      "nameCN": "小舞",
+      "nameEN": "xiao wu",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·小舞",
+      "lockedVersion": "v3 (少女期)",
+      "aliases": [
+        "小舞",
+        "小舞姐",
+        "少女小舞",
+        "xiao wu",
+        "xiao_wu"
+      ],
+      "appearance": {
+        "core": "xiao wu, douluo dalu, lively petite young maiden, {dark smoky ash-brown hair, deep charcoal-brown hair}, {one very long thick single scorpion French braid hanging straight down back past hips decorated with five tiny coral-pink five-petal flower hair ornaments spaced evenly down the braid}, soft wispy parted air bangs across forehead, delicate cheek-framing side locks, {pair of upright slender fluffy pale-pink and white rabbit ears on top of head with tiny pink-gold rings}, {bright rosy-crimson pink eyes, vivid rose-red eyes}, fair porcelain skin, sweet delicate oval face, light rosy blush, soft pink lips, lively confident expression, clean glossy pastel-pink natural nails",
+        "body": "petite slender youthful martial figure, {slim narrow waist, narrow hips, very long thin slender straight legs, thin graceful thighs}, small modest chest",
+        "negative": "blonde hair, bright pink hair, purple hair, pure jet black hair, short hair, twin tails, loose long hair, hair down, braid in front, braid over shoulder, mature woman, huge breasts, large breasts, thick thighs, wide hips, huge hips, chubby legs, blue eyes, green eyes, yellow eyes, fox ears, cat ears"
+      },
+      "defaultOutfit": {
+        "name": "少女期粉红飞袖短裙套装",
+        "upper": "{crisp white halter neckband with bright gold five-pointed star clasp and pale lilac-pink pleated ribbon tie, sheer translucent white mesh sweetheart yoke with delicate white lace V-border and vivid rose-pink heart emblem in center}, {crisp white feathered-petal wing cap sleeves with pale pink inner edge, bare slender arms, white lace ruffled wrist cuffs}, {fitted rich warm rose-pink matte floral-lace silk corset bodice with delicate pale blush-pink floral embroidery down center front, darker mauve-pink V-pointed lower hem trim, subtle triangular side waist cutouts}",
+        "lower": "{narrow muted mauve-purple horizontal waistband with dark bronze hollow heart buckle at center, diagonal dark chocolate-brown textured leather hip belt with two bright orange mini carrot charms and pale baby-pink round bunny-face pouch bag with little rabbit ears on right hip}, {flared rich warm rose-pink matte floral-lace mini skater skirt with delicate pale blush-white floral lace border embroidery along lower hem and crisp white lace ruffle underskirt peeking beneath}, {pale lilac-pink glossy vertical-ribbed thigh-high stockings with scalloped pink lace tops and thin gold thigh garter bands with short pink garter straps}, {glossy pastel-pink rounded-toe chunky block-heel Mary Jane pumps with pink ribbon bows on front instep}",
+        "negative": "long dress, floor-length gown, long sleeves, puffy sleeves, black dress, blue dress, red dress, pants, trousers, jeans, bare legs, no stockings, black stockings, white stockings, fishnets, knee-high boots, ankle boots, combat boots, stiletto heels, flat sneakers, barefoot, washed-out pale white-pink dress, overly pale faded skirt, chunky knitted sweater mesh, shiny plastic fabric, printed cherry blossom pattern"
+      }
+    },
+    "hu_liena": {
+      "id": "hu_liena",
+      "nameCN": "胡列娜",
+      "nameEN": "hu liena",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·胡列娜",
+      "lockedVersion": "v1",
+      "aliases": [
+        "胡列娜",
+        "娜娜",
+        "圣女胡列娜",
+        "hu liena",
+        "hu_liena"
+      ],
+      "appearance": {
+        "core": "hu liena, douluo dalu, charismatic alluring young woman, {warm peach-apricot honey blonde hair, light strawberry-champagne blonde hair}, {sleek layered chin-to-shoulder length bob haircut with soft inward-curled ends, side-parted sweeping bangs framing cheeks}, {small sculpted dark-silver metallic wing hairpin clipped above right temple}, {sharp alluring warm amber-hazel fox-like eyes, light golden-brown eyes, subtle rose-brown eyeshadow, sharp winged eyeliner}, arched proud eyebrows, {confident seductive warrior-maiden aura, aloof proud expression}, fair porcelain skin, refined oval face, glossy rose-pink lips, glossy dark rose-crimson nail polish",
+        "body": "tall slender athletic young woman, {slim narrow hips, very slender long straight legs, thin graceful thighs}, narrow slender waist, shapely lifted breasts, agile elegant silhouette",
+        "negative": "long hair, waist-length hair, ponytail, twin tails, braided hair, blunt bangs, bright red hair, orange hair, dark brown hair, black hair, silver hair, purple hair, blue eyes, green eyes, red eyes, childish face, loli, shy timid expression, thick thighs, wide hips, huge hips, chubby legs, large ass, heavy bottom, animal ears, fox ears, fox tail"
+      },
+      "defaultOutfit": {
+        "name": "武魂殿圣女银白金不对称战衣",
+        "upper": "{fitted dark-silver and gold small stand collar with horizontal keyhole upper-chest cleavage cutout below collar}, {short flared warm champagne-beige shoulder capelet with sharp dark-silver and gold metallic shoulder armor}, {fitted pearl-ivory white and warm champagne-beige long-sleeve battle tunic with raised gold scrollwork filigree seams, sculpted dark-silver and gold swirling metallic breastplate on right bust and pearl-white gold-trimmed left bust}, {fitted white long sleeves with sleek silver-and-gold metallic wrist bracers}",
+        "lower": "{asymmetric warm champagne-beige gold-trimmed mini overskirt with high right-side slit exposing bare slender right upper thigh and longer pointed left front flap over grey-silver fitted undershorts}, {asymmetric legwear: sleek metallic silver-and-gold armored thigh-high pointed-toe stiletto boot on right leg, full-length fitted silver-grey filigree patterned leg stocking covering entire left leg paired with silver-and-gold pointed-toe stiletto heel}",
+        "negative": "modern clothes, casual clothes, pants, trousers, jeans, long floor-length skirt, symmetrical skirt, black dress, red dress, blue dress, pink dress, flat shoes, sneakers, barefoot, white socks, black stockings, fishnets, sleeveless, off-shoulder, bare shoulders"
+      }
+    },
+    "zhu_zhuqing": {
+      "id": "zhu_zhuqing",
+      "nameCN": "朱竹清",
+      "nameEN": "zhu zhuqing",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·朱竹清",
+      "lockedVersion": "v1",
+      "aliases": [
+        "朱竹清",
+        "竹清",
+        "幽冥灵猫朱竹清",
+        "zhu zhuqing",
+        "zhu_zhuqing"
+      ],
+      "appearance": {
+        "core": "zhu zhuqing, douluo dalu, cold alluring agile young woman, {long dark charcoal-black hair with distinct cool silver-ash grey face-framing streaks and highlights, flowing waist-length straight hair}, {twin small cat-ear-shaped hair buns formed from hair on top sides of head wrapped with delicate dark-silver filigree hair rings}, {clean center part without blunt bangs, thin wispy face-framing sidelocks with silvery-ash streaks}, {tiny delicate pale red-gold five-petal floral mark on center of forehead}, {vivid cold amethyst-violet crystal eyes, sharp aloof almond gaze}, fine dark eyebrows, {icy stoic silent assassin aura, cool composed expression}, fair porcelain skin, sculpted oval face, soft coral-rose lips, glossy jet-black nail polish",
+        "body": "tall slender agile young woman, {full shapely breasts, very narrow slender waist, slim narrow hips, very long thin slender straight legs, toned slim thighs}, sleek athletic silhouette",
+        "negative": "blonde hair, brown hair, red hair, purple hair, pink hair, short hair, bob cut, ponytail, twin tails, blunt bangs, real animal ears, furry cat ears, fluffy cat ears, rabbit ears, fox ears, blue eyes, green eyes, red eyes, brown eyes, childish face, loli, cheerful wide smile, shy expression, thick thighs, wide hips, huge hips, plump thighs, chubby legs, large ass, heavy bottom, cat tail"
+      },
+      "defaultOutfit": {
+        "name": "幽冥灵猫黑紫亮皮战衣",
+        "upper": "{glossy black leather high stand collar inlaid with vivid purple diamond gem at throat above black-silver filigree triangular cutout ornament hanging inside large upper-chest keyhole cutout window}, {fitted glossy black leather sweetheart bustier with vivid purple diamond gem at center cleavage, dark-silver embossed scrollwork trim along shoulder straps, sharp serrated sawtooth edges along bare shoulder armholes}, {detached glossy black leather fitted long arm sleeves with teardrop upper-arm cutouts, dark-silver filigree trim, pointed fingerless cuff extensions}, {sculpted glossy black leather corset waist with raised dark-silver Gothic filigree swirl embroidery and sharp V-pointed front hem}",
+        "lower": "{fitted glossy black leather asymmetric wrap mini skirt with dark-silver piped diagonal overlap hem and high right-hip slit exposing hint of bare upper thigh}, {sleek glossy black leather thigh-high fitted boots and leggings with embossed dark-silver Gothic filigree scroll patterns on upper thighs and knees, seamless skin-tight glossy black leather down calves to pointed-toe high-heeled boots}",
+        "negative": "modern clothes, casual clothes, white dress, pink dress, blue dress, red dress, long floor-length skirt, puffy skirt, pleated skirt, pants, trousers, jeans, bare legs below upper thigh, white socks, fishnets, sneakers, flat shoes, sandals, barefoot, covered shoulders, high covered chest without cutout, matte cotton fabric"
+      }
+    },
+    "huo_wu": {
+      "id": "huo_wu",
+      "nameCN": "火舞",
+      "nameEN": "huo wu",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·火舞",
+      "lockedVersion": "v1",
+      "aliases": [
+        "火舞",
+        "炽火火舞",
+        "huo wu",
+        "huo_wu"
+      ],
+      "appearance": {
+        "core": "huo wu, douluo dalu, fiery proud young woman, {vibrant fiery crimson-red to rose-coral pink short spiky layered pixie-bob hair, bold bright golden-yellow curved highlight streak on top of hair}, {asymmetrical sweeping wispy red bangs across forehead, pointed short cheek-framing side locks, upturned fiery back hair}, {delicate crimson-red flickering flame mark on center of forehead}, {sharp fiery amber-orange eyes, reddish-gold eyes, dark red-brown winged eyeliner}, arched confident eyebrows, {fierce proud competitive spirit, sharp haughty gaze}, fair porcelain skin, delicate oval V-line face, glossy coral-red lips, glossy crimson-red and black ombre nail polish",
+        "body": "tall slender athletic young woman, {shapely lifted breasts, narrow slender waist, slim narrow hips, very long thin slender straight legs, toned slim thighs}, agile elegant silhouette",
+        "negative": "long hair, waist-length hair, shoulder-length long hair, ponytail, twin tails, braided hair, blunt bangs, black hair, dark brown hair, blonde hair, blue hair, purple hair, blue eyes, green eyes, purple eyes, childish face, loli, shy timid expression, thick thighs, wide hips, huge hips, plump thighs, chubby legs, large ass, heavy bottom"
+      },
+      "defaultOutfit": {
+        "name": "炽火红金火焰战裙与翻口红坡跟短靴",
+        "upper": "{polished metallic gold wide choker collar with small purple-pink gem drop, dark crimson crisscross X-shaped thin leather straps across bare upper chest and collarbones}, {strapless vivid scarlet-red fitted sweetheart bustier with raised gleaming metallic gold flame-wing trim along upper bust and central gold clasp with twin dangling orange-gold teardrop charms}, {scarlet-red outer bodice arching open at waist over deep burgundy-crimson inner front panel striped with crisp vertical gold lines}, {detached deep burgundy-crimson fitted long arm sleeves with ornate sculpted metallic gold flame armbands at top of upper sleeves and subtle crimson flame patterns on forearms}",
+        "lower": "{flared high-low burgundy and scarlet-red pleated mini skirt striped with crisp vertical gold trim and flowing longer pleated burgundy-red back tail}, {bare slender thighs and knees, sheer dark burgundy-wine translucent low-calf ankle crew socks}, {vivid crimson-red matte leather ankle boots with gold-trimmed split fold-over V-cuff, front gold ribbon tie, chunky dark-brown wedge heels}",
+        "negative": "modern clothes, casual clothes, pants, trousers, jeans, blue dress, white dress, green dress, black dress, floor-length front skirt, long front skirt hiding legs, thighhighs, knee-high socks, pantyhose, tall boots, over-the-knee boots, white socks, black stockings, flat shoes, sneakers, sandals, barefoot, stiletto heels, covered shoulders, shoulder sleeves"
+      }
+    },
+    "a_yin": {
+      "id": "a_yin",
+      "nameCN": "阿银",
+      "nameEN": "a yin",
+      "world": "douluo",
+      "wbFile": "douluo.json",
+      "wbComment": "斗罗 · 人物·阿银",
+      "lockedVersion": "v1",
+      "aliases": [
+        "阿银",
+        "蓝银皇阿银",
+        "a yin",
+        "a_yin",
+        "ah yin"
+      ],
+      "appearance": {
+        "core": "a yin, douluo dalu, gentle noble ethereal mature woman, {rich deep cobalt-blue hair, glossy royal sapphire-blue very long straight waist-length hair with subtle cool violet-blue sheen}, {voluminous side-parted sweeping long bang curving gracefully along one cheek while leaving opposite forehead clean}, {prominent asymmetric sculpted silver filigree swirling leaf-crest hairpiece rising on left side of head, smaller delicate silver leaf hairpin above right ear}, {long slender dangling silver-chain crystal bead drop earrings}, {clear serene pale steel-blue eyes, muted ice-blue sapphire eyes, soft gentle almond gaze}, delicate arched thin brows, {warm tender tranquil maternal smile, serene graceful aristocratic aura}, fair porcelain skin, refined oval V-line face, soft rosy-pink lips, delicate clean sheer pale-pink natural nails",
+        "body": "tall slender graceful mature woman, {full shapely lifted breasts, very slender narrow waist, slim narrow hips, very long thin slender straight legs, toned slim thighs}, ethereal elegant silhouette",
+        "negative": "short hair, bob cut, ponytail, twin tails, braided hair, blunt bangs, blonde hair, brown hair, black hair, light cyan hair, pale pastel aqua hair, green hair, red hair, purple hair, pink hair, red eyes, brown eyes, yellow eyes, green eyes, purple eyes, childish face, loli, angry fierce expression, evil smirk, thick thighs, wide hips, huge hips, plump thighs, chubby legs, large ass, heavy bottom, animal ears"
+      },
+      "defaultOutfit": {
+        "name": "蓝银皇冰蓝银叶高开叉仙裙",
+        "upper": "{delicate sculpted silver filigree vine-leaf choker necklace curving cleanly around neck with pointed silver leaf pendant drop in hollow of collarbone}, {luminous pale icy sky-blue satin deep V-neckline sweetheart bustier bodice adorned with ornate sculpted silver metallic blue-silver-grass vine and leaf relief cascading down shoulders and upper bust edges}, {prominent symmetrical sculpted silver-white multi-petal lotus-leaf centerpiece emblem inlaid at center chest beneath cleavage}, {fitted pale sky-blue and silver-grey paneled corset waist belted with thin silver filigree leaf waist chain}, {dual-layer fantasy sleeves: airy sheer translucent pale sky-blue flared short flutter bell oversleeves reaching upper elbows with silver filigree trim over fitted sheer pearl-white long forearm sleeves patterned with ornate deep cobalt-blue swirling vine motifs}",
+        "lower": "{dramatic high-split flowing front-open high-low pale icy-blue silk fairy skirt with high thigh-level center-front V-split revealing bare long slender legs, sweeping layered sheer chiffon rear skirt train grading from icy sky-blue to deep royal cobalt-blue with luminous silver-blue vine border embroidery billowing behind}, {bare long slender porcelain legs, delicate translucent silver-white feathered leaf-filigree ankle wrap motifs around lower calves and ankles}, {deep royal-blue pointed-toe stiletto high heel pumps with subtle silver trim}",
+        "negative": "modern clothes, casual clothes, pants, trousers, jeans, closed floor-length front skirt, skirt completely hiding legs, mini pleated school skirt, black dress, red dress, pink dress, yellow dress, green dress, purple dress, sleeveless, bare arms, puffy sleeves, stockings, thighhighs, pantyhose, socks, white socks, black stockings, boots, knee-high boots, ankle boots, flat shoes, sneakers, sandals, barefoot, heavy metallic armor"
+      }
+    }
+  }
+}

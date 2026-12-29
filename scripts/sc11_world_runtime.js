@@ -1157,6 +1157,7 @@ var ThomasDelegation=(function(){
           // Step A: 重逢静默回填（newlyEntered 首轮以旧档稳定/累计真值为权威防 AI 盲猜覆写；持续在场回合正常更新）
           if (arch) {
             if (!isBlank(arch.年龄) && (newlyEntered || isBlank(act.年龄))) act.年龄 = arch.年龄;
+            if (!isBlank(arch.生日) && (newlyEntered || isBlank(act.生日))) act.生日 = arch.生日;
             if (isPositiveNum(arch.身高) && (newlyEntered || !isPositiveNum(act.身高))) act.身高 = arch.身高;
             if (isPositiveNum(arch.体重) && (newlyEntered || !isPositiveNum(act.体重))) act.体重 = arch.体重;
             if (!isBlank(arch.职业) && (newlyEntered || isBlank(act.职业))) act.职业 = arch.职业;
@@ -1179,6 +1180,7 @@ var ThomasDelegation=(function(){
           // Step B: 在场 -> 静默后台档案同步
           if (!arch) arch = {};
           if (!isBlank(act.年龄)) arch.年龄 = act.年龄;
+          if (!isBlank(act.生日)) arch.生日 = act.生日;
           if (isPositiveNum(act.身高)) arch.身高 = act.身高;
           if (isPositiveNum(act.体重)) arch.体重 = act.体重;
           if (!isBlank(act.职业)) arch.职业 = act.职业;
@@ -1225,6 +1227,7 @@ var ThomasDelegation=(function(){
           var newlyEntered = !Object.prototype.hasOwnProperty.call(beforeM, name);
           if (arch) {
             if (!isBlank(arch.年龄) && (newlyEntered || isBlank(act.年龄))) act.年龄 = arch.年龄;
+            if (!isBlank(arch.生日) && (newlyEntered || isBlank(act.生日))) act.生日 = arch.生日;
             if (isPositiveNum(arch.身高) && (newlyEntered || !isPositiveNum(act.身高))) act.身高 = arch.身高;
             if (isPositiveNum(arch.体重) && (newlyEntered || !isPositiveNum(act.体重))) act.体重 = arch.体重;
             if (!isBlank(arch.职业) && (newlyEntered || isBlank(act.职业))) act.职业 = arch.职业;
@@ -1241,6 +1244,7 @@ var ThomasDelegation=(function(){
           }
           if (!arch) arch = {};
           if (!isBlank(act.年龄)) arch.年龄 = act.年龄;
+          if (!isBlank(act.生日)) arch.生日 = act.生日;
           if (isPositiveNum(act.身高)) arch.身高 = act.身高;
           if (isPositiveNum(act.体重)) arch.体重 = act.体重;
           if (!isBlank(act.职业)) arch.职业 = act.职业;

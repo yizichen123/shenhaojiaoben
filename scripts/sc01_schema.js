@@ -2411,6 +2411,7 @@ export const Schema = z.preprocess(ThomasProfileCompat.prepare, z.object({
     z.object({
       羁绊标签: z.boolean().prefault(false).catch(false),
       年龄: z.string().prefault("未知").catch("未知"),
+      生日: z.string().prefault("").catch(""),
       身高: z.number().positive().nullable().prefault(null).catch(null),
       体重: z.number().positive().nullable().prefault(null).catch(null),
       职业: z.string().prefault("未知").catch("未知"),
@@ -2520,6 +2521,7 @@ export const Schema = z.preprocess(ThomasProfileCompat.prepare, z.object({
     z.object({
       羁绊标签: z.boolean().prefault(false).catch(false),
       年龄: z.string().prefault("未知").catch("未知"),
+      生日: z.string().prefault("").catch(""),
       身高: z.number().positive().nullable().prefault(null).catch(null),
       体重: z.number().positive().nullable().prefault(null).catch(null),
       职业: z.string().prefault("未知").catch("未知"),
@@ -2563,6 +2565,7 @@ export const Schema = z.preprocess(ThomasProfileCompat.prepare, z.object({
     z.object({
       立绘: z.preprocess(ThomasProfileCompat.stage, z.enum(["normal", "nude", "aftermath"])).optional().catch(undefined),
       年龄: z.string().prefault("未知").catch("未知"),
+      生日: z.string().prefault("").catch(""),
       身高: z.number().positive().nullable().prefault(null).catch(null),
       体重: z.number().positive().nullable().prefault(null).catch(null),
       职业: z.string().prefault("未知").catch("未知"),
@@ -2675,6 +2678,7 @@ export const Schema = z.preprocess(ThomasProfileCompat.prepare, z.object({
     z.object({
       立绘: z.preprocess(ThomasProfileCompat.stage, z.enum(["normal", "nude", "aftermath"])).optional().catch(undefined),
       年龄: z.string().prefault("未知").catch("未知"),
+      生日: z.string().prefault("").catch(""),
       身高: z.number().positive().nullable().prefault(null).catch(null),
       体重: z.number().positive().nullable().prefault(null).catch(null),
       职业: z.string().prefault("未知").catch("未知"),

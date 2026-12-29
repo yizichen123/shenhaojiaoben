@@ -1,17 +1,17 @@
-// shenhaojiaoben/chat-migrator v1.5.0 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（全面兼容减负轻卡云端世界书自动按世界观补齐与回读核验）
+// shenhaojiaoben/chat-migrator v1.5.1 | 《万界神豪》一键版本迁移、高楼层瘦身 & 末楼 MVU 变量重处理（兼容 v2.1.0 七脚本媒体库归口合并 + 减负轻卡云端世界书自动补齐）
 // 功能：
 //   1. 跨版本迁移：零配置把旧版卡聊天、MVU变量、神豪星探全部内容、龙血玄黄数据库(ACU)、外部导入世界书、已生成立绘/头像/图册媒体与10组本地状态无损迁至新版卡；
-//   2. 减负轻卡全兼容（v1.5.0 新增）：五源自动识别 16 大世界观/同人模式/异界族裔与模块开关，迁入减负轻卡（v1.8.11~v2.0.6+）时按需双镜像拉取 douluo/desert_stalker/fanfic/races 云端世界书写入主世界书、精确切换条目开关并回读 100% 核验（双镜像断网时自动从旧卡世界书兜底捞取），支持轻卡云端脚本等待重试与「一键补全当前卡世界书」直修；
+//   2. 减负轻卡全兼容（v1.5.0 新增）：五源自动识别 16 大世界观/同人模式/异界族裔与模块开关，迁入减负轻卡（v1.8.11~v2.1.0+）时按需双镜像拉取 douluo/desert_stalker/fanfic/races 云端世界书写入主世界书、精确切换条目开关并回读 100% 核验（双镜像断网时自动从旧卡世界书兜底捞取），支持轻卡云端脚本等待重试与「一键补全当前卡世界书」直修；
 //   3. 星探全量搬运：无损迁移 kdn_char_agent（人设档案/成长记录/失败与忽略名单/抽样池/开局设定/世界观与商城档位），自动从旧世界书回捞孤儿 [人物] 与【开局设定】条目并在切卡后触发 syncWorldbook 立即重建；
 //   4. v1.8.x 自动自愈升级：迁移时静默升级 婚恋状态(交往中→有伴侣/分居中→已婚)、防护健康6字段扁平化、历史最高身价、斗罗平铺武魂与感官缓存(心智→美臀)；
 //   5. 旧楼层变量预瘦身：可选在上传前清理更早楼层冗余 variables 快照（保留0楼+近10楼）与限窗膨胀账本，大存档体积直降 60%~85%；
-//   6. 立绘与媒体保真：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并双写媒体库；
+//   6. 立绘与媒体保真（v1.5.1 增强）：完整克隆 shn_phone_images IndexedDB 实体（含软删历史图）并改写 kdn_media_v2 角色归属，非破坏合并写入媒体库，迁入 v2.1.0+ 七脚本卡时自动把旧卡 ph-media-library 资产无损归口合并至 kaidan-note-bridge；
 //   7. 旧世界书移除：自动清理每楼 initialized_lorebooks 旧版残键 + 取消全局勾选旧书（可选彻底删除旧世界书文件），去重兼容 [mvu_plot]/[mvu_update] 前缀；
 //   8. 末楼 MVU 重处理：优先读取已补全的实时云端主世界书并按当前世界观 stage 精准过滤规则、裁剪只读长期档案与空槽位、剥离 <logic_check>，支持一键撤销回退。
 (function () {
   'use strict';
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.5.1';
   var RUNTIME_KEY = '__shnChatMigratorRuntime';
   var STYLE_ID = 'shn-chat-migrator-style';
   var MODAL_ID = 'shn-chat-migrator-modal';
@@ -1314,12 +1314,23 @@
       var dstNodes = findScriptNodesByIds(dstTh.scripts, scriptIdMap, []);
       ['ph-media-library', 'kaidan-note-bridge'].forEach(function (sid) {
         var sNode = srcNodes.find(function (n) { return String(n.id) === sid; });
+        var targetSid = sid;
         var dNode = dstNodes.find(function (n) { return String(n.id) === sid; });
+        // v1.5.1（七脚本架构兼容）：目标新卡已将独立媒体库合并至 kaidan-note-bridge，自动归口无损合并防丢图
+        if (!dNode && sid === 'ph-media-library') {
+          var fallbackKdn = dstNodes.find(function (n) { return String(n.id) === 'kaidan-note-bridge'; });
+          if (fallbackKdn) {
+            dNode = fallbackKdn;
+            targetSid = 'kaidan-note-bridge';
+          }
+        }
         var sAssets = sNode && sNode.data && sNode.data.assets && typeof sNode.data.assets === 'object' ? sNode.data.assets : null;
         if (!sAssets || !Object.keys(sAssets).length) return;
-        var baseDstAssets = (dNode && dNode.data && dNode.data.assets && typeof dNode.data.assets === 'object')
-          ? cloneDeep(dNode.data.assets)
-          : {};
+        var baseDstAssets = mergedScriptAssets[targetSid]
+          ? cloneDeep(mergedScriptAssets[targetSid])
+          : ((dNode && dNode.data && dNode.data.assets && typeof dNode.data.assets === 'object')
+            ? cloneDeep(dNode.data.assets)
+            : {});
         var mergedHere = 0;
         Object.keys(sAssets).forEach(function (ak) {
           if (!baseDstAssets[ak] && sAssets[ak]) {
@@ -1329,7 +1340,7 @@
         });
         if (mergedHere > 0) {
           stats.legacyScriptMerged += mergedHere;
-          mergedScriptAssets[sid] = baseDstAssets;
+          mergedScriptAssets[targetSid] = baseDstAssets;
           if (dNode) {
             dNode.data = (dNode.data && typeof dNode.data === 'object' && !Array.isArray(dNode.data)) ? dNode.data : {};
             dNode.data.assets = baseDstAssets;

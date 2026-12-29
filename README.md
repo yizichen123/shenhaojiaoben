@@ -4,7 +4,18 @@
 
 ## 目录结构
 
-- `phone/index.js`：小手机/平板（HUD ＋ 微信 ＋ 直播间 ＋ 星探 ＋ 媒体桥 ＋ 名器与特殊体质引擎）
+- `build_bundles.mjs`：确定性零依赖打包器（源码分模块维护，一键输出 `dist/` 三合包）
+- `dist/core-runtime.js`：核心引擎 10 合 1（`sc01`~`sc07` + `sc11`~`sc14`，固定初始化顺序零竞态）
+- `dist/phone-suite.js`：小手机与媒体 3 合 1（`scout-jailbreak` + 统一媒体桥归口 `kaidan-note-bridge` + `phone/index.js`）
+- `dist/chat-ui.js`：正文美化 2 合 1（`sc10_dialog_bubbles` + `sc15_card_widgets`）
+- `scripts/sc*.js` / `phone/index.js` / `scout-jailbreak/index.js` / `ancient-atlas/index.js`：各模块原始源码（保留兼容旧版卡）
+- `chat-migrator/index.js`：酒馆助手全局一键版本迁移器（`v1.5.1`，兼容 v2.1.0 七脚本媒体库归口合并）
+- `worldbooks/`：四大云端世界书包 + `character_locks.json`
+
+## 版本历史（近期主线）
+
+- `v2.1.0`（对应《万界神豪v2.1.0》方案 A 七脚本减负架构）：新增 `build_bundles.mjs` 自动构建 `dist/core-runtime.js`（10合1，含 `v2.0.3` 建档随机生日+防吞+在场档案同步+跨生日自动长岁）、`dist/phone-suite.js`（3合1，统一 `__phMedia` 桥归口 `kaidan-note-bridge` 并支持兜底读旧库）与 `dist/chat-ui.js`（2合1）；`chat-migrator` 升级至 `v1.5.1` 自动将旧卡 `ph-media-library` 资产无损合并至新卡 `kaidan-note-bridge`。
+- `v2.0.3`：建档自动随机带年份生日（用户/人物卡指定优先）+ 四表 Schema 防吞 + 在场/档案双向同步 + 跨生日自动+1岁（含后宫与长生/公元前纪年兼容）。
 
 ## 使用方式（手动改版本号更新）
 
